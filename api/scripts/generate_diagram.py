@@ -6,6 +6,7 @@ Model backend: Azure AI Foundry (Azure OpenAI) via Entra ID. No API keys.
 """
 
 import argparse
+import ast
 import json
 import sys
 import os
@@ -32,10 +33,13 @@ AZURE_API_VERSION = os.getenv('AZURE_OPENAI_API_VERSION', '2024-12-01-preview')
 
 # gpt-5-nano is a reasoning model: it spends completion tokens on hidden reasoning
 # before emitting any code, and those tokens are billed and counted against the
-# budget. "minimal" measured 0 reasoning tokens against 1088 for "low" on the same
-# prompt, so it is the default on cost grounds. Raise it to low/medium if complex
-# diagrams come out poorly. The budget must leave room for reasoning AND the code.
-REASONING_EFFORT  = os.getenv('AZURE_OPENAI_REASONING_EFFORT', 'minimal')
+# budget. "minimal" uses 0 reasoning tokens and is tempting on cost, but in testing
+# it emitted code that was not valid Python at all ("logs >> backup Edge()") and
+# nonsense such as "Edge() >> Edge()", which trips an isinstance check inside the
+# diagrams library. A failed generation still bills its tokens and returns nothing,
+# so "low" is the cheaper default in practice. The budget must leave room for
+# reasoning AND the code.
+REASONING_EFFORT  = os.getenv('AZURE_OPENAI_REASONING_EFFORT', 'low')
 MAX_COMPLETION    = int(os.getenv('AZURE_OPENAI_MAX_COMPLETION_TOKENS', '4000'))
 
 
@@ -153,6 +157,12 @@ Requirements:
 - DO NOT include filename parameter
 - Output ONLY Python code, no explanations
 
+The output MUST be syntactically valid Python. In particular:
+- Every connection is a complete expression: `a >> b`, or `a >> Edge(label="x") >> b`.
+  Never juxtapose without an operator — `a >> b Edge()` is a syntax error.
+- Edge() appears only BETWEEN two nodes; never alone, never joined to another Edge().
+- Only connect names you have actually assigned to a node above.
+
 If you need a class that's not in the list, use the closest available alternative or a generic class."""
 
     # Chat Completions puts the system prompt in the messages array, and reasoning
@@ -191,6 +201,33 @@ If you need a class that's not in the list, use the closest available alternativ
     
     return code
 
+def generate_valid_diagram_code(prompt, style, quality, attempts=3):
+    """Generate diagram code, regenerating while it is not valid Python.
+
+    Small reasoning models occasionally emit code that will not even parse. Catching
+    that here costs one extra round-trip; letting it reach exec() instead surfaces a
+    raw SyntaxError to the user after the fallback path has also failed on it.
+    """
+    last_error = None
+    for attempt in range(1, attempts + 1):
+        hint = ''
+        if last_error:
+            hint = ("\n\nYour previous answer was not valid Python and was rejected with:\n"
+                    f"{last_error}\nReturn corrected, complete, syntactically valid code.")
+        code = generate_diagram_code(prompt + hint, style, quality)
+        try:
+            ast.parse(code)
+            if attempt > 1:
+                print(f"DEBUG: code valid on attempt {attempt}", file=sys.stderr)
+            return code
+        except SyntaxError as e:
+            last_error = f"SyntaxError: {e.msg} (line {e.lineno})"
+            print(f"DEBUG: attempt {attempt} produced invalid Python -> {last_error}",
+                  file=sys.stderr)
+    raise Exception(f"model did not return valid Python after {attempts} attempts "
+                    f"(last: {last_error})")
+
+
 def execute_diagram_code(code, output_path):
     """Execute diagram code with dynamic imports"""
     exec_globals = {'__builtins__': __builtins__}
@@ -226,7 +263,7 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id):
     """Main generation with fallback to generic on failure"""
     try:
         print(f"Generating {style} diagram...", file=sys.stderr)
-        code = generate_diagram_code(prompt, style, quality)
+        code = generate_valid_diagram_code(prompt, style, quality)
         
         script_dir = Path(__file__).parent.parent
         output_dir = script_dir / "diagrams"
@@ -251,7 +288,7 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id):
         except Exception as exec_error:
             # Fallback to generic on execution failure
             print(f"Cloud-specific failed: {exec_error}, retrying with generic...", file=sys.stderr)
-            code = generate_diagram_code(prompt, 'generic', quality)
+            code = generate_valid_diagram_code(prompt, 'generic', quality)
             code = re.sub(
                 r'with\s+Diagram\s*\(\s*(["\'][^"\']+["\'])',
                 rf'with Diagram(\1, filename="{output_path}"',

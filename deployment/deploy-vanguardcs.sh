@@ -55,7 +55,7 @@ FOUNDRY_CAPACITY="${FOUNDRY_CAPACITY:-10}"
 AZURE_OPENAI_API_VERSION="${AZURE_OPENAI_API_VERSION:-2024-12-01-preview}"
 # gpt-5-nano is a reasoning model and bills hidden reasoning tokens. "minimal"
 # measured 0 reasoning tokens vs 1088 for "low" on the same prompt.
-AZURE_OPENAI_REASONING_EFFORT="${AZURE_OPENAI_REASONING_EFFORT:-minimal}"
+AZURE_OPENAI_REASONING_EFFORT="${AZURE_OPENAI_REASONING_EFFORT:-low}"
 
 # Generation-window settings (see api/docs/GENERATION-WINDOW.md)
 GENERATION_WINDOW_ENABLED="${GENERATION_WINDOW_ENABLED:-true}"
