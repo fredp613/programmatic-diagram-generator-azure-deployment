@@ -1,0 +1,81 @@
+# CLAUDE.md
+
+Working memory for Claude Code in the **AI Diagram Generator** repo. For the full contributor
+guide see [`AGENTS.md`](./AGENTS.md); for what the tool can produce see [`SKILLS.md`](./SKILLS.md).
+
+## The project in one paragraph
+
+Natural-language → architecture diagram. A prompt (± template/style/quality) is sent to
+Anthropic Claude, which returns diagram code that Python (`diagrams` + Graphviz) renders to PNG,
+or that a native generator emits as editable Draw.io XML. Three runnable components live side by
+side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp** (`webapp-frontend/`).
+
+## Orient fast
+
+- Generation logic (CLI): `cli/ai-diagram.js` (ESM) → spawns Python.
+- API entrypoint: `api/server.js`; config: `api/config.js`; routes: `api/routes/diagram.js`.
+- Queue + usage: `api/services/queueManager.js`, `api/services/usageTracker.js`.
+- Business-hours gate (pause generation 07:00–19:00 ET, overnight drain, timed admin override):
+  `api/services/generationWindow.js`, `api/routes/admin.js`, `api/scripts/generation-override.js`
+  — see [`api/docs/GENERATION-WINDOW.md`](./api/docs/GENERATION-WINDOW.md).
+- Auth + rate limit: `api/middleware/auth.js` (JWT **and** service-account key).
+- Render engine: `api/scripts/generate_diagram.py`, `api/scripts/drawio_native_generator.py`.
+- Storage: **SQLite**, not Mongo. `api/db/sqlite.js` is a Mongo-compatible document
+  store (so service call sites were left intact); the webapp adds `webapp-frontend/db/model.js`
+  (a Mongoose-shaped Model/Document layer) and `db/SqliteSessionStore.js`.
+- Webapp → API bridge: `webapp-frontend/services/diagramApiClient.js`.
+
+## Things that will bite you
+
+- **Two module systems.** `cli/` is ESM (`import`); `api/` and `webapp-frontend/` are CommonJS
+  (`require`). Match the file you're editing.
+- **Node calls Python.** The Node layer only builds prompts and spawns Python; the Python script
+  talks to Claude and renders. Keep the argv + stdout-JSON / stderr-debug contract intact.
+- **Webapp doesn't touch Claude directly** — it calls the API with a JWT / service key.
+- **Generation is queued + async** with WebSocket progress. Don't block a route on rendering.
+- **Model id comes from env** (`ANTHROPIC_MODEL` / `CLAUDE_MODEL`), default `claude-sonnet-4-5`.
+  Don't hard-code it.
+- **Node >= 22 is required.** `better-sqlite3` v13 declares `engines.node >= 22`; on Node 20 its
+  prebuild loads and then *segfaults* (exit 139) when a database is opened.
+- **The deployed data is ephemeral.** SQLite lives on the App Service container filesystem,
+  which is wiped on every restart/redeploy. See [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
+- **`aggregate()` is intentionally unimplemented** in the SQLite shim — it throws. The old
+  pipelines in `usageTracker.js` are plain SQL now.
+
+## Commands
+
+```bash
+# CLI
+cd cli && npm install && node ai-diagram.js generate "Azure AKS cluster" --style azure --open
+
+# API (needs .env: ANTHROPIC_API_KEY, JWT_SECRET; SQLITE_PATH optional)
+cd api && npm install && npm run dev
+cd api && npm test                                  # jest --coverage
+curl http://localhost:3000/health                   # NB: /health, not /api/health
+
+# Webapp
+cd webapp-frontend && npm install && npm run dev
+```
+
+## Guardrails
+
+- Secrets live only in git-ignored `.env`. Never commit or hard-code keys, `JWT_SECRET`,
+  `SERVICE_ACCOUNT_KEY`, or Mongo URIs; flag any you find in source.
+- Ask before running deploy scripts, `docker-compose up`, or anything that pushes images / hits
+  Azure. Generation hits the **paid** Anthropic API — smoke-test with small prompts.
+- Never commit generated output (`api/diagrams/*.png`, `cli/.temp-ai-diagrams/`), `venv/`, or
+  `node_modules/`; treat those as vendored/artifacts.
+
+## Deploy (high level)
+
+Docker images → Azure Container Registry → two Web Apps for Containers. **No database
+resource** — each app keeps a SQLite file inside its own container.
+
+```bash
+SUBSCRIPTION=<sub> ./deployment/deploy-vanguardcs.sh init      # idempotent upsert
+./deployment/deploy-vanguardcs.sh update                       # rebuild + restart
+./deployment/deploy-vanguardcs.sh settings                     # re-apply app settings
+```
+
+Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
+[`deployment/DEPLOYMENT.md`](./deployment/DEPLOYMENT.md) is the older Cosmos-era guide.

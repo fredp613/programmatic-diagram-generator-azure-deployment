@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture Reference Gallery</title>
+<style>
+  :root{
+    --ink:#1a2430; --ink-soft:#54626f; --line:#dce3ec; --page:#ffffff; --band:#f5f8fc;
+    --card:#ffffff; --card-line:#d8e1eb; --code-bg:#0f1720; --code-ink:#e6edf3; --code-cmt:#8a97ac;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;background:var(--band);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+  .sheet{max-width:960px;margin:0 auto;background:var(--page);box-shadow:0 1px 4px rgba(20,40,70,.08)}
+  .wrap{padding:46px 54px 64px}
+
+  .toolbar{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-end;gap:10px;
+    padding:12px 16px;background:rgba(245,248,252,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .btn{font:600 13px/1 var(--sans);color:#fff;background:#0078d4;border:0;border-radius:7px;padding:10px 16px;cursor:pointer}
+  .hint{font-size:12px;color:var(--ink-soft);align-self:center;margin-right:auto;padding-left:4px}
+
+  h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+  .lede{color:var(--ink-soft);font-size:16px;margin:0 0 8px;max-width:66ch}
+  .meta{color:var(--ink-soft);font-size:13px;margin:0 0 22px}
+
+  /* nav */
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:16px 0 4px;border-top:1px solid var(--line)}
+  .toc a{font:600 12px/1 var(--sans);color:var(--ink-soft);text-decoration:none;background:var(--band);
+    border:1px solid var(--card-line);border-radius:999px;padding:7px 12px}
+  .toc a:hover{color:var(--ink);border-color:#b7c4d6}
+
+  h2{font-size:21px;margin:0 0 2px;letter-spacing:-.01em}
+  .desc{color:var(--ink-soft);font-size:14px;margin:0 0 14px;max-width:70ch}
+
+  .example{--accent:#0078d4;--accent-ink:#075aa6;border-top:1px solid var(--line);padding-top:26px;margin-top:34px;scroll-margin-top:70px}
+  .example .tag{display:inline-flex;align-items:center;gap:7px;font:700 11px/1 var(--sans);letter-spacing:.07em;
+    text-transform:uppercase;color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 12%,#fff);
+    border:1px solid color-mix(in srgb,var(--accent) 35%,#fff);border-radius:999px;padding:6px 11px;margin-bottom:11px}
+  .ex-azure{--accent:#0078d4;--accent-ink:#075aa6}
+  .ex-aws{--accent:#ec7211;--accent-ink:#b4560c}
+  .ex-k8s{--accent:#326ce5;--accent-ink:#2453b8}
+  .ex-zt{--accent:#0f7d6b;--accent-ink:#0b6355}
+  .ex-gcp{--accent:#1a73e8;--accent-ink:#1257b8}
+  .ex-cicd{--accent:#6b3fb5;--accent-ink:#552f93}
+  .ex-c4{--accent:#3d4b63;--accent-ink:#2b374b}
+  .ex-obs{--accent:#c9862d;--accent-ink:#9a6516}
+
+  .diagram{border:1px solid var(--line);border-radius:12px;background:var(--band);padding:20px}
+  .cloud{border:2px solid var(--accent);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--accent) 6%,#fff)}
+  .cloud-hd{background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:8px 15px;display:flex;align-items:center;gap:8px}
+  .cloud-hd .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+  .cloud-bd{padding:14px}
+  .groups{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .group{background:var(--card);border:1px solid var(--card-line);border-radius:10px;padding:11px}
+  .group-hd{font:800 10px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);margin:0 2px 9px}
+
+  .panel{border:2px solid var(--accent);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--accent) 6%,#fff)}
+  .panel-hd{background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:8px 15px}
+  .panel-bd{padding:13px}
+  .row{display:grid;gap:9px}
+  .row-2{grid-template-columns:repeat(2,1fr)} .row-3{grid-template-columns:repeat(3,1fr)} .row-4{grid-template-columns:repeat(4,1fr)}
+
+  .card{display:flex;align-items:flex-start;gap:9px;background:var(--card);border:1px solid var(--card-line);
+    border-top:3px solid var(--accent);border-radius:8px;padding:9px 10px}
+  .card .ic{width:22px;height:22px;flex:0 0 22px;color:var(--accent);margin-top:1px}
+  .card .nm{font-weight:700;font-size:12px;line-height:1.25}
+  .card .ds{font-size:10.5px;line-height:1.3;color:var(--ink-soft);font-style:italic;margin-top:2px}
+
+  .node{display:inline-flex;align-items:center;gap:10px;justify-content:center;background:var(--card);
+    border:1.5px solid var(--card-line);border-radius:10px;padding:11px 16px;text-align:left}
+  .node.center{display:flex;max-width:440px;margin:0 auto}
+  .node.hub{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,#fff)}
+  .node .ic{width:24px;height:24px;color:var(--accent);flex:0 0 24px}
+  .node .nm{font-weight:700;font-size:13px} .node .ds{font-size:11px;color:var(--ink-soft);font-style:italic}
+
+  .down{display:flex;flex-direction:column;align-items:center;margin:2px 0;color:var(--accent)}
+  .down .ln{width:2px;height:15px;background:currentColor;opacity:.55}
+  .down .hd{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid currentColor;margin-top:-1px}
+  .down .lbl{font-size:10px;color:var(--ink-soft);font-style:italic;margin-top:3px}
+
+  .deploy{margin-top:14px;border:1px solid var(--card-line);border-radius:10px;overflow:hidden}
+  .deploy-hd{display:flex;align-items:center;gap:8px;background:var(--band);border-bottom:1px solid var(--card-line);
+    padding:7px 13px;font:700 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink)}
+  .deploy-hd .ic{width:16px;height:16px;color:var(--accent)}
+  pre{margin:0;background:var(--code-bg);color:var(--code-ink);padding:13px 15px;font-family:var(--mono);font-size:12px;line-height:1.6;overflow-x:auto}
+  pre .c{color:var(--code-cmt)} pre .k{color:#7cc7ff} pre .s{color:#9ae6a4}
+  .reflink{padding:9px 13px;font-size:12px;color:var(--ink-soft);background:var(--band);border-top:1px solid var(--card-line)}
+  .reflink code{font-family:var(--mono);font-size:11.5px;color:var(--accent-ink)}
+  .note{margin-top:14px;font-size:12.5px;color:var(--ink-soft);background:var(--band);border:1px solid var(--card-line);
+    border-left:3px solid var(--accent);border-radius:8px;padding:10px 13px}
+
+  .foot{margin-top:42px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink-soft);font-size:13px}
+  .foot code{font-family:var(--mono);font-size:12px}
+
+  @media print{
+    @page{size:A4;margin:13mm 12mm}
+    body{background:#fff;font-size:11.5px}
+    .toolbar,.toc{display:none}
+    .sheet{max-width:none;box-shadow:none} .wrap{padding:0}
+    h1{font-size:23px}
+    .example,.diagram,.panel,.cloud,.group,.card,.node,.deploy,.note{page-break-inside:avoid;break-inside:avoid}
+    h2{page-break-after:avoid}
+    pre{white-space:pre-wrap;word-break:break-word}
+  }
+</style>
+</head>
+<body>
+
+<!-- Fluent-style icon set (hand-authored, monoline) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="s" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></g>
+</defs>
+<symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 19a7 7 0 0 1 14 0"/></symbol>
+<symbol id="ic-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 2.5 14.7 0 17M12 3.5c-2.5 2.3-2.5 14.7 0 17"/></symbol>
+<symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.6v5.2c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V5.6z"/><path d="M9 12l2 2 4-4.2"/></symbol>
+<symbol id="ic-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="6" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="ic-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 5 13h5l-1 8.5L18 10h-5z"/></symbol>
+<symbol id="ic-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></symbol>
+<symbol id="ic-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.7 7 12 11.6 20.3 7M12 11.6V21"/></symbol>
+<symbol id="ic-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.6"/><path d="M10.6 10.6 20 20m-2.8-2.8 2-2m-4.2.2 2-2"/></symbol>
+<symbol id="ic-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16"/><path d="M8 20v-5M13 20V9M18 20v-8"/></symbol>
+<symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14v2.5"/></symbol>
+<symbol id="ic-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.4 16.2a3.4 3.4 0 0 1 6.2 0M14.5 10h4M14.5 13.5h4"/></symbol>
+<symbol id="ic-device" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18h3"/></symbol>
+<symbol id="ic-git" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6" r="2.3"/><circle cx="6.5" cy="18" r="2.3"/><circle cx="17.5" cy="9" r="2.3"/><path d="M6.5 8.3v7.4M6.5 12h6.6a2.3 2.3 0 0 0 2.3-2.3"/></symbol>
+<symbol id="ic-hex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20 7v10l-8 4.5L4 17V7z"/><path d="M12 8v8M8.5 10v4M15.5 10v4"/></symbol>
+<symbol id="ic-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4.5-3.5"/><path d="M4 16h1M19 16h1M12 8v1"/></symbol>
+<symbol id="ic-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.2 11 16.8 6.6M7.2 13l9.6 4.4"/></symbol>
+<symbol id="ic-api" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5M13.5 6l-3 12"/></symbol>
+<symbol id="ic-cache" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v5c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6"/><path d="M5 11v5c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-5"/></symbol>
+<symbol id="ic-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h9.5a3.8 3.8 0 0 0 .4-7.58A5.5 5.5 0 0 0 6 9.2 3.6 3.6 0 0 0 6.6 18z"/></symbol>
+</svg>
+
+<div class="toolbar">
+  <span class="hint">Tip: Print → “Save as PDF” for a shareable copy.</span>
+  <button class="btn" onclick="window.print()">⬇ Save as PDF</button>
+</div>
+
+<div class="sheet"><div class="wrap">
+
+  <h1>Architecture Reference Gallery</h1>
+  <p class="lede">A set of cloud and platform reference architectures. Azure examples include a
+  deployable Bicep template; the others are reference diagrams. Use them as a starting point for
+  design reviews, documentation, and infrastructure-as-code.</p>
+  <p class="meta">Diagrams are illustrative and provider-neutral. Bicep templates live in <code style="font-family:var(--mono);font-size:12px">deployment/bicep/</code>.</p>
+
+  <nav class="toc">
+    <a href="#azure-webapp">Azure web app</a>
+    <a href="#observability">Observability (Azure)</a>
+    <a href="#zero-trust">Zero Trust</a>
+    <a href="#aws-serverless">AWS serverless</a>
+    <a href="#gcp">GCP data platform</a>
+    <a href="#k8s">Kubernetes</a>
+    <a href="#cicd">CI/CD pipeline</a>
+    <a href="#c4">C4 context</a>
+  </nav>
+
+  <!-- 1 · AZURE 3-TIER (Bicep) -->
+  <section class="example ex-azure" id="azure-webapp">
+    <span class="tag"><svg class="ic" style="width:14px;height:14px"><use href="#ic-cloud"/></svg>Azure · Web application · Bicep</span>
+    <h2>Azure three-tier web application</h2>
+    <p class="desc">Edge → application → data on Azure, fronted by a managed CDN and WAF, with
+    secrets and telemetry as first-class platform services.</p>
+    <div class="diagram">
+      <div style="text-align:center"><span class="node center"><svg class="ic"><use href="#ic-user"/></svg><span><span class="nm">User / Browser</span></span></span></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Edge</div><div class="panel-bd"><div class="row row-2">
+        <div class="card"><svg class="ic"><use href="#ic-shield"/></svg><div><div class="nm">Front Door + WAF</div><div class="ds">Global entry, TLS, rules</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-globe"/></svg><div><div class="nm">Azure DNS</div><div class="ds">Custom domain</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Application tier</div><div class="panel-bd"><div class="row row-2">
+        <div class="card"><svg class="ic"><use href="#ic-server"/></svg><div><div class="nm">App Service — Web</div><div class="ds">Front-end</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-server"/></svg><div><div class="nm">App Service — API</div><div class="ds">Business logic</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Data &amp; platform</div><div class="panel-bd"><div class="row row-4">
+        <div class="card"><svg class="ic"><use href="#ic-db"/></svg><div><div class="nm">Azure SQL</div><div class="ds">Relational</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-box"/></svg><div><div class="nm">Blob Storage</div><div class="ds">Assets</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-key"/></svg><div><div class="nm">Key Vault</div><div class="ds">Secrets</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-chart"/></svg><div><div class="nm">App Insights</div><div class="ds">Telemetry</div></div></div>
+      </div></div></div>
+    </div>
+    <div class="deploy">
+      <div class="deploy-hd"><svg class="ic"><use href="#ic-cloud"/></svg>Deploy it · Bicep</div>
+<pre><span class="c"># Provision the whole stack</span>
+az group create -n rg-webapp-demo -l canadacentral
+az deployment group create -g rg-webapp-demo \
+  -f deployment/bicep/azure-webapp-3tier.bicep \
+  -p namePrefix=ecweb sqlAdminPassword='&lt;StrongP@ssw0rd!&gt;'</pre>
+      <div class="reflink">Full template: <code>deployment/bicep/azure-webapp-3tier.bicep</code> — App Service plan, Web + API apps, Azure SQL, Storage, Key Vault, Log Analytics + App Insights.</div>
+    </div>
+  </section>
+
+  <!-- 2 · OBSERVABILITY (Bicep) -->
+  <section class="example ex-obs" id="observability">
+    <span class="tag"><svg class="ic" style="width:14px;height:14px"><use href="#ic-chart"/></svg>Azure · Observability · Bicep</span>
+    <h2>Observability &amp; alerting</h2>
+    <p class="desc">A telemetry landing zone: application traces and platform logs flow into one
+    workspace, with alert rules routed to an on-call action group.</p>
+    <div class="diagram">
+      <div class="panel"><div class="panel-hd">Signals</div><div class="panel-bd"><div class="row row-3">
+        <div class="card"><svg class="ic"><use href="#ic-server"/></svg><div><div class="nm">App traces</div><div class="ds">Application Insights</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-cloud"/></svg><div><div class="nm">Platform logs</div><div class="ds">Diagnostic settings</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-shield"/></svg><div><div class="nm">Security events</div><div class="ds">Defender / audit</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Log Analytics workspace</div><div class="panel-bd"><div class="row row-2">
+        <div class="card"><svg class="ic"><use href="#ic-chart"/></svg><div><div class="nm">Workbooks</div><div class="ds">Dashboards</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-gauge"/></svg><div><div class="nm">KQL queries</div><div class="ds">Analytics</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Respond</div><div class="panel-bd"><div class="row row-2">
+        <div class="card"><svg class="ic"><use href="#ic-bolt"/></svg><div><div class="nm">Metric alerts</div><div class="ds">Thresholds</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-id"/></svg><div><div class="nm">Action group</div><div class="ds">On-call email</div></div></div>
+      </div></div></div>
+    </div>
+    <div class="deploy">
+      <div class="deploy-hd"><svg class="ic"><use href="#ic-cloud"/></svg>Deploy it · Bicep</div>
+<pre><span class="c"># Workspace + App Insights + alert + action group</span>
+az group create -n rg-obs-demo -l canadacentral
+az deployment group create -g rg-obs-demo \
+  -f deployment/bicep/azure-observability.bicep \
+  -p namePrefix=ecobs alertEmail=ops@example.com</pre>
+      <div class="reflink">Full template: <code>deployment/bicep/azure-observability.bicep</code></div>
+    </div>
+  </section>
+
+  <!-- 3 · ZERO TRUST -->
+  <section class="example ex-zt" id="zero-trust">
+    <span class="tag"><svg class="ic" style="width:14px;height:14px"><use href="#ic-lock"/></svg>Security · Zero Trust</span>
+    <h2>Zero Trust access</h2>
+    <p class="desc">Every request is verified explicitly — identity, device, and least-privilege
+    controls gate access to protected resources, with continuous monitoring.</p>
+    <div class="diagram">
+      <div style="text-align:center"><span class="node center"><svg class="ic"><use href="#ic-user"/></svg><span><span class="nm">User + Device</span><span class="ds"> · any network</span></span></span></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span><span class="lbl">verify explicitly</span></div>
+      <div class="panel"><div class="panel-hd">Identity — Microsoft Entra ID</div><div class="panel-bd"><div class="row row-3">
+        <div class="card"><svg class="ic"><use href="#ic-shield"/></svg><div><div class="nm">Conditional Access</div><div class="ds">Policy engine</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-lock"/></svg><div><div class="nm">MFA</div><div class="ds">Strong auth</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-key"/></svg><div><div class="nm">PIM</div><div class="ds">JIT roles</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Device &amp; protection</div><div class="panel-bd"><div class="row row-4">
+        <div class="card"><svg class="ic"><use href="#ic-device"/></svg><div><div class="nm">Intune</div><div class="ds">Compliance</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-shield"/></svg><div><div class="nm">Defender</div><div class="ds">Threat signals</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-lock"/></svg><div><div class="nm">Private Endpoints</div><div class="ds">Isolation</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-key"/></svg><div><div class="nm">Key Vault</div><div class="ds">Secrets</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span><span class="lbl">least privilege</span></div>
+      <div style="text-align:center"><span class="node center hub"><svg class="ic"><use href="#ic-box"/></svg><span><span class="nm">Protected resources</span><span class="ds"> · apps, data, APIs</span></span></span></div>
+    </div>
+    <div class="note"><strong>Not infrastructure:</strong> Zero Trust is identity &amp; policy configuration (Conditional Access, PIM, Intune), not a single deployable stack — so there is no Bicep for it. Provision the supporting resources (Key Vault, Private Endpoints) with the Azure web-app template above.</div>
+  </section>
+
+  <!-- 4 · AWS SERVERLESS -->
+  <section class="example ex-aws" id="aws-serverless">
+    <span class="tag"><svg class="ic" style="width:14px;height:14px"><use href="#ic-bolt"/></svg>AWS · Serverless</span>
+    <h2>AWS serverless API</h2>
+    <p class="desc">An event-driven, pay-per-use API — edge protection, a managed gateway, function
+    compute, and fully managed data stores.</p>
+    <div class="diagram">
+      <div style="text-align:center"><span class="node center"><svg class="ic"><use href="#ic-user"/></svg><span><span class="nm">Client</span><span class="ds"> · web / mobile</span></span></span></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Edge &amp; identity</div><div class="panel-bd"><div class="row row-3">
+        <div class="card"><svg class="ic"><use href="#ic-globe"/></svg><div><div class="nm">CloudFront</div><div class="ds">CDN</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-shield"/></svg><div><div class="nm">AWS WAF</div><div class="ds">Filtering</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-id"/></svg><div><div class="nm">Cognito</div><div class="ds">Auth</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">API &amp; compute</div><div class="panel-bd"><div class="row row-2">
+        <div class="card"><svg class="ic"><use href="#ic-api"/></svg><div><div class="nm">API Gateway</div><div class="ds">REST / HTTP</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-bolt"/></svg><div><div class="nm">Lambda</div><div class="ds">Functions</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Data</div><div class="panel-bd"><div class="row row-3">
+        <div class="card"><svg class="ic"><use href="#ic-db"/></svg><div><div class="nm">DynamoDB</div><div class="ds">NoSQL</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-box"/></svg><div><div class="nm">S3</div><div class="ds">Objects</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-chart"/></svg><div><div class="nm">CloudWatch</div><div class="ds">Logs</div></div></div>
+      </div></div></div>
+    </div>
+    <div class="note"><strong>Reference diagram.</strong> AWS deploys with CloudFormation / CDK / Terraform, not Bicep.</div>
+  </section>
+
+  <!-- 5 · GCP DATA PLATFORM -->
+  <section class="example ex-gcp" id="gcp">
+    <span class="tag"><svg class="ic" style="width:14px;height:14px"><use href="#ic-db"/></svg>GCP · Data platform</span>
+    <h2>GCP data platform</h2>
+    <p class="desc">A streaming-to-warehouse data pipeline: ingest, land, transform, and serve
+    analytics — all managed services.</p>
+    <div class="diagram">
+      <div class="panel"><div class="panel-hd">Ingest &amp; land</div><div class="panel-bd"><div class="row row-2">
+        <div class="card"><svg class="ic"><use href="#ic-flow"/></svg><div><div class="nm">Pub/Sub</div><div class="ds">Streaming ingest</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-box"/></svg><div><div class="nm">Cloud Storage</div><div class="ds">Data lake</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Transform &amp; serve</div><div class="panel-bd"><div class="row row-3">
+        <div class="card"><svg class="ic"><use href="#ic-flow"/></svg><div><div class="nm">Dataflow</div><div class="ds">ETL / streaming</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-db"/></svg><div><div class="nm">BigQuery</div><div class="ds">Warehouse</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-chart"/></svg><div><div class="nm">Looker</div><div class="ds">BI &amp; dashboards</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Govern</div><div class="panel-bd"><div class="row row-2">
+        <div class="card"><svg class="ic"><use href="#ic-id"/></svg><div><div class="nm">IAM</div><div class="ds">Access control</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-key"/></svg><div><div class="nm">Cloud KMS</div><div class="ds">Encryption keys</div></div></div>
+      </div></div></div>
+    </div>
+    <div class="note"><strong>Reference diagram.</strong> GCP deploys with Terraform / Deployment Manager, not Bicep.</div>
+  </section>
+
+  <!-- 6 · KUBERNETES -->
+  <section class="example ex-k8s" id="k8s">
+    <span class="tag"><svg class="ic" style="width:14px;height:14px"><use href="#ic-hex"/></svg>Kubernetes · Microservices</span>
+    <h2>Kubernetes microservices platform</h2>
+    <p class="desc">Containerised services behind an ingress, with in-cluster data stores and a
+    built-in observability stack — a portable baseline.</p>
+    <div class="diagram">
+      <div style="text-align:center"><span class="node center"><svg class="ic"><use href="#ic-globe"/></svg><span><span class="nm">Ingress / Load Balancer</span></span></span></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="cloud">
+        <div class="cloud-hd"><span class="dot"></span>Kubernetes cluster</div>
+        <div class="cloud-bd"><div class="groups">
+          <div class="group"><p class="group-hd">Ingress</p><div class="row"><div class="card"><svg class="ic"><use href="#ic-globe"/></svg><div><div class="nm">NGINX Ingress</div><div class="ds">Routing, TLS</div></div></div></div></div>
+          <div class="group"><p class="group-hd">Workloads</p><div class="row row-3">
+            <div class="card"><svg class="ic"><use href="#ic-server"/></svg><div><div class="nm">web</div></div></div>
+            <div class="card"><svg class="ic"><use href="#ic-server"/></svg><div><div class="nm">orders</div></div></div>
+            <div class="card"><svg class="ic"><use href="#ic-server"/></svg><div><div class="nm">payments</div></div></div>
+          </div></div>
+          <div class="group"><p class="group-hd">Data</p><div class="row row-2">
+            <div class="card"><svg class="ic"><use href="#ic-db"/></svg><div><div class="nm">PostgreSQL</div><div class="ds">StatefulSet</div></div></div>
+            <div class="card"><svg class="ic"><use href="#ic-cache"/></svg><div><div class="nm">Redis</div><div class="ds">Cache</div></div></div>
+          </div></div>
+          <div class="group"><p class="group-hd">Observability</p><div class="row row-2">
+            <div class="card"><svg class="ic"><use href="#ic-gauge"/></svg><div><div class="nm">Prometheus</div><div class="ds">Metrics</div></div></div>
+            <div class="card"><svg class="ic"><use href="#ic-chart"/></svg><div><div class="nm">Grafana</div><div class="ds">Dashboards</div></div></div>
+          </div></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="note"><strong>Reference diagram.</strong> Deploy with Helm / Kustomize manifests (AKS itself can be provisioned with Bicep).</div>
+  </section>
+
+  <!-- 7 · CI/CD -->
+  <section class="example ex-cicd" id="cicd">
+    <span class="tag"><svg class="ic" style="width:14px;height:14px"><use href="#ic-git"/></svg>DevOps · Pipeline</span>
+    <h2>CI/CD pipeline</h2>
+    <p class="desc">Commit-to-production flow: build, verify, package, and ship, with monitoring
+    closing the loop back to the team.</p>
+    <div class="diagram">
+      <div class="panel"><div class="panel-hd">Continuous integration</div><div class="panel-bd"><div class="row row-3">
+        <div class="card"><svg class="ic"><use href="#ic-git"/></svg><div><div class="nm">Source</div><div class="ds">Git + PR</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-server"/></svg><div><div class="nm">Build</div><div class="ds">Compile</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-shield"/></svg><div><div class="nm">Test &amp; scan</div><div class="ds">Quality gate</div></div></div>
+      </div></div></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span></div>
+      <div class="panel"><div class="panel-hd">Continuous delivery</div><div class="panel-bd"><div class="row row-3">
+        <div class="card"><svg class="ic"><use href="#ic-box"/></svg><div><div class="nm">Registry</div><div class="ds">Artifacts</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-bolt"/></svg><div><div class="nm">Deploy</div><div class="ds">Staged rollout</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-chart"/></svg><div><div class="nm">Monitor</div><div class="ds">Feedback</div></div></div>
+      </div></div></div>
+    </div>
+    <div class="note"><strong>Reference diagram.</strong> Applies to Azure DevOps, GitHub Actions, or GitLab CI.</div>
+  </section>
+
+  <!-- 8 · C4 CONTEXT -->
+  <section class="example ex-c4" id="c4">
+    <span class="tag"><svg class="ic" style="width:14px;height:14px"><use href="#ic-user"/></svg>Modelling · C4</span>
+    <h2>C4 system context</h2>
+    <p class="desc">The highest-level C4 view — who uses the system and what it depends on, before
+    any container or component detail.</p>
+    <div class="diagram">
+      <div style="text-align:center"><span class="node center"><svg class="ic"><use href="#ic-user"/></svg><span><span class="nm">Customer</span><span class="ds"> · person</span></span></span></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span><span class="lbl">uses</span></div>
+      <div style="text-align:center"><span class="node center hub"><svg class="ic"><use href="#ic-server"/></svg><span><span class="nm">Your System</span><span class="ds"> · software system in focus</span></span></span></div>
+      <div class="down"><span class="ln"></span><span class="hd"></span><span class="lbl">depends on</span></div>
+      <div class="panel"><div class="panel-hd">External systems</div><div class="panel-bd"><div class="row row-3">
+        <div class="card"><svg class="ic"><use href="#ic-id"/></svg><div><div class="nm">Identity provider</div><div class="ds">Sign-in</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-cloud"/></svg><div><div class="nm">Payment gateway</div><div class="ds">Billing</div></div></div>
+        <div class="card"><svg class="ic"><use href="#ic-flow"/></svg><div><div class="nm">Email service</div><div class="ds">Notifications</div></div></div>
+      </div></div></div>
+    </div>
+    <div class="note"><strong>Reference diagram.</strong> The C4 model’s context level — zoom in with container and component diagrams next.</div>
+  </section>
+
+  <div class="foot">
+    Azure examples ship a deployable Bicep template in <code>deployment/bicep/</code>; the rest are
+    provider-neutral reference diagrams. Icons are hand-authored in a Fluent monoline style
+    (no third-party assets), so the page is fully self-contained and prints to PDF cleanly.
+  </div>
+
+</div></div>
+</body>
+</html>

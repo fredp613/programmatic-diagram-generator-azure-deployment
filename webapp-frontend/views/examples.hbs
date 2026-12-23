@@ -1,0 +1,450 @@
+<section class="examples" style="padding: 80px 0; background: var(--light-bg);">
+    <div class="container">
+        <div class="section-title">
+            <h2>Example Diagrams</h2>
+            <p>Professional architecture diagrams created with AI in seconds</p>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Azure Landing Zone -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #0078d4 0%, #00bcf2 100%);">
+                            <img src="/images/examples/azure-landing-zone.png" alt="Azure Landing Zone" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>Azure Landing Zone</h4>
+                        <p class="text-muted">Enterprise-grade Azure landing zone with hub-spoke topology, management groups, and comprehensive policy governance framework.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #0078d4;">Azure</span>
+                            <span class="badge-cloud" style="background: var(--secondary-color);">Enterprise</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AWS Serverless API -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #ff9900 0%, #ff6600 100%);">
+                            <img src="/images/examples/aws-serverless-api.png" alt="AWS Serverless API" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>AWS Serverless API</h4>
+                        <p class="text-muted">Modern serverless architecture with API Gateway, Lambda functions, DynamoDB, and S3 for infinitely scalable applications.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #ff9900;">AWS</span>
+                            <span class="badge-cloud" style="background: var(--secondary-color);">Serverless</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modern SaaS Stack (NEW!) -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #611f69 0%, #e01e5a 100%);">
+                            <img src="/images/examples/saas-stack.png" alt="Modern SaaS Stack" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>Modern SaaS Stack</h4>
+                        <p class="text-muted">Microservices with real brand logos: Slack notifications, Auth0 authentication, Datadog monitoring, and Snowflake data warehouse.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #611f69;">SaaS</span>
+                            <span class="badge-cloud" style="background: var(--accent-color);">Modern</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kubernetes Cluster -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #326ce5 0%, #1a4ba0 100%);">
+                            <img src="/images/examples/kubernetes-cluster.png" alt="Kubernetes Cluster" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>Kubernetes Production Cluster</h4>
+                        <p class="text-muted">Production-ready K8s setup with ingress controller, microservices, StatefulSets, persistent volumes, and complete config management.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #326ce5;">Kubernetes</span>
+                            <span class="badge-cloud" style="background: var(--secondary-color);">DevOps</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GCP Data Pipeline -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #ea4335 0%, #fbbc04 100%);">
+                            <img src="/images/examples/gcp-data-pipeline.png" alt="GCP Data Pipeline" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>GCP Data Pipeline</h4>
+                        <p class="text-muted">Real-time data pipeline with Cloud Pub/Sub, Dataflow streaming, BigQuery analytics, and Cloud Storage for petabyte-scale workloads.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #ea4335;">GCP</span>
+                            <span class="badge-cloud" style="background: var(--secondary-color);">Data</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Firebase Mobile App (NEW!) -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #ffca28 0%, #ff6f00 100%);">
+                            <img src="/images/examples/firebase-app.png" alt="Firebase Mobile App" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>Firebase Mobile App</h4>
+                        <p class="text-muted">Complete mobile backend with Firebase Authentication, Firestore real-time database, Cloud Functions, Storage, and Analytics tracking.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #ffca28;">Firebase</span>
+                            <span class="badge-cloud" style="background: var(--accent-color);">Mobile</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Elastic Observability (NEW!) -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #005571 0%, #00bfb3 100%);">
+                            <img src="/images/examples/elastic-stack.png" alt="Elastic Stack" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>Elastic Observability Stack</h4>
+                        <p class="text-muted">Full Elasticsearch cluster with Kibana dashboards, Logstash data pipelines, APM for application monitoring, and alerting system.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #005571;">Elastic</span>
+                            <span class="badge-cloud" style="background: var(--secondary-color);">Observability</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IBM Cloud Enterprise (NEW!) -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #0062ff 0%, #001141 100%);">
+                            <img src="/images/examples/ibm-cloud.png" alt="IBM Cloud" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>IBM Cloud Enterprise</h4>
+                        <p class="text-muted">Enterprise IBM Cloud architecture with VPC networking, bare metal servers, DB2 database, Object Storage, and KeyProtect security.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #0062ff;">IBM Cloud</span>
+                            <span class="badge-cloud" style="background: var(--secondary-color);">Enterprise</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Oracle Cloud (NEW!) -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #c74634 0%, #7d2e1f 100%);">
+                            <img src="/images/examples/oracle-cloud.png" alt="Oracle Cloud" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>Oracle Cloud Infrastructure</h4>
+                        <p class="text-muted">Oracle OCI with Autonomous Database, compute instances, load balancer, VCN networking, Object Storage, and Vault security.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #c74634;">Oracle</span>
+                            <span class="badge-cloud" style="background: var(--secondary-color);">Database</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hybrid Cloud Network -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #0078d4 0%, #5e5e5e 100%);">
+                            <img src="/images/examples/hybrid-cloud.png" alt="Hybrid Cloud Network" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>Hybrid Cloud Network</h4>
+                        <p class="text-muted">Multi-cloud network architecture with ExpressRoute, VPN connections, and seamless integration between Azure, AWS, and on-premises infrastructure.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #5e5e5e;">Hybrid</span>
+                            <span class="badge-cloud" style="background: var(--secondary-color);">Network</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Digital Ocean Startup (NEW!) -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #0080ff 0%, #0039a6 100%);">
+                            <img src="/images/examples/digital-ocean.png" alt="Digital Ocean" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>Digital Ocean Startup Stack</h4>
+                        <p class="text-muted">Developer-friendly Digital Ocean setup with Kubernetes cluster, managed PostgreSQL database, load balancer, and Spaces object storage.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #0080ff;">Digital Ocean</span>
+                            <span class="badge-cloud" style="background: var(--accent-color);">Startup</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zero Trust Architecture -->
+            <div class="col-md-6 col-lg-4">
+                <div class="example-card">
+                    <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
+                        <div class="example-gradient" style="background: linear-gradient(135deg, #5e5e5e 0%, #000000 100%);">
+                            <img src="/images/examples/zero-trust.png" alt="Zero Trust Architecture" class="example-image">
+                        </div>
+                        <div class="expand-button">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                    <div class="example-content">
+                        <h4>Zero Trust Architecture</h4>
+                        <p class="text-muted">Modern zero-trust security model with identity-based access control, micro-segmentation, continuous verification, and encrypted data zones.</p>
+                        <div class="mt-3">
+                            <span class="badge-cloud" style="background: #000000;">Security</span>
+                            <span class="badge-cloud" style="background: var(--accent-color);">ZeroTrust</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-5">
+            <p class="text-muted mb-4" style="font-size: 1.1rem;">
+                All diagrams generated by AI in under 30 seconds<br>
+                <strong>12 cloud providers • 50+ SaaS service logos • 17 diagram styles</strong>
+            </p>
+            <a href="/auth/register" class="btn btn-primary-hero" style="padding: 0.75rem 3rem; font-size: 1.1rem;">
+                <i class="bi bi-magic me-2"></i>Start Creating Diagrams
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+.example-card {
+    height: 100%;
+    background: white;
+    border: 2px solid #f0f0f0;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.example-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.example-image-wrapper {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    transition: max-height 0.4s ease-in-out;
+}
+
+.example-image-wrapper.collapsed {
+    max-height: 250px;
+}
+
+.example-image-wrapper.expanded {
+    max-height: 800px;
+}
+
+.example-gradient {
+    padding: 20px;
+    min-height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.example-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background: white;
+    padding: 10px;
+    transition: transform 0.3s;
+}
+
+.example-image-wrapper:hover .example-image {
+    transform: scale(1.02);
+}
+
+.expand-button {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    transition: all 0.3s;
+    z-index: 10;
+}
+
+.example-image-wrapper.collapsed .expand-button {
+    position: absolute;
+    bottom: 10px;
+}
+
+.example-image-wrapper.expanded .expand-button {
+    position: absolute;
+    bottom: 10px;
+}
+
+.expand-button i {
+    font-size: 1.2rem;
+    color: var(--secondary-color);
+    transition: transform 0.3s;
+}
+
+.example-image-wrapper.expanded .expand-button i {
+    transform: rotate(180deg);
+}
+
+.expand-button:hover {
+    background: white;
+    transform: scale(1.1);
+}
+
+.example-content {
+    padding: 20px;
+}
+
+.example-content h4 {
+    color: var(--heading-color);
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+.example-content p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.badge-cloud {
+    color: white;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    display: inline-block;
+    margin-right: 5px;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.section-title h2 {
+    font-size: 2.5rem;
+    color: var(--heading-color);
+    margin-bottom: 15px;
+}
+
+.section-title p {
+    font-size: 1.2rem;
+    color: var(--text-color);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .example-image-wrapper.collapsed {
+        max-height: 200px;
+    }
+    
+    .example-gradient {
+        min-height: 200px;
+    }
+}
+</style>
+
+<script>
+function toggleImage(element) {
+    // Close all other expanded images first
+    document.querySelectorAll('.example-image-wrapper.expanded').forEach(wrapper => {
+        if (wrapper !== element) {
+            wrapper.classList.remove('expanded');
+            wrapper.classList.add('collapsed');
+        }
+    });
+    
+    // Toggle current image
+    if (element.classList.contains('collapsed')) {
+        element.classList.remove('collapsed');
+        element.classList.add('expanded');
+    } else {
+        element.classList.remove('expanded');
+        element.classList.add('collapsed');
+    }
+}
+</script>

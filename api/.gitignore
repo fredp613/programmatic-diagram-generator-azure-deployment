@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# Generated diagrams
+# NOTE: a blanket `*.py` used to live here. It silently excluded the Python render
+# engine (scripts/generate_diagram.py, scripts/drawio_native_generator.py) from the
+# repository entirely — those files are in no commit on any branch. Generated Python
+# already lives under the ignored diagrams/ and .temp-ai-diagrams/ directories, so
+# the blanket rule is both unnecessary and harmful. Do not reinstate it.
+diagrams/
+.temp-ai-diagrams/
+*.png
+*.drawio
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+lerna-debug.log*
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Testing
+coverage/
+.nyc_output
+
+# Security - NEVER COMMIT
+.jwt-token
+*.pem
+*.key
+*.cert
+*-token
+*_token
+*.secret
+
+# Database data (NOT the db/ source directory, which holds the SQLite store)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Temporary files
+.temp-*
+tmp/
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+ENV/
+
+# Backups
+*-backup-*/
+backup-*/

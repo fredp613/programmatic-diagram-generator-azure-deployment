@@ -1,0 +1,54 @@
+# CloudStrucc Diagram Generator Webapp - Dockerfile
+#
+# Multi-stage. better-sqlite3 ships a binding.gyp and no install script, so npm
+# runs `node-gyp rebuild` for it, which needs Python + a C++ toolchain. Those are
+# confined to the builder stage; the runtime image carries only the compiled
+# node_modules, so it stays slim and has no compilers in it.
+#
+# node:22 — better-sqlite3 v13 declares engines.node >= 22. On node:20 its prebuild
+# loads but segfaults (exit 139) as soon as a Database is opened. Both stages must
+# use the same Node version so the compiled .node matches the runtime ABI.
+
+# ---------- builder ----------
+FROM node:22-bookworm-slim AS builder
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY package*.json ./
+
+# Build native deps, then prove the module actually works at BUILD time so an
+# ABI/engines mismatch fails the build loudly instead of segfaulting the container.
+RUN npm ci --omit=dev \
+    && node -e "const D=require('better-sqlite3');const d=new D('/tmp/selftest.db');d.exec('CREATE TABLE t(a)');d.prepare('INSERT INTO t VALUES (?)').run(1);if(d.prepare('SELECT a FROM t').get().a!==1)process.exit(1);d.close();console.log('✓ better-sqlite3 self-test passed on node '+process.version)" \
+    && rm -rf /root/.npm
+
+# ---------- runtime ----------
+FROM node:22-bookworm-slim
+
+WORKDIR /app
+
+# Compiled dependencies from the builder (no compilers in this stage)
+COPY --from=builder /app/node_modules ./node_modules
+
+# Application code
+COPY . .
+
+# SQLite data directory (application database + session store live in one file).
+# NOTE: EPHEMERAL on Azure App Service — accounts, diagram history and sessions
+# reset on every restart and redeploy. See deployment/DEPLOYMENT-SQLITE.md.
+RUN mkdir -p data
+ENV SQLITE_PATH=/app/data/diagram-generator-web.db
+
+# Expose port
+EXPOSE 3001
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD node -e "require('http').get('http://localhost:3001/', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); });"
+
+# Start application
+CMD ["node", "server.js"]

@@ -1,0 +1,189 @@
+// app.js - Express Application Configuration
+const express = require('express');
+const { engine } = require('express-handlebars');
+const session = require('express-session');
+const SqliteSessionStore = require('./db/SqliteSessionStore');
+const passport = require('passport');
+const flash = require('connect-flash');
+const methodOverride = require('method-override');
+const morgan = require('morgan');
+const helmet = require('helmet');
+const compression = require('compression');
+const path = require('path');
+
+const app = express();
+
+// App Service (and any reverse proxy) terminates TLS and forwards over HTTP with
+// X-Forwarded-*. Without this, req.ip is the proxy's address for every visitor, so
+// express-rate-limit buckets all users together and one busy client can rate-limit
+// everyone. Also required if the session cookie is ever switched to secure: true.
+app.set('trust proxy', 1);
+
+// Security & Compression
+app.use(helmet({
+  contentSecurityPolicy: false // Allow CDN resources
+}));
+app.use(compression());
+
+// Logging
+if (process.env.NODE_ENV !== 'production') {
+  app.use(morgan('dev'));
+}
+
+// Body Parser
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Method Override for PUT/DELETE
+app.use(methodOverride('_method'));
+
+// Static Files
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Handlebars Configuration
+app.engine('hbs', engine({
+  extname: 'hbs',
+  defaultLayout: 'main',
+  layoutsDir: path.join(__dirname, 'views/layouts'),
+  partialsDir: path.join(__dirname, 'views/partials'),
+  runtimeOptions: {
+    allowProtoPropertiesByDefault: true,
+    allowProtoMethodsByDefault: true
+  },
+  helpers: {
+    // Format date helper
+    formatDate: (date) => {
+      return new Date(date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    },
+    // Truncate text helper
+    truncate: (str, length) => {
+      if (!str || typeof str !== 'string') return '';
+      if (str.length > length) {
+        return str.substring(0, length) + '...';
+      }
+      return str;
+    },
+    // JSON stringify helper
+    json: (context) => {
+      return JSON.stringify(context);
+    },
+    // Equality helper
+    eq: (a, b) => a === b,
+    // Add helper for pagination
+    add: (a, b) => a + b,
+    // Conditional helper
+    ifCond: (v1, operator, v2, options) => {
+      switch (operator) {
+        case '==':
+          return (v1 == v2) ? options.fn(this) : options.inverse(this);
+        case '===':
+          return (v1 === v2) ? options.fn(this) : options.inverse(this);
+        case '!=':
+          return (v1 != v2) ? options.fn(this) : options.inverse(this);
+        case '<':
+          return (v1 < v2) ? options.fn(this) : options.inverse(this);
+        case '<=':
+          return (v1 <= v2) ? options.fn(this) : options.inverse(this);
+        case '>':
+          return (v1 > v2) ? options.fn(this) : options.inverse(this);
+        case '>=':
+          return (v1 >= v2) ? options.fn(this) : options.inverse(this);
+        default:
+          return options.inverse(this);
+      }
+    }
+  }
+}));
+
+app.set('view engine', 'hbs');
+app.set('views', path.join(__dirname, 'views'));
+
+// SQLite session store, sharing the application's own database handle.
+// Replaces the previous Mongo store, which could not work as written: app.js
+// required `connect-mongodb-session` (never a dependency) as MongoDBStore but
+// then called the undefined `MongoStore.create(...)`.
+//
+// On Azure App Service the container filesystem is ephemeral, so sessions do not
+// survive a restart — users are simply signed out and log in again.
+const { getDb, DB_FILE } = require('./db');
+console.log('📦 Creating SQLite session store in', DB_FILE);
+
+const store = new SqliteSessionStore({
+  db: getDb(),
+  table: 'sessions',
+  ttl: 7 * 24 * 60 * 60 * 1000   // 7 days, matching the cookie maxAge below
+});
+
+store.on('error', function(error) {
+  console.error('❌ Session store error:', error);
+});
+
+// Session Configuration with SQLite Store
+console.log('🔐 Configuring session middleware...');
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'cloudstrucc-diagram-generator-secret',
+  resave: false,
+  saveUninitialized: false,
+  store: store,
+  cookie: {
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+    httpOnly: true,
+    secure: false, // process.env.NODE_ENV === 'production',
+    sameSite: 'lax'
+  },
+  name: 'sessionId' // Custom name instead of default connect.sid
+}));
+
+console.log('✓ Session middleware configured');
+console.log('Session config:', {
+  secure: false,            // matches the cookie config above; App Service forwards
+  sameSite: 'lax',          // plain HTTP to the container, so a secure cookie would
+  name: 'sessionId',        // never be set without trust proxy + secure handling
+  maxAge: '7 days'
+});
+
+// Passport Configuration
+require('./config/passport')(passport);
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Flash Messages
+app.use(flash());
+
+// Global Variables
+app.use((req, res, next) => {
+  res.locals.success_msg = req.flash('success_msg');
+  res.locals.error_msg = req.flash('error_msg');
+  res.locals.error = req.flash('error');
+  res.locals.user = req.user || null;
+  next();
+});
+
+// Routes
+app.use('/', require('./routes/index'));
+app.use('/auth', require('./routes/auth'));
+app.use('/diagrams', require('./routes/diagrams'));
+
+// 404 Handler
+app.use((req, res) => {
+  res.status(404).render('404', {
+    title: 'Page Not Found',
+    layout: 'main'
+  });
+});
+
+// Error Handler
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).render('error', {
+    title: 'Error',
+    error: process.env.NODE_ENV === 'development' ? err : {},
+    layout: 'main'
+  });
+});
+
+module.exports = app;

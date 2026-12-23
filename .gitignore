@@ -1,0 +1,113 @@
+# Dependencies
+node_modules/
+# package-lock.json is intentionally TRACKED: the Dockerfiles use `npm ci`, which
+# fails without it, so ignoring it made the container build unreproducible.
+.pnp
+.pnp.js
+*.tgz
+
+# Environment
+.env
+.env.local
+.env.*.local
+*.env
+*.deploy.sh
+!docs/ENV-TEMPLATE.md
+
+# Production builds
+dist/
+build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Diagrams (generated outputs)
+diagrams/
+.temp-ai-diagrams/
+*.png
+*.drawio
+# NOTE: a blanket `*.py` used to live here. Together with the same rule in
+# api/.gitignore it silently excluded the Python render engine
+# (api/scripts/generate_diagram.py) from the repository entirely, so the API
+# shipped without the script it spawns. Generated Python already lives under
+# the ignored diagrams/ and .temp-ai-diagrams/ directories. Do not reinstate it.
+!docs/**/*.png
+!docs/**/*.drawio
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Testing
+coverage/
+.nyc_output
+*.lcov
+
+# Misc
+.npm
+.eslintcache
+.node_repl_history
+.yarn-integrity
+
+# MongoDB data
+data/db/
+
+# Security - NEVER COMMIT THESE
+.jwt-token
+*.pem
+*.key
+*.cert
+*-token
+*_token
+*.secret
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+env/
+venv/
+ENV/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Backup branches
+backup-*
+
+# Deploy state (generated secrets — never commit)
+deployment/.deploy-state/
+
+# Local SQLite databases
+api/data/
+webapp-frontend/data/
+*.db
+*.db-wal
+*.db-shm
+sessions.db
