@@ -221,6 +221,36 @@ build_images() {
 }
 
 #------------------------------------------------------------------------------
+# Pin each Web App to the image DIGEST that was just pushed.
+#
+# App Service does NOT reliably re-pull a floating tag such as :latest on
+# `az webapp restart` — it can keep serving the image it already has cached, so a
+# rebuild appears to deploy while the old code keeps running. Setting the image to
+# repo@sha256:... changes the configured value every build, which forces a pull.
+#------------------------------------------------------------------------------
+pin_digest() {
+  local app="$1" repo="$2" digest
+  digest="$(az acr repository show --name "$ACR_NAME" --image "$repo:latest" --query digest -o tsv 2>/dev/null)"
+  if [ -z "$digest" ]; then
+    info "Could not resolve digest for $repo:latest — leaving the tag in place"
+    return 0
+  fi
+  az webapp config container set --name "$app" --resource-group "$RG" \
+    --container-image-name "$ACR_LOGIN_SERVER/$repo@$digest" \
+    --container-registry-url "https://$ACR_LOGIN_SERVER" \
+    --container-registry-user "$ACR_USER" \
+    --container-registry-password "$ACR_PASS" \
+    --output none
+  success "$app pinned to $repo@${digest:0:19}..."
+}
+
+pin_digests() {
+  step "Pinning apps to the images just built"
+  pin_digest "$API_APP" "api"
+  pin_digest "$WEB_APP" "webapp"
+}
+
+#------------------------------------------------------------------------------
 # Upsert: the two Web Apps for Containers
 #------------------------------------------------------------------------------
 upsert_webapp() {
@@ -361,7 +391,7 @@ case "$CMD" in
     preflight; register_providers
     upsert_rg; upsert_acr; upsert_plan
     build_images
-    upsert_apps; apply_settings; restart_apps
+    upsert_apps; apply_settings; pin_digests; restart_apps
     save_state
     verify; show_urls
     success "Deployment complete."
@@ -370,7 +400,7 @@ case "$CMD" in
     resolve_anthropic_key
     preflight; upsert_acr
     build_images
-    restart_apps; verify; show_urls
+    pin_digests; restart_apps; verify; show_urls
     ;;
   settings)
     resolve_anthropic_key

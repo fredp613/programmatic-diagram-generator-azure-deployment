@@ -303,8 +303,9 @@ class QueueManager extends EventEmitter {
         console.log('APPSETTING_ANTHROPIC_API_KEY available:', process.env.APPSETTING_ANTHROPIC_API_KEY ? 'YES ✓' : 'NO ✗');
         
         if (process.env.ANTHROPIC_API_KEY) {
+            // Never log any portion of the key: App Service log streams are retained
+            // and readable by anyone with reader access to the app.
             console.log('API Key length:', process.env.ANTHROPIC_API_KEY.length);
-            console.log('API Key starts with:', process.env.ANTHROPIC_API_KEY.substring(0, 10));
         }
         
         const allAnthropicKeys = Object.keys(process.env).filter(k => k.includes('ANTHROPIC'));
@@ -318,9 +319,12 @@ class QueueManager extends EventEmitter {
         
         const scriptPath = path.join(__dirname, '../scripts/generate_diagram.py');
         
+        // generate_diagram.py takes --type {python,drawio}, not --format. This branch
+        // is the Python/Graphviz renderer (drawio is routed away earlier), so the value
+        // is always "python". Passing --format made argparse reject the call outright.
         const command = `python3.11 "${scriptPath}" \
             --prompt "${prompt.replace(/"/g, '\\"')}" \
-            --format "${diagramFormat}" \
+            --type "python" \
             --style "${style}" \
             --quality "${quality}" \
             --request-id "${requestId}"`;
@@ -341,7 +345,7 @@ class QueueManager extends EventEmitter {
             };
 
             console.log('Environment variables being passed to Python:');
-            console.log('- ANTHROPIC_API_KEY:', envVars.ANTHROPIC_API_KEY ? `Set (${envVars.ANTHROPIC_API_KEY.length} chars, starts with ${envVars.ANTHROPIC_API_KEY.substring(0, 20)}...)` : 'NOT SET');
+            console.log('- ANTHROPIC_API_KEY:', envVars.ANTHROPIC_API_KEY ? `Set (${envVars.ANTHROPIC_API_KEY.length} chars)` : 'NOT SET');
             console.log('- PATH:', envVars.PATH?.substring(0, 100) + '...');
             
             const { stdout, stderr } = await execPromise(command, {
