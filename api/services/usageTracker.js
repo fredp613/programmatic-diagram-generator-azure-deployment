@@ -141,7 +141,7 @@ class UsageTracker {
       tokensUsed: requestData.tokensUsed || 0,
       inputTokens: requestData.inputTokens || 0,
       outputTokens: requestData.outputTokens || 0,
-      model: requestData.model || config.anthropic.model,
+      model: requestData.model || config.azureOpenAI.deployment,
       estimatedCost: this.calculateCost(requestData),
       success: requestData.success || false,
       errorCode: requestData.errorCode || null,

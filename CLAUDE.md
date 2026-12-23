@@ -6,7 +6,8 @@ guide see [`AGENTS.md`](./AGENTS.md); for what the tool can produce see [`SKILLS
 ## The project in one paragraph
 
 Natural-language → architecture diagram. A prompt (± template/style/quality) is sent to
-Anthropic Claude, which returns diagram code that Python (`diagrams` + Graphviz) renders to PNG,
+**Azure AI Foundry** (Azure OpenAI, `gpt-5-nano`), which returns diagram code that Python
+(`diagrams` + Graphviz) renders to PNG,
 or that a native generator emits as editable Draw.io XML. Three runnable components live side by
 side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp** (`webapp-frontend/`).
 
@@ -30,11 +31,21 @@ side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp*
 - **Two module systems.** `cli/` is ESM (`import`); `api/` and `webapp-frontend/` are CommonJS
   (`require`). Match the file you're editing.
 - **Node calls Python.** The Node layer only builds prompts and spawns Python; the Python script
-  talks to Claude and renders. Keep the argv + stdout-JSON / stderr-debug contract intact.
-- **Webapp doesn't touch Claude directly** — it calls the API with a JWT / service key.
+  talks to the model and renders. Keep the argv + stdout-JSON / stderr-debug contract intact.
+- **Webapp doesn't touch the model directly** — it calls the API with a JWT / service key.
 - **Generation is queued + async** with WebSocket progress. Don't block a route on rendering.
-- **Model id comes from env** (`ANTHROPIC_MODEL` / `CLAUDE_MODEL`), default `claude-sonnet-4-5`.
-  Don't hard-code it.
+- **No API keys.** The model backend is Azure AI Foundry, reached with Entra ID: the API
+  container's managed identity holds `Cognitive Services OpenAI User` on the Foundry account,
+  and `DefaultAzureCredential` falls back to your `az login` locally. An auth failure here means
+  a missing role assignment, not a missing key.
+- **`gpt-5-nano` is a reasoning model.** It spends (billed) completion tokens on hidden reasoning
+  before emitting code, counted against `max_completion_tokens`. `AZURE_OPENAI_REASONING_EFFORT`
+  defaults to `minimal` (measured 0 reasoning tokens, vs 1088 for `low`). Empty output almost
+  always means reasoning ate the budget.
+- **`VALID_CLASSES` in `generate_diagram.py` is fed to the model verbatim** as "use ONLY these
+  EXACT classes". Every name must exist in the installed `diagrams` package — ten did not, which
+  made azure-styled diagrams fail their imports and silently fall back to generic. Verify before
+  adding.
 - **Node >= 22 is required.** `better-sqlite3` v13 declares `engines.node >= 22`; on Node 20 its
   prebuild loads and then *segfaults* (exit 139) when a database is opened.
 - **The deployed data is ephemeral.** SQLite lives on the App Service container filesystem,
@@ -48,7 +59,7 @@ side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp*
 # CLI
 cd cli && npm install && node ai-diagram.js generate "Azure AKS cluster" --style azure --open
 
-# API (needs .env: ANTHROPIC_API_KEY, JWT_SECRET; SQLITE_PATH optional)
+# API (needs .env: AZURE_OPENAI_ENDPOINT, JWT_SECRET; SQLITE_PATH optional; `az login` for auth)
 cd api && npm install && npm run dev
 cd api && npm test                                  # jest --coverage
 curl http://localhost:3000/health                   # NB: /health, not /api/health
@@ -59,17 +70,18 @@ cd webapp-frontend && npm install && npm run dev
 
 ## Guardrails
 
-- Secrets live only in git-ignored `.env`. Never commit or hard-code keys, `JWT_SECRET`,
-  `SERVICE_ACCOUNT_KEY`, or Mongo URIs; flag any you find in source.
+- Secrets live only in git-ignored `.env`. Never commit or hard-code `JWT_SECRET`,
+  `SERVICE_ACCOUNT_KEY`, or API keys; flag any you find in source. The model backend needs no key.
 - Ask before running deploy scripts, `docker-compose up`, or anything that pushes images / hits
-  Azure. Generation hits the **paid** Anthropic API — smoke-test with small prompts.
+  Azure. Generation bills **your Azure subscription** per token — smoke-test with small prompts.
 - Never commit generated output (`api/diagrams/*.png`, `cli/.temp-ai-diagrams/`), `venv/`, or
   `node_modules/`; treat those as vendored/artifacts.
 
 ## Deploy (high level)
 
-Docker images → Azure Container Registry → two Web Apps for Containers. **No database
-resource** — each app keeps a SQLite file inside its own container.
+Docker images → Azure Container Registry → two Web Apps for Containers, plus an Azure AI Foundry
+account for the model. **No database resource** — each app keeps a SQLite file inside its own
+container. Images are pinned by digest on deploy (App Service won't reliably re-pull `:latest`).
 
 ```bash
 SUBSCRIPTION=<sub> ./deployment/deploy-vanguardcs.sh init      # idempotent upsert

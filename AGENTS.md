@@ -42,7 +42,8 @@ scripts/                 Install helpers
 ## Tech stack
 
 **Shared:** Node.js **≥22** (`better-sqlite3` v13 requires it; Node 20 segfaults),
-Anthropic Claude (default model `claude-sonnet-4-5`), `dotenv`, Docker.
+Azure AI Foundry / Azure OpenAI (default deployment `gpt-5-nano`, Entra ID auth, no API key),
+`dotenv`, Docker.
 
 **CLI (`cli/`)** — ESM (`"type": "module"`):
 `@anthropic-ai/sdk`, `commander`, `chalk`, `inquirer`, `ora`, `fs-extra`, `simple-git`.
@@ -74,7 +75,8 @@ node ai-diagram.js list-styles
 
 # API
 cd api && npm install
-cp .env.example .env            # add ANTHROPIC_API_KEY, JWT_SECRET (SQLITE_PATH optional)
+cp .env.example .env            # add AZURE_OPENAI_ENDPOINT, JWT_SECRET (SQLITE_PATH optional)
+# auth is Entra ID: `az login` locally, managed identity in Azure
 npm run dev                     # local (nodemon) — no external services needed
 npm test                        # jest --coverage
 

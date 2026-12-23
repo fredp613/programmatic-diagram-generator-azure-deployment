@@ -299,21 +299,14 @@ class QueueManager extends EventEmitter {
         console.log('Style:', style);
         console.log('Quality:', quality);
         console.log('DrawioNative:', drawioNative);
-        console.log('ANTHROPIC_API_KEY available:', process.env.ANTHROPIC_API_KEY ? 'YES ✓' : 'NO ✗');
-        console.log('APPSETTING_ANTHROPIC_API_KEY available:', process.env.APPSETTING_ANTHROPIC_API_KEY ? 'YES ✓' : 'NO ✗');
-        
-        if (process.env.ANTHROPIC_API_KEY) {
-            // Never log any portion of the key: App Service log streams are retained
-            // and readable by anyone with reader access to the app.
-            console.log('API Key length:', process.env.ANTHROPIC_API_KEY.length);
-        }
-        
-        const allAnthropicKeys = Object.keys(process.env).filter(k => k.includes('ANTHROPIC'));
-        console.log('All ANTHROPIC env keys:', allAnthropicKeys);
+        // No API key is involved any more: the Python renderer authenticates to
+        // Azure AI Foundry with the container's managed identity.
+        console.log('AZURE_OPENAI_ENDPOINT:', process.env.AZURE_OPENAI_ENDPOINT || 'NOT SET ✗');
+        console.log('AZURE_OPENAI_DEPLOYMENT:', process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5-nano (default)');
         console.log('================================\n');
 
-        if (!process.env.ANTHROPIC_API_KEY && !process.env.APPSETTING_ANTHROPIC_API_KEY) {
-            throw new Error('ANTHROPIC_API_KEY not available in Node.js environment! Check Azure Portal configuration.');
+        if (!process.env.AZURE_OPENAI_ENDPOINT) {
+            throw new Error('AZURE_OPENAI_ENDPOINT not available in Node.js environment! Check Azure Portal configuration.');
         }
         // ============================================================================
         
@@ -339,13 +332,15 @@ class QueueManager extends EventEmitter {
             const envVars = {
                 ...process.env,
                 PATH: `${process.env.PATH}:/usr/local/bin:/opt/homebrew/bin`,
-                ANTHROPIC_API_KEY: process.env.APPSETTING_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY,
-                CLAUDE_MODEL: process.env.APPSETTING_CLAUDE_MODEL || process.env.CLAUDE_MODEL || 'claude-sonnet-4-20250514',
+                AZURE_OPENAI_ENDPOINT: process.env.AZURE_OPENAI_ENDPOINT,
+                AZURE_OPENAI_DEPLOYMENT: process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5-nano',
+                AZURE_OPENAI_API_VERSION: process.env.AZURE_OPENAI_API_VERSION || '2024-12-01-preview',
+                AZURE_OPENAI_REASONING_EFFORT: process.env.AZURE_OPENAI_REASONING_EFFORT || 'minimal',
                 PYTHONUNBUFFERED: '1'
             };
 
             console.log('Environment variables being passed to Python:');
-            console.log('- ANTHROPIC_API_KEY:', envVars.ANTHROPIC_API_KEY ? `Set (${envVars.ANTHROPIC_API_KEY.length} chars)` : 'NOT SET');
+            console.log('- AZURE_OPENAI_ENDPOINT:', envVars.AZURE_OPENAI_ENDPOINT || 'NOT SET');
             console.log('- PATH:', envVars.PATH?.substring(0, 100) + '...');
             
             const { stdout, stderr } = await execPromise(command, {

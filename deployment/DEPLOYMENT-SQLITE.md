@@ -65,3 +65,52 @@ node scripts/generation-override.js clear
 ```
 
 Run it anywhere else and it just creates a new, unrelated database.
+
+---
+
+## Model backend: Azure AI Foundry (no API keys)
+
+Generation runs on **Azure AI Foundry** in your own subscription. There is no Anthropic key, and
+no API key of any kind: the API container authenticates with **Entra ID**.
+
+| Piece | Value |
+|---|---|
+| Foundry account | `vanguardcs-diagram-foundry` (kind `AIServices`, SKU `S0`) |
+| Region | `canadaeast` — the cheap gpt-5 nano/mini models are not offered in `canadacentral` |
+| Deployment | `gpt-5-nano`, SKU `GlobalStandard`, capacity 10 |
+| Auth | API app's **system-assigned managed identity** + `Cognitive Services OpenAI User` on the account |
+| Local auth | `DefaultAzureCredential` → your `az login` session (you need the same role) |
+
+`./deployment/deploy-vanguardcs.sh init` (or `settings`) creates the account, the model deployment,
+enables the identity and assigns the role. All of it is idempotent.
+
+### Cost
+
+`GlobalStandard` is the cheapest tier: **pay-per-token, no hourly or provisioned commitment**.
+Nothing accrues while the app is idle. Note that "Global" means requests may be served by capacity
+**outside Canada** — if that is unacceptable, switch to a model/region offering a regional
+`Standard` SKU (in `canadaeast`, `gpt-4.1-mini` has one) and set `FOUNDRY_*` accordingly.
+
+### Reasoning tokens — the thing that will surprise you
+
+`gpt-5-nano` is a reasoning model: it spends billed completion tokens on hidden reasoning before
+emitting any code, and those count against `max_completion_tokens`. Measured on an identical
+prompt: `reasoning_effort=minimal` → **0** reasoning tokens; `low` → **1088**. `minimal` is the
+default here on cost grounds and produced valid diagram code.
+
+Tune with app settings, no rebuild needed:
+
+```bash
+az webapp config appsettings set -g rg-diagram-generator -n vanguardcs-diagram-api --settings \
+  AZURE_OPENAI_REASONING_EFFORT=low \
+  AZURE_OPENAI_MAX_COMPLETION_TOKENS=8000
+```
+
+If a diagram comes back with `model returned no content`, reasoning consumed the whole budget:
+raise `AZURE_OPENAI_MAX_COMPLETION_TOKENS` or lower the effort.
+
+### Image pulls
+
+App Service does **not** reliably re-pull a floating `:latest` tag on restart. The deploy script
+pins each app to the image **digest** after every build, which forces the pull. If you deploy by
+hand, do the same or you may keep serving the previous image.

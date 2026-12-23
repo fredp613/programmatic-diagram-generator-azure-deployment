@@ -37,9 +37,13 @@ module.exports = {
     processingTimeout: 300000  // 5 minutes
   },
 
-  anthropic: {
-    apiKey: process.env.ANTHROPIC_API_KEY,
-    model: process.env.CLAUDE_MODEL || 'claude-sonnet-4-20250514'
+  // Model backend: Azure AI Foundry (Azure OpenAI), authenticated with Entra ID.
+  // There is no API key — the container's managed identity holds the
+  // "Cognitive Services OpenAI User" role on the Foundry account.
+  azureOpenAI: {
+    endpoint: process.env.AZURE_OPENAI_ENDPOINT,
+    deployment: process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5-nano',
+    apiVersion: process.env.AZURE_OPENAI_API_VERSION || '2024-12-01-preview'
   },
 
   // Generation window: protect the day-to-day site during business hours.

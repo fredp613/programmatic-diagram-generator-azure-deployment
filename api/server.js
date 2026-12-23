@@ -19,15 +19,16 @@ const GenerationWindow = require('./services/generationWindow');
 // ============================================================================
 console.log('\n🔍 Environment Variable Check:');
 console.log('================================');
-console.log('ANTHROPIC_API_KEY:', process.env.ANTHROPIC_API_KEY ? `✓ Set (length: ${process.env.ANTHROPIC_API_KEY.length})` : '✗ NOT SET');
+console.log('AZURE_OPENAI_ENDPOINT:', process.env.AZURE_OPENAI_ENDPOINT || '✗ NOT SET');
+console.log('AZURE_OPENAI_DEPLOYMENT:', config.azureOpenAI.deployment);
 console.log('SQLITE_PATH:', config.database.file, '(ephemeral — resets on container restart)');
 console.log('JWT_SECRET:', process.env.JWT_SECRET ? '✓ Set' : '✗ NOT SET');
 console.log('NODE_ENV:', process.env.NODE_ENV || 'not set');
 console.log('================================\n');
 
 // Exit if critical variables are missing
-if (!process.env.ANTHROPIC_API_KEY) {
-  console.error('❌ CRITICAL: ANTHROPIC_API_KEY is not set!');
+if (!process.env.AZURE_OPENAI_ENDPOINT) {
+  console.error('❌ CRITICAL: AZURE_OPENAI_ENDPOINT is not set!');
   console.error('Please set it in Azure Portal: Configuration → Application settings');
   process.exit(1);
 }
@@ -230,7 +231,8 @@ class DiagramAPIServer {
         timestamp: new Date().toISOString(),
         queue: this.queueManager.getQueueStatus(),
         environment: {
-          anthropicApiKey: !!process.env.ANTHROPIC_API_KEY,
+          azureOpenAIEndpoint: !!process.env.AZURE_OPENAI_ENDPOINT,
+          azureOpenAIDeployment: config.azureOpenAI.deployment,
           sqlitePath: config.database.file,
           jwtSecret: !!process.env.JWT_SECRET
         }

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
 CloudStrucc Diagram Generator - Multi-Cloud Support with Valid Classes
+
+Model backend: Azure AI Foundry (Azure OpenAI) via Entra ID. No API keys.
 """
 
 import argparse
@@ -10,26 +12,68 @@ import os
 import base64
 import re
 from pathlib import Path
-import anthropic
+from openai import AzureOpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# Whitelist of VALID classes for each cloud provider
+# ---------------------------------------------------------------------------
+# Model backend: Azure AI Foundry (Azure OpenAI), authenticated with Entra ID.
+#
+# There is no API key anywhere. In Azure the API container's system-assigned
+# managed identity holds "Cognitive Services OpenAI User" on the Foundry account;
+# locally DefaultAzureCredential falls back to your `az login` session. If you
+# ever see an auth error here, check the role assignment, not a key.
+# ---------------------------------------------------------------------------
+AZURE_ENDPOINT    = os.getenv('AZURE_OPENAI_ENDPOINT', '')
+AZURE_DEPLOYMENT  = os.getenv('AZURE_OPENAI_DEPLOYMENT', 'gpt-5-nano')
+AZURE_API_VERSION = os.getenv('AZURE_OPENAI_API_VERSION', '2024-12-01-preview')
+
+# gpt-5-nano is a reasoning model: it spends completion tokens on hidden reasoning
+# before emitting any code, and those tokens are billed and counted against the
+# budget. "minimal" measured 0 reasoning tokens against 1088 for "low" on the same
+# prompt, so it is the default on cost grounds. Raise it to low/medium if complex
+# diagrams come out poorly. The budget must leave room for reasoning AND the code.
+REASONING_EFFORT  = os.getenv('AZURE_OPENAI_REASONING_EFFORT', 'minimal')
+MAX_COMPLETION    = int(os.getenv('AZURE_OPENAI_MAX_COMPLETION_TOKENS', '4000'))
+
+
+def _client():
+    """Build an Azure OpenAI client authenticated with Entra ID (no API key)."""
+    if not AZURE_ENDPOINT:
+        raise RuntimeError('AZURE_OPENAI_ENDPOINT is not set')
+    token_provider = get_bearer_token_provider(
+        DefaultAzureCredential(),
+        'https://cognitiveservices.azure.com/.default'
+    )
+    return AzureOpenAI(
+        azure_endpoint=AZURE_ENDPOINT,
+        azure_ad_token_provider=token_provider,
+        api_version=AZURE_API_VERSION,
+    )
+
+# Whitelist of VALID classes for each cloud provider.
+# These names are fed to the model as "use ONLY these EXACT classes", so every one
+# must really exist in the installed `diagrams` package. Ten of them did not
+# (VPN, LoadBalancer, DNS, DatabaseForMysql, DatabaseForPostgresql, DiskStorage,
+# APIManagement, KeyVault, DynamoDB, Glacier), which made the model emit imports
+# that raised ImportError, so azure-styled diagrams silently fell back to the
+# plain generic style. Verify against the library before adding to this list.
 VALID_CLASSES = {
     'azure': {
         'compute': ['VM', 'AppServices', 'ContainerInstances', 'FunctionApps', 'AKS'],
-        'network': ['VirtualNetworks', 'ApplicationGateway', 'Firewall', 'VPN', 'LoadBalancer', 'DNS'],
-        'database': ['SQLDatabases', 'CosmosDb', 'DatabaseForMysql', 'DatabaseForPostgresql'],
-        'storage': ['StorageAccounts', 'BlobStorage', 'DiskStorage'],
-        'web': ['AppServices', 'APIManagement'],
-        'security': ['KeyVault'],
+        'network': ['VirtualNetworks', 'ApplicationGateway', 'Firewall', 'VirtualNetworkGateways', 'LoadBalancers', 'DNSZones'],
+        'database': ['SQLDatabases', 'CosmosDb', 'DatabaseForMysqlServers', 'DatabaseForPostgresqlServers'],
+        'storage': ['StorageAccounts', 'BlobStorage', 'ArchiveStorage'],
+        'web': ['AppServices', 'APIManagementServices'],
+        'security': ['KeyVaults'],
     },
     'aws': {
         'compute': ['EC2', 'Lambda', 'ECS', 'EKS', 'Batch'],
         'network': ['VPC', 'ELB', 'CloudFront', 'Route53', 'APIGateway'],
-        'database': ['RDS', 'DynamoDB', 'Aurora', 'Redshift'],
-        'storage': ['S3', 'EBS', 'EFS', 'Glacier'],
+        'database': ['RDS', 'Dynamodb', 'Aurora', 'Redshift'],
+        'storage': ['S3', 'EBS', 'EFS', 'S3Glacier'],
         'security': ['IAM', 'SecretsManager', 'KMS'],
     },
     'gcp': {
@@ -67,7 +111,7 @@ def get_class_list_for_prompt(style):
 
 def generate_diagram_code(prompt, style, quality):
     """Generate Python code with Claude using validated classes"""
-    client = anthropic.Anthropic(api_key=os.getenv('ANTHROPIC_API_KEY'))
+    client = _client()
     
     complexity_map = {
         'simple': '5-8 nodes',
@@ -111,14 +155,35 @@ Requirements:
 
 If you need a class that's not in the list, use the closest available alternative or a generic class."""
 
-    message = client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=2000,
-        messages=[{"role": "user", "content": f"Generate a {provider} architecture diagram for: {prompt}"}],
-        system=system_prompt
+    # Chat Completions puts the system prompt in the messages array, and reasoning
+    # models take max_completion_tokens (not max_tokens) and reject a custom
+    # temperature, so the call shape differs from the old Anthropic one.
+    message = client.chat.completions.create(
+        model=AZURE_DEPLOYMENT,
+        max_completion_tokens=MAX_COMPLETION,
+        reasoning_effort=REASONING_EFFORT,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"Generate a {provider} architecture diagram for: {prompt}"},
+        ],
     )
-    
-    code = message.content[0].text
+
+    choice = message.choices[0]
+    code = choice.message.content or ''
+    usage = message.usage
+    reasoning = getattr(getattr(usage, 'completion_tokens_details', None), 'reasoning_tokens', 0) or 0
+    print(f"DEBUG: {AZURE_DEPLOYMENT} finish={choice.finish_reason} "
+          f"prompt={usage.prompt_tokens} completion={usage.completion_tokens} "
+          f"reasoning={reasoning}", file=sys.stderr)
+
+    if not code.strip():
+        # Almost always means reasoning consumed the whole budget before any code
+        # was produced. Say so, rather than failing later on empty code.
+        raise Exception(
+            f"model returned no content (finish_reason={choice.finish_reason}, "
+            f"reasoning_tokens={reasoning} of max_completion_tokens={MAX_COMPLETION}). "
+            f"Raise AZURE_OPENAI_MAX_COMPLETION_TOKENS or lower AZURE_OPENAI_REASONING_EFFORT."
+        )
     if '```python' in code:
         code = code.split('```python')[1].split('```')[0].strip()
     elif '```' in code:
@@ -242,8 +307,8 @@ def main():
     
     args = parser.parse_args()
     
-    if not os.getenv('ANTHROPIC_API_KEY'):
-        print(json.dumps({'success': False, 'error': 'ANTHROPIC_API_KEY not set'}))
+    if not AZURE_ENDPOINT:
+        print(json.dumps({'success': False, 'error': 'AZURE_OPENAI_ENDPOINT not set'}))
         sys.exit(1)
     
     result = generate_diagram(args.prompt, args.style, args.type, args.quality, args.request_id)

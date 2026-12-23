@@ -4,6 +4,8 @@
 > with the datastore ported from MongoDB/Cosmos DB to **SQLite** and a re-runnable
 > App Service deployment that needs no database resource.
 >
+> - Model backend is **Azure AI Foundry** (`gpt-5-nano`) in your own subscription,
+>   authenticated with managed identity — **no Anthropic key, no API key at all**.
 > - Deployment guide: [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md)
 > - Deploy script: [`deployment/deploy-vanguardcs.sh`](./deployment/deploy-vanguardcs.sh)
 > - **The deployed data is ephemeral** — SQLite lives on the container filesystem, so

@@ -39,7 +39,23 @@ PLAN_SKU="${PLAN_SKU:-B1}"
 ACR_NAME="${ACR_NAME:-vanguardcsdiagramacr}"     # 5-50 lowercase alnum, GLOBALLY unique
 API_APP="${API_APP:-vanguardcs-diagram-api}"     # globally unique
 WEB_APP="${WEB_APP:-vanguardcs-diagram-web}"     # globally unique
-CLAUDE_MODEL="${CLAUDE_MODEL:-claude-sonnet-4-5-20250929}"
+# Azure AI Foundry (Azure OpenAI). The model backend. No API key is used anywhere:
+# the API app's system-assigned managed identity is granted "Cognitive Services
+# OpenAI User" on this account.
+FOUNDRY_NAME="${FOUNDRY_NAME:-vanguardcs-diagram-foundry}"
+# canadaeast, not canadacentral: the cheap gpt-5 nano/mini models are offered there.
+FOUNDRY_LOCATION="${FOUNDRY_LOCATION:-canadaeast}"
+FOUNDRY_DEPLOYMENT="${FOUNDRY_DEPLOYMENT:-gpt-5-nano}"
+FOUNDRY_MODEL="${FOUNDRY_MODEL:-gpt-5-nano}"
+FOUNDRY_MODEL_VERSION="${FOUNDRY_MODEL_VERSION:-2025-08-07}"
+# GlobalStandard is the cheapest tier: pay-per-token, no hourly or provisioned
+# commitment. It can route requests to capacity outside Canada.
+FOUNDRY_SKU="${FOUNDRY_SKU:-GlobalStandard}"
+FOUNDRY_CAPACITY="${FOUNDRY_CAPACITY:-10}"
+AZURE_OPENAI_API_VERSION="${AZURE_OPENAI_API_VERSION:-2024-12-01-preview}"
+# gpt-5-nano is a reasoning model and bills hidden reasoning tokens. "minimal"
+# measured 0 reasoning tokens vs 1088 for "low" on the same prompt.
+AZURE_OPENAI_REASONING_EFFORT="${AZURE_OPENAI_REASONING_EFFORT:-minimal}"
 
 # Generation-window settings (see api/docs/GENERATION-WINDOW.md)
 GENERATION_WINDOW_ENABLED="${GENERATION_WINDOW_ENABLED:-true}"
@@ -47,10 +63,6 @@ GENERATION_BUSINESS_START="${GENERATION_BUSINESS_START:-07:00}"
 GENERATION_BUSINESS_END="${GENERATION_BUSINESS_END:-19:00}"
 GENERATION_TZ="${GENERATION_TZ:-America/Toronto}"
 GENERATION_MAX_OVERRIDE_MIN="${GENERATION_MAX_OVERRIDE_MIN:-720}"
-
-# ANTHROPIC_API_KEY: taken from the environment, or from api/.env, or left as a
-# placeholder you can set later (see `settings` command). NEVER hard-code it here.
-ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
 
 #------------------------------------------------------------------------------
 # DO NOT EDIT BELOW
@@ -97,22 +109,57 @@ EOF
 }
 
 #------------------------------------------------------------------------------
-# Resolve the Anthropic key without ever printing it
+# Upsert the Azure AI Foundry account and the model deployment, then give the
+# API app's managed identity access to it. No API key is created or stored.
 #------------------------------------------------------------------------------
-resolve_anthropic_key() {
-  if [ -z "$ANTHROPIC_API_KEY" ] && [ -f "$REPO_ROOT/api/.env" ]; then
-    ANTHROPIC_API_KEY="$(grep -E '^ANTHROPIC_API_KEY=' "$REPO_ROOT/api/.env" 2>/dev/null \
-      | tail -1 | cut -d= -f2- | tr -d '"'"'"'\r' || true)"
-    [ -n "$ANTHROPIC_API_KEY" ] && info "ANTHROPIC_API_KEY read from api/.env"
+upsert_foundry() {
+  step "Azure AI Foundry ($FOUNDRY_LOCATION)"
+
+  if az cognitiveservices account show -n "$FOUNDRY_NAME" -g "$RG" --output none 2>/dev/null; then
+    success "Foundry account '$FOUNDRY_NAME' already exists"
+  else
+    info "Creating AIServices account '$FOUNDRY_NAME' (S0, pay-as-you-go)..."
+    # --custom-domain is required for Entra ID (token) auth to work at all.
+    az cognitiveservices account create -n "$FOUNDRY_NAME" -g "$RG" -l "$FOUNDRY_LOCATION" \
+      --kind AIServices --sku S0 --custom-domain "$FOUNDRY_NAME" --yes --output none \
+      || error "Could not create Foundry account '$FOUNDRY_NAME' (name may be taken globally)."
+    success "Created '$FOUNDRY_NAME'"
   fi
-  case "$ANTHROPIC_API_KEY" in
-    ''|sk-ant-your-key-here|*change-me*)
-      ANTHROPIC_API_KEY="REPLACE_ME"
-      warning "No ANTHROPIC_API_KEY supplied — deploying with a placeholder."
-      warning "Generation will 401 until you run:  $0 settings  (with the key exported)"
-      ;;
-    *) success "ANTHROPIC_API_KEY supplied (value not logged)";;
-  esac
+
+  FOUNDRY_ENDPOINT="$(az cognitiveservices account show -n "$FOUNDRY_NAME" -g "$RG" \
+    --query properties.endpoint -o tsv)"
+  FOUNDRY_ID="$(az cognitiveservices account show -n "$FOUNDRY_NAME" -g "$RG" --query id -o tsv)"
+  info "Endpoint: $FOUNDRY_ENDPOINT"
+
+  if az cognitiveservices account deployment show -n "$FOUNDRY_NAME" -g "$RG" \
+       --deployment-name "$FOUNDRY_DEPLOYMENT" --output none 2>/dev/null; then
+    success "Model deployment '$FOUNDRY_DEPLOYMENT' already exists"
+  else
+    info "Deploying $FOUNDRY_MODEL ($FOUNDRY_SKU, capacity $FOUNDRY_CAPACITY)..."
+    az cognitiveservices account deployment create -n "$FOUNDRY_NAME" -g "$RG" \
+      --deployment-name "$FOUNDRY_DEPLOYMENT" \
+      --model-name "$FOUNDRY_MODEL" --model-version "$FOUNDRY_MODEL_VERSION" --model-format OpenAI \
+      --sku-name "$FOUNDRY_SKU" --sku-capacity "$FOUNDRY_CAPACITY" --output none \
+      || error "Could not deploy '$FOUNDRY_MODEL'. Check regional availability and quota."
+    success "Deployed '$FOUNDRY_DEPLOYMENT'"
+  fi
+}
+
+grant_foundry_access() {
+  step "Managed identity access to Foundry"
+  local principal
+  principal="$(az webapp identity assign -g "$RG" -n "$API_APP" --query principalId -o tsv)" \
+    || error "Could not enable managed identity on '$API_APP'"
+  info "API app principal: $principal"
+
+  # Idempotent: a repeat assignment returns a conflict, which is not an error here.
+  if az role assignment create --assignee-object-id "$principal" --assignee-principal-type ServicePrincipal \
+       --role "Cognitive Services OpenAI User" --scope "$FOUNDRY_ID" --output none 2>/dev/null; then
+    success "Granted 'Cognitive Services OpenAI User' on $FOUNDRY_NAME"
+  else
+    success "Role already assigned (or insufficient rights to re-assign) — continuing"
+  fi
+  warning "RBAC can take a minute or two to propagate before the first call succeeds."
 }
 
 #------------------------------------------------------------------------------
@@ -143,7 +190,7 @@ preflight() {
 register_providers() {
   step "Resource providers"
   local ns
-  for ns in Microsoft.ContainerRegistry Microsoft.Web; do
+  for ns in Microsoft.ContainerRegistry Microsoft.CognitiveServices Microsoft.Web; do
     if [ "$(az provider show --namespace "$ns" --query registrationState -o tsv 2>/dev/null)" = "Registered" ]; then
       success "$ns already registered"
     else
@@ -294,9 +341,10 @@ apply_settings() {
     WEBSITES_PORT=3000 \
     PORT=3000 \
     NODE_ENV=production \
-    ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" \
-    CLAUDE_MODEL="$CLAUDE_MODEL" \
-    ANTHROPIC_MODEL="$CLAUDE_MODEL" \
+    AZURE_OPENAI_ENDPOINT="$FOUNDRY_ENDPOINT" \
+    AZURE_OPENAI_DEPLOYMENT="$FOUNDRY_DEPLOYMENT" \
+    AZURE_OPENAI_API_VERSION="$AZURE_OPENAI_API_VERSION" \
+    AZURE_OPENAI_REASONING_EFFORT="$AZURE_OPENAI_REASONING_EFFORT" \
     JWT_SECRET="$JWT_SECRET" \
     SERVICE_ACCOUNT_KEY="$SERVICE_ACCOUNT_KEY" \
     ADMIN_KEY="$ADMIN_KEY" \
@@ -387,25 +435,23 @@ load_state
 
 case "$CMD" in
   init)
-    resolve_anthropic_key
     preflight; register_providers
     upsert_rg; upsert_acr; upsert_plan
+    upsert_foundry
     build_images
-    upsert_apps; apply_settings; pin_digests; restart_apps
+    upsert_apps; grant_foundry_access; apply_settings; pin_digests; restart_apps
     save_state
     verify; show_urls
     success "Deployment complete."
     ;;
   update)
-    resolve_anthropic_key
-    preflight; upsert_acr
+    preflight; upsert_acr; upsert_foundry
     build_images
     pin_digests; restart_apps; verify; show_urls
     ;;
   settings)
-    resolve_anthropic_key
-    preflight; upsert_acr
-    apply_settings; restart_apps; save_state
+    preflight; upsert_acr; upsert_foundry
+    grant_foundry_access; apply_settings; restart_apps; save_state
     ;;
   status)  preflight; show_status; show_urls ;;
   urls)    preflight; show_urls ;;
