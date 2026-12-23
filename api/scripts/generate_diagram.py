@@ -7,6 +7,7 @@ Model backend: Azure AI Foundry (Azure OpenAI) via Entra ID. No API keys.
 
 import argparse
 import ast
+import importlib
 import json
 import sys
 import os
@@ -456,6 +457,55 @@ If you need a class that's not in the list, use the closest available alternativ
     
     return code
 
+def locate_class(class_name, package):
+    """Find which sub-module of `package` actually defines class_name."""
+    try:
+        import pkgutil
+        pkg = importlib.import_module(f"diagrams.{package}")
+    except Exception:
+        return None
+    for info in pkgutil.iter_modules(pkg.__path__):
+        try:
+            mod = importlib.import_module(f"diagrams.{package}.{info.name}")
+        except Exception:
+            continue
+        if hasattr(mod, class_name):
+            return f"diagrams.{package}.{info.name}"
+    return None
+
+
+def check_imports(tree, style):
+    """Return a complaint if the code imports something that does not exist.
+
+    The model sometimes puts a real class in the wrong module — ArgoCD imported
+    from diagrams.onprem.cd when it lives in diagrams.onprem.gitops. That raises
+    ImportError at exec time, the generic fallback runs, and if that also fails
+    the user gets a traceback. Checking here costs one import and lets the retry
+    loop regenerate with the correct location quoted back to the model.
+    """
+    package = package_for(style)
+    problems = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ImportFrom) or not node.module:
+            continue
+        if not node.module.startswith('diagrams'):
+            continue
+        try:
+            module = importlib.import_module(node.module)
+        except Exception:
+            problems.append(f"`{node.module}` is not a real module")
+            continue
+        for alias in node.names:
+            if hasattr(module, alias.name):
+                continue
+            where = locate_class(alias.name, package) or locate_class(alias.name, 'generic')
+            if where:
+                problems.append(f"{alias.name} is not in {node.module} — import it from {where}")
+            else:
+                problems.append(f"{alias.name} does not exist in {node.module}; use a class from the list")
+    return "; ".join(problems) if problems else None
+
+
 def check_diagram_structure(tree):
     """Return a complaint if the module is not shaped like a diagram script.
 
@@ -497,7 +547,7 @@ def generate_valid_diagram_code(prompt, style, quality, attempts=3):
             print(f"DEBUG: attempt {attempt} produced invalid Python -> {last_error}",
                   file=sys.stderr)
             continue
-        complaint = check_diagram_structure(tree)
+        complaint = check_imports(tree, style) or check_diagram_structure(tree)
         if complaint:
             last_error = complaint
             print(f"DEBUG: attempt {attempt} badly structured -> {complaint}", file=sys.stderr)

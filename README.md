@@ -517,6 +517,10 @@ making AWS orange or Azure blue wrong:
 `default` `light` `mono` `minimal` `contrast` · `dark` `midnight` `neon`
 `blueprint` · `corporate` `ocean` `forest` `sunset` `pastel` `solarized`
 
+A caveat on the dark themes: a few provider logos are solid black (GitHub,
+HashiCorp Vault), so they sit dim against a dark canvas. The light, `corporate`
+and `contrast` themes avoid that.
+
 Themes are applied by subclassing `Diagram` and `Cluster` rather than editing the
 generated source, so a theme can never introduce a syntax error, and anything the
 theme wins for the keys it defines; anything it does not mention is left as generated.
