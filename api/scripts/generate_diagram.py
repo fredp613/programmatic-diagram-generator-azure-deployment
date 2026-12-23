@@ -97,7 +97,253 @@ VALID_CLASSES = {
         'database': ['SQL'],
         'network': ['Router', 'Switch', 'Firewall'],
         'storage': ['Storage'],
-    }
+    },
+    # The webapp's style dropdown has always offered these, but the renderer
+    # accepted only the five above, so argparse rejected the request outright and
+    # the generation failed before the model was ever called. Every class below is
+    # verified to exist in the installed `diagrams` package.
+    'saas': {
+        'chat': ['Slack', 'Teams'],
+        'logging': ['Datadog', 'Newrelic'],
+        'identity': ['Auth0', 'Okta'],
+        'analytics': ['Snowflake', 'Stitch'],
+        'alerting': ['Pagerduty', 'Opsgenie'],
+        'cdn': ['Cloudflare', 'Fastly'],
+    },
+    'elastic': {
+        'elasticsearch': ['Elasticsearch', 'Kibana', 'Logstash', 'Beats'],
+        'observability': ['APM', 'Logs', 'Metrics', 'Uptime'],
+        'agent': ['Agent', 'Fleet', 'Integrations'],
+        'saas': ['Cloud', 'Elastic'],
+    },
+    'firebase': {
+        'develop': ['Authentication', 'Firestore', 'Functions', 'Hosting', 'RealtimeDatabase', 'Storage'],
+        'grow': ['FCM', 'Messaging', 'DynamicLinks', 'ABTesting'],
+        'quality': ['Crashlytics', 'PerformanceMonitoring', 'TestLab'],
+        'base': ['Firebase'],
+    },
+    'ibm': {
+        'compute': ['Instance', 'BareMetalServer', 'PowerInstance', 'ImageService'],
+        'network': ['Gateway', 'Firewall', 'InternetServices', 'DirectLink', 'LoadBalancer'],
+        'storage': ['BlockStorage', 'ObjectStorage'],
+        'security': ['IdentityAccessManagement', 'DataSecurity', 'ApiSecurity'],
+        'data': ['DataServices', 'Caches'],
+    },
+    'digitalocean': {
+        'compute': ['Droplet', 'K8SCluster', 'K8SNode', 'Containers'],
+        'network': ['LoadBalancer', 'Firewall', 'Domain', 'InternetGateway', 'FloatingIp'],
+        'storage': ['Space', 'Volume', 'Folder'],
+        'database': ['DbaasPrimary', 'DbaasStandby', 'DbaasReadOnly'],
+    },
+    'alibabacloud': {
+        'compute': ['ECS', 'ContainerService', 'AutoScaling', 'ContainerRegistry'],
+        'network': ['NatGateway', 'EIP', 'Cdn', 'ExpressConnect', 'CEN'],
+        'database': ['ApsaradbMongodb', 'ApsaradbPostgresql', 'ApsaradbPolardb'],
+        'storage': ['FileStorageNas', 'CloudStorageGateway'],
+        'security': ['AntiDdosPro', 'BastionHost'],
+    },
+    # --- Oracle Cloud -------------------------------------------------------
+    # The package is diagrams.oci, NOT diagrams.oracle, which is why an earlier
+    # look for "oracle" found nothing. STYLE_PACKAGE maps the style name across.
+    'oracle': {
+        'compute': ['VM', 'BareMetal', 'Container', 'ContainerEngine', 'Functions', 'OKE', 'Autoscale'],
+        'network': ['Vcn', 'LoadBalancer', 'InternetGateway', 'Firewall', 'RouteTable', 'ServiceGateway', 'Drg'],
+        'database': ['Autonomous', 'DatabaseService', 'BigdataService', 'Stream', 'Science'],
+        'storage': ['ObjectStorage', 'BlockStorage', 'FileStorage', 'BackupRestore', 'Buckets'],
+        'security': ['Vault', 'WAF', 'CloudGuard', 'IDAccess', 'KeyManagement', 'Encryption'],
+        'monitoring': ['Alarm', 'Telemetry', 'Notifications', 'HealthCheck', 'Events'],
+        'connectivity': ['DNS', 'CDN', 'FastConnect', 'VPN', 'NATGateway', 'CustomerPremises'],
+        'devops': ['APIGateway', 'ResourceMgmt'],
+        'governance': ['Audit', 'Compartments', 'Policies', 'Logging'],
+    },
+    'openstack': {
+        'compute': ['Nova', 'Zun', 'Qinling'],
+        'networking': ['Neutron', 'Octavia', 'Designate'],
+        'storage': ['Cinder', 'Swift', 'Manila'],
+        'sharedservices': ['Keystone', 'Glance', 'Barbican', 'Searchlight'],
+        'orchestration': ['Heat', 'Mistral', 'Senlin', 'Zaqar'],
+        'frontend': ['Horizon'],
+    },
+    'outscale': {
+        'compute': ['Compute', 'DirectConnect'],
+        'network': ['Net', 'LoadBalancer', 'InternetService', 'NatService', 'ClientVpn', 'SiteToSiteVpng'],
+        'security': ['Firewall', 'IdentityAndAccessManagement'],
+        'storage': ['SimpleStorageService', 'Storage'],
+    },
+    # --- On-premise / open-source ------------------------------------------
+    'onprem': {
+        'compute': ['Server', 'Nomad'],
+        'container': ['Docker', 'K3S', 'Containerd', 'LXC'],
+        'network': ['Nginx', 'HAProxy', 'Traefik', 'Internet', 'Envoy', 'Istio', 'Kong', 'Apache', 'Consul', 'Etcd', 'Zookeeper', 'Caddy'],
+        'database': ['PostgreSQL', 'MySQL', 'MongoDB', 'Cassandra', 'MariaDB', 'Neo4J', 'InfluxDB', 'ClickHouse', 'CockroachDB'],
+        'inmemory': ['Redis', 'Memcached', 'Hazelcast', 'Aerospike'],
+        'queue': ['Kafka', 'RabbitMQ', 'Nats', 'ActiveMQ', 'Celery'],
+        'storage': ['Ceph', 'Glusterfs', 'Portworx'],
+        'security': ['Vault', 'Bitwarden', 'Trivy'],
+        'client': ['Client', 'User', 'Users'],
+    },
+    # Three focused cuts of the onprem package. They map to the same classes but
+    # give the model a short, on-topic palette instead of 211 mixed names, which
+    # is what actually drives icon choice.
+    'devops': {
+        'ci': ['Jenkins', 'GithubActions', 'GitlabCI', 'CircleCI', 'TravisCI', 'ConcourseCI', 'DroneCI', 'Teamcity'],
+        'cd': ['Spinnaker', 'Tekton'],
+        'gitops': ['ArgoCD', 'Flux', 'Flagger'],
+        'iac': ['Terraform', 'Ansible', 'Pulumi', 'Puppet', 'Awx', 'Atlantis'],
+        'vcs': ['Git', 'Github', 'Gitlab', 'Gitea'],
+        'registry': ['Harbor', 'Jfrog'],
+        'container': ['Docker', 'Containerd'],
+        'certificates': ['CertManager', 'LetsEncrypt'],
+        'security': ['Vault', 'Trivy'],
+    },
+    'dataplatform': {
+        'analytics': ['Spark', 'Hadoop', 'Hive', 'Flink', 'Databricks', 'Dbt', 'Presto', 'Trino', 'Superset', 'Metabase', 'Tableau', 'PowerBI', 'Storm', 'Beam', 'Dremio'],
+        'workflow': ['Airflow', 'NiFi', 'KubeFlow', 'Digdag'],
+        'queue': ['Kafka', 'RabbitMQ', 'Nats', 'Celery'],
+        'database': ['PostgreSQL', 'MySQL', 'ClickHouse', 'Cassandra', 'MongoDB', 'Druid', 'InfluxDB', 'HBase', 'Duckdb'],
+        'inmemory': ['Redis', 'Memcached'],
+        'etl': ['Embulk'],
+        'storage': ['Ceph', 'Glusterfs'],
+    },
+    'observability': {
+        'monitoring': ['Prometheus', 'Grafana', 'Datadog', 'Nagios', 'Zabbix', 'Thanos', 'Cortex', 'Mimir', 'Sentry', 'Splunk', 'Newrelic', 'Dynatrace'],
+        'logging': ['Loki', 'Graylog', 'FluentBit', 'RSyslog', 'SyslogNg'],
+        'tracing': ['Jaeger', 'Tempo'],
+        'aggregator': ['Fluentd', 'Vector'],
+        'client': ['Users'],
+    },
+    # --- Non-infrastructure -------------------------------------------------
+    # Business process shapes: the right answer for "a flow to buy a house",
+    # which previously had to be drawn with servers and routers.
+    'flowchart': {
+        'flowchart': ['StartEnd', 'Action', 'Decision', 'InputOutput', 'Document', 'Database',
+                      'Delay', 'Display', 'ManualInput', 'ManualLoop', 'Merge', 'Or',
+                      'PredefinedProcess', 'Preparation', 'Sort', 'StoredData',
+                      'SummingJunction', 'Inspection', 'Collate', 'InternalStorage',
+                      'LoopLimit', 'MultipleDocuments', 'OffPageConnectorLeft', 'OffPageConnectorRight'],
+    },
+    'programming': {
+        'language': ['Python', 'Java', 'Go', 'Rust', 'TypeScript', 'JavaScript', 'Csharp', 'Ruby', 'PHP', 'Kotlin', 'Swift', 'Scala', 'Elixir', 'C', 'Cpp', 'Bash', 'R', 'Dart'],
+        'framework': ['React', 'Angular', 'Vue', 'Svelte', 'NextJs', 'Django', 'Flask', 'FastAPI', 'Rails', 'Spring', 'DotNet', 'Laravel', 'Phoenix', 'Quarkus', 'GraphQL', 'Flutter', 'Vercel'],
+    },
+    'gis': {
+        'javascript': ['Leaflet', 'Openlayers', 'Maplibre', 'Cesium', 'Turfjs', 'Keplerjs', 'Geostyler'],
+        'server': ['Geoserver', 'Mapserver', 'Geonetwork', 'Geonode', 'Mapproxy', 'Pygeoapi', 'QGISServer', 'Baremaps'],
+        'database': ['Postgis'],
+        'data': ['Openstreetmap', 'Overturemaps', 'Here', 'IGN', 'BAN'],
+        'ogc': ['OGC', 'WFS', 'WMS'],
+        'desktop': ['QGIS'],
+    },
+    # C4 model. Its classes sit directly in diagrams.c4, with no sub-module, so
+    # the empty key is the signal for "import straight from the package".
+    'c4': {
+        '': ['Person', 'Container', 'Database', 'System', 'SystemBoundary', 'Relationship'],
+    },
+}
+
+# Style name -> the package under `diagrams` that actually holds the classes.
+# Anything not listed uses its own name.
+STYLE_PACKAGE = {
+    'oracle': 'oci',
+    'devops': 'onprem',
+    'dataplatform': 'onprem',
+    'observability': 'onprem',
+    'flowchart': 'programming',
+}
+
+
+def package_for(style):
+    return STYLE_PACKAGE.get(style, style)
+
+
+# Graphviz attribute sets applied to the whole drawing, so the same diagram can
+# be rendered light, dark, print-friendly or on-brand without touching the
+# generated code. Keys: graph (canvas), node, edge, cluster.
+THEMES = {
+    'default': {},
+    'light': {
+        'graph': {'bgcolor': '#ffffff'},
+        'node': {'fontcolor': '#222222'},
+        'edge': {'color': '#777777'},
+    },
+    'dark': {
+        'graph': {'bgcolor': '#1e1e2e', 'fontcolor': '#e6e6e6'},
+        'node': {'fontcolor': '#e6e6e6'},
+        'edge': {'color': '#9aa0b5'},
+        'cluster': {'bgcolor': '#2a2a3c', 'pencolor': '#4a4a63', 'fontcolor': '#e6e6e6'},
+    },
+    'midnight': {
+        'graph': {'bgcolor': '#0d1117', 'fontcolor': '#c9d1d9'},
+        'node': {'fontcolor': '#c9d1d9'},
+        'edge': {'color': '#58a6ff'},
+        'cluster': {'bgcolor': '#161b22', 'pencolor': '#30363d', 'fontcolor': '#c9d1d9'},
+    },
+    'blueprint': {
+        'graph': {'bgcolor': '#12395b', 'fontcolor': '#dce9f5'},
+        'node': {'fontcolor': '#dce9f5'},
+        'edge': {'color': '#8fc3ea', 'style': 'dashed'},
+        'cluster': {'bgcolor': '#17496f', 'pencolor': '#8fc3ea', 'fontcolor': '#dce9f5'},
+    },
+    'mono': {
+        'graph': {'bgcolor': '#ffffff', 'fontcolor': '#111111'},
+        'node': {'fontcolor': '#111111'},
+        'edge': {'color': '#555555'},
+        'cluster': {'bgcolor': '#f2f2f2', 'pencolor': '#999999', 'fontcolor': '#111111'},
+    },
+    'pastel': {
+        'graph': {'bgcolor': '#fff7f0'},
+        'node': {'fontcolor': '#5c4a52'},
+        'edge': {'color': '#c48a9a'},
+        'cluster': {'bgcolor': '#ffe9dd', 'pencolor': '#e3b6a4', 'fontcolor': '#5c4a52'},
+    },
+    'solarized': {
+        'graph': {'bgcolor': '#fdf6e3', 'fontcolor': '#586e75'},
+        'node': {'fontcolor': '#586e75'},
+        'edge': {'color': '#93a1a1'},
+        'cluster': {'bgcolor': '#eee8d5', 'pencolor': '#93a1a1', 'fontcolor': '#586e75'},
+    },
+    'corporate': {
+        'graph': {'bgcolor': '#ffffff', 'fontname': 'Helvetica'},
+        'node': {'fontcolor': '#1f3864', 'fontname': 'Helvetica'},
+        'edge': {'color': '#4472c4'},
+        'cluster': {'bgcolor': '#eaf1fb', 'pencolor': '#4472c4', 'fontcolor': '#1f3864'},
+    },
+    'neon': {
+        'graph': {'bgcolor': '#07070d', 'fontcolor': '#eaffea'},
+        'node': {'fontcolor': '#eaffea'},
+        'edge': {'color': '#39ff14'},
+        'cluster': {'bgcolor': '#10101a', 'pencolor': '#39ff14', 'fontcolor': '#eaffea'},
+    },
+    'ocean': {
+        'graph': {'bgcolor': '#e8f4f8'},
+        'node': {'fontcolor': '#0f3c4c'},
+        'edge': {'color': '#1b6ca8'},
+        'cluster': {'bgcolor': '#cfe8f3', 'pencolor': '#1b6ca8', 'fontcolor': '#0f3c4c'},
+    },
+    'forest': {
+        'graph': {'bgcolor': '#f1f7f0'},
+        'node': {'fontcolor': '#1e3f24'},
+        'edge': {'color': '#2f6b3a'},
+        'cluster': {'bgcolor': '#dcecd9', 'pencolor': '#2f6b3a', 'fontcolor': '#1e3f24'},
+    },
+    'sunset': {
+        'graph': {'bgcolor': '#fff4e6'},
+        'node': {'fontcolor': '#6b2d2d'},
+        'edge': {'color': '#d1495b'},
+        'cluster': {'bgcolor': '#ffe3c9', 'pencolor': '#e07a5f', 'fontcolor': '#6b2d2d'},
+    },
+    'contrast': {
+        'graph': {'bgcolor': '#ffffff', 'fontcolor': '#000000'},
+        'node': {'fontcolor': '#000000', 'fontsize': '14'},
+        'edge': {'color': '#000000', 'penwidth': '2.0'},
+        'cluster': {'bgcolor': '#ffffff', 'pencolor': '#000000', 'fontcolor': '#000000'},
+    },
+    'minimal': {
+        'graph': {'bgcolor': 'transparent'},
+        'node': {'fontcolor': '#444444', 'fontsize': '11'},
+        'edge': {'color': '#bbbbbb'},
+        'cluster': {'bgcolor': 'transparent', 'pencolor': '#dddddd', 'fontcolor': '#888888'},
+    },
 }
 
 def get_class_list_for_prompt(style):
@@ -108,8 +354,11 @@ def get_class_list_for_prompt(style):
     classes = VALID_CLASSES[style]
     class_text = ""
     
+    pkg = package_for(style)
     for module, class_names in classes.items():
-        class_text += f"\nfrom diagrams.{style}.{module} import {', '.join(class_names)}"
+        # An empty module key means the classes live in the package itself (c4).
+        target = f"diagrams.{pkg}.{module}" if module else f"diagrams.{pkg}"
+        class_text += f"\nfrom {target} import {', '.join(class_names)}"
     
     return class_text
 
@@ -133,7 +382,13 @@ def generate_diagram_code(prompt, style, quality):
         'aws': 'AWS',
         'gcp': 'Google Cloud Platform',
         'k8s': 'Kubernetes',
-        'generic': 'Generic/On-Premise'
+        'generic': 'Generic/On-Premise',
+        'saas': 'SaaS (Slack, Datadog, Auth0, Snowflake)',
+        'elastic': 'Elastic Stack',
+        'firebase': 'Firebase',
+        'ibm': 'IBM Cloud',
+        'digitalocean': 'DigitalOcean',
+        'alibabacloud': 'Alibaba Cloud',
     }
     
     provider = provider_names.get(style, 'Generic')
@@ -201,6 +456,26 @@ If you need a class that's not in the list, use the closest available alternativ
     
     return code
 
+def check_diagram_structure(tree):
+    """Return a complaint if the module is not shaped like a diagram script.
+
+    The diagrams library builds nodes against a global context opened by
+    `with Diagram(...)`. Code that creates a node outside that block parses
+    perfectly well and then dies at run time with "Global diagrams context is
+    not set up", so a syntax check alone does not catch it.
+    """
+    body = [n for n in tree.body if not isinstance(n, (ast.Import, ast.ImportFrom))]
+    withs = [n for n in body if isinstance(n, ast.With)]
+    if not withs:
+        return "the code has no `with Diagram(...):` block; every node must be created inside one"
+    stray = [n for n in body if not isinstance(n, (ast.With, ast.Expr, ast.Assign))
+             or (isinstance(n, ast.Assign) and isinstance(n.value, ast.Call))]
+    if stray:
+        return (f"line {stray[0].lineno} creates something outside the `with Diagram(...):` "
+                "block; move every node and connection inside it")
+    return None
+
+
 def generate_valid_diagram_code(prompt, style, quality, attempts=3):
     """Generate diagram code, regenerating while it is not valid Python.
 
@@ -216,24 +491,61 @@ def generate_valid_diagram_code(prompt, style, quality, attempts=3):
                     f"{last_error}\nReturn corrected, complete, syntactically valid code.")
         code = generate_diagram_code(prompt + hint, style, quality)
         try:
-            ast.parse(code)
-            if attempt > 1:
-                print(f"DEBUG: code valid on attempt {attempt}", file=sys.stderr)
-            return code
+            tree = ast.parse(code)
         except SyntaxError as e:
             last_error = f"SyntaxError: {e.msg} (line {e.lineno})"
             print(f"DEBUG: attempt {attempt} produced invalid Python -> {last_error}",
                   file=sys.stderr)
-    raise Exception(f"model did not return valid Python after {attempts} attempts "
+            continue
+        complaint = check_diagram_structure(tree)
+        if complaint:
+            last_error = complaint
+            print(f"DEBUG: attempt {attempt} badly structured -> {complaint}", file=sys.stderr)
+            continue
+        if attempt > 1:
+            print(f"DEBUG: code valid on attempt {attempt}", file=sys.stderr)
+        return code
+    raise Exception(f"model did not return usable diagram code after {attempts} attempts "
                     f"(last: {last_error})")
 
 
-def execute_diagram_code(code, output_path):
+def themed_primitives(theme):
+    """Return Diagram/Cluster subclasses that carry a theme's attributes.
+
+    Subclassing beats rewriting the generated source: the model writes an
+    ordinary `with Diagram(...)` and the styling is applied underneath, so a
+    theme can never introduce a syntax error. Anything the generated code sets
+    explicitly still wins over the theme.
+    """
+    from diagrams import Diagram as _Diagram, Cluster as _Cluster, Edge as _Edge
+    attrs = THEMES.get(theme) or {}
+
+    class ThemedDiagram(_Diagram):
+        def __init__(self, *args, **kwargs):
+            for key, kwarg in (('graph', 'graph_attr'), ('node', 'node_attr'), ('edge', 'edge_attr')):
+                merged = dict(attrs.get(key, {}))
+                merged.update(kwargs.get(kwarg) or {})
+                if merged:
+                    kwargs[kwarg] = merged
+            super().__init__(*args, **kwargs)
+
+    class ThemedCluster(_Cluster):
+        def __init__(self, *args, **kwargs):
+            merged = dict(attrs.get('cluster', {}))
+            merged.update(kwargs.get('graph_attr') or {})
+            if merged:
+                kwargs['graph_attr'] = merged
+            super().__init__(*args, **kwargs)
+
+    return ThemedDiagram, ThemedCluster, _Edge
+
+
+def execute_diagram_code(code, output_path, theme='default'):
     """Execute diagram code with dynamic imports"""
     exec_globals = {'__builtins__': __builtins__}
     
     try:
-        from diagrams import Diagram, Cluster, Edge
+        Diagram, Cluster, Edge = themed_primitives(theme)
         exec_globals.update({'Diagram': Diagram, 'Cluster': Cluster, 'Edge': Edge})
         
         # Import modules based on what's in the code
@@ -251,7 +563,19 @@ def execute_diagram_code(code, output_path):
         from diagrams.onprem import network as onprem_network, client as onprem_client
         
         print(f"DEBUG: Executing code:\n{code}\n", file=sys.stderr)
-        exec(code, exec_globals)
+
+        # Generated code always starts with `from diagrams import Diagram, ...`,
+        # which rebinds the real classes and shadows anything we put in
+        # exec_globals. So patch the package itself for the duration of the exec
+        # and put it back afterwards; that way every import form picks up the
+        # themed classes.
+        import diagrams as _pkg
+        _saved = (_pkg.Diagram, _pkg.Cluster)
+        _pkg.Diagram, _pkg.Cluster = Diagram, Cluster
+        try:
+            exec(code, exec_globals)
+        finally:
+            _pkg.Diagram, _pkg.Cluster = _saved
         print(f"DEBUG: Execution complete", file=sys.stderr)
         return True
         
@@ -259,7 +583,7 @@ def execute_diagram_code(code, output_path):
         print(f"DEBUG: Execution error: {e}", file=sys.stderr)
         raise Exception(f"Execution failed: {str(e)}")
 
-def generate_diagram(prompt, style, diagram_type, quality, request_id):
+def generate_diagram(prompt, style, diagram_type, quality, request_id, theme='default'):
     """Main generation with fallback to generic on failure"""
     try:
         print(f"Generating {style} diagram...", file=sys.stderr)
@@ -284,7 +608,7 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id):
         
         try:
             print("Executing code...", file=sys.stderr)
-            execute_diagram_code(code, str(output_path))
+            execute_diagram_code(code, str(output_path), theme)
         except Exception as exec_error:
             # Fallback to generic on execution failure
             print(f"Cloud-specific failed: {exec_error}, retrying with generic...", file=sys.stderr)
@@ -295,7 +619,7 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id):
                 code,
                 count=1
             )
-            execute_diagram_code(code, str(output_path))
+            execute_diagram_code(code, str(output_path), theme)
         
         # Read generated image
         image_file = f"{output_path}.png"
@@ -318,6 +642,7 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id):
                 'style': style,
                 'type': diagram_type,
                 'quality': quality,
+                'theme': theme,
                 'nodeCount': 'Generated'
             }
         }
@@ -337,10 +662,13 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--prompt', required=True)
-    parser.add_argument('--style', required=True, choices=['azure', 'aws', 'gcp', 'k8s', 'generic'])
+    # Derived from VALID_CLASSES so the two can never drift apart again.
+    parser.add_argument('--style', required=True, choices=sorted(VALID_CLASSES.keys()))
     parser.add_argument('--type', required=True, choices=['python', 'drawio'])
     parser.add_argument('--quality', required=True, choices=['simple', 'standard', 'enterprise'])
     parser.add_argument('--request-id', required=True)
+    # Optional so existing callers keep working unchanged.
+    parser.add_argument('--theme', required=False, default='default', choices=sorted(THEMES.keys()))
     
     args = parser.parse_args()
     
@@ -348,7 +676,7 @@ def main():
         print(json.dumps({'success': False, 'error': 'AZURE_OPENAI_ENDPOINT not set'}))
         sys.exit(1)
     
-    result = generate_diagram(args.prompt, args.style, args.type, args.quality, args.request_id)
+    result = generate_diagram(args.prompt, args.style, args.type, args.quality, args.request_id, args.theme)
     print(json.dumps(result))
     
     if not result['success']:

@@ -1,10 +1,11 @@
 // QueueManager - Complete Version with Draw.io XML Support
 const redis = require('../config/redis');
-const { exec } = require('child_process');
+const { exec, execFile } = require('child_process');
 const path = require('path');
 const util = require('util');
 const { EventEmitter } = require('events');
 const execPromise = util.promisify(exec);
+const execFilePromise = util.promisify(execFile);
 const scriptPath = path.join(__dirname, '../scripts/generate_diagram.py');
 
 
@@ -90,6 +91,7 @@ class QueueManager extends EventEmitter {
             diagramType: options.diagramType || 'python',
             templateType: options.templateType,  // For draw.io templates
             style: options.style || options.templateType || 'azure',
+            theme: options.theme || 'default',
             quality: options.quality || 'standard',
             outputFormat: options.outputFormat || 'png',
             drawioNative: options.drawioNative || false,  // NEW: Draw.io XML export flag
@@ -193,7 +195,8 @@ class QueueManager extends EventEmitter {
             templateType,
             quality, 
             userId, 
-            drawioNative 
+            drawioNative,
+            theme
         } = request;
 
         try {
@@ -221,7 +224,8 @@ class QueueManager extends EventEmitter {
                     format: format || 'graphviz',
                     quality,
                     requestId,
-                    drawioNative
+                    drawioNative,
+                    theme
                 });
             }
 
@@ -286,7 +290,7 @@ class QueueManager extends EventEmitter {
      * Generate diagram using Python script
      */
     async generateDiagramViaPython(params) {
-        const { prompt, style, format, quality, requestId, drawioNative } = params;
+        const { prompt, style, format, quality, requestId, drawioNative, theme } = params;
         
         const diagramFormat = format || 'graphviz';
         
@@ -315,16 +319,28 @@ class QueueManager extends EventEmitter {
         // generate_diagram.py takes --type {python,drawio}, not --format. This branch
         // is the Python/Graphviz renderer (drawio is routed away earlier), so the value
         // is always "python". Passing --format made argparse reject the call outright.
-        const command = `python3.11 "${scriptPath}" \
-            --prompt "${prompt.replace(/"/g, '\\"')}" \
-            --type "python" \
-            --style "${style}" \
-            --quality "${quality}" \
-            --request-id "${requestId}"`;
+        //
+        // SECURITY: this used to build one shell string and run it through exec(),
+        // i.e. /bin/sh -c. The prompt is attacker-controlled and only its double
+        // quotes were escaped, so a prompt containing $(...) or backticks executed
+        // as a shell command inside the container. execFile takes an argv array and
+        // spawns the binary directly, with no shell to interpret anything, which
+        // removes the whole class of problem rather than escaping harder.
+        const args = [
+            scriptPath,
+            '--prompt', prompt,
+            '--type', 'python',
+            '--style', style,
+            '--quality', quality,
+            '--request-id', requestId
+        ];
+        if (theme && theme !== 'default') {
+            args.push('--theme', theme);
+        }
 
         try {
             console.log(`Executing Python script...`);
-            console.log(`Command: ${command}`);
+            console.log(`Args: ${JSON.stringify(args)}`);
             console.log(`Working dir: ${process.cwd()}`);
             console.log(`Script path: ${scriptPath}`);
             
@@ -343,7 +359,7 @@ class QueueManager extends EventEmitter {
             console.log('- AZURE_OPENAI_ENDPOINT:', envVars.AZURE_OPENAI_ENDPOINT || 'NOT SET');
             console.log('- PATH:', envVars.PATH?.substring(0, 100) + '...');
             
-            const { stdout, stderr } = await execPromise(command, {
+            const { stdout, stderr } = await execFilePromise('python3.11', args, {
                 maxBuffer: 10 * 1024 * 1024,
                 timeout: 120000,
                 cwd: path.join(__dirname, '..'),

@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
             diagramType: 'python',
             format: document.getElementById('diagramFormat').value,
             style: document.getElementById('style').value,
+            theme: (document.getElementById('theme') || {}).value || 'default',
             quality: document.getElementById('quality').value,
             drawioNative: drawioNativeCheckbox ? drawioNativeCheckbox.checked : false
         };

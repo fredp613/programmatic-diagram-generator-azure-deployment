@@ -34,6 +34,7 @@ async function callPythonAPI(options) {
         format: options.format,
         diagramType: 'python',
         style: options.style,
+        theme: options.theme,
         quality: options.quality,
         drawioNative: options.drawioNative || false,
         request_id: options.requestId
@@ -132,9 +133,9 @@ router.get('/generator', ensureAuthenticated, async (req, res) => {
  
 router.post('/generate', async (req, res) => {
     try {
-        const { title, prompt, format, style, quality, drawioNative } = req.body;
+        const { title, prompt, format, style, quality, drawioNative, theme } = req.body;
 
-        console.log('🐛 Received request:', { title, format, style, quality, drawioNative });
+        console.log('🐛 Received request:', { title, format, style, theme, quality, drawioNative });
 
         // Local id for our own record (kept for backward compatibility with older links)
         const requestId = uuidv4();
@@ -147,6 +148,7 @@ router.post('/generate', async (req, res) => {
             diagramFormat: format,
             diagramType: 'python',
             style,
+            theme,
             quality,
             status: 'generating',
             progress: 0,
@@ -161,7 +163,7 @@ router.post('/generate', async (req, res) => {
         // status endpoint reconcile results back into this record (works for overnight runs too).
         let api;
         try {
-            api = await callPythonAPI({ prompt, format, style, quality, drawioNative, requestId });
+            api = await callPythonAPI({ prompt, format, style, theme, quality, drawioNative, requestId });
         } catch (error) {
             console.error('❌ Enqueue failed:', error.message);
             await Diagram.findByIdAndUpdate(diagram._id, { status: 'failed', error: error.message });

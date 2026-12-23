@@ -91,3 +91,15 @@ SUBSCRIPTION=<sub> ./deployment/deploy-vanguardcs.sh init      # idempotent upse
 
 Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
 [`deployment/DEPLOYMENT.md`](./deployment/DEPLOYMENT.md) is the older Cosmos-era guide.
+
+- Diagram styles live in `VALID_CLASSES` in `api/scripts/generate_diagram.py`, and
+  `--style`'s argparse choices are derived from it. The webapp offers the same set
+  in two places (`views/generator.hbs`: the static `<option>`s and the `styleOptions`
+  JS that rebuilds the select). Add a style in all three, and only with class names
+  that exist in the installed `diagrams` package — an unknown style makes argparse
+  reject the call and the generation fails before the model is reached.
+- Never pass user input to `exec()`/a shell string. `queueManager` spawns the
+  renderer with `execFile` and an argv array for this reason; the prompt is
+  attacker-controlled.
+- `webapp-frontend/public/images/**` is deliberately exempt from the `*.png` ignore
+  rule: those are source assets, not generated output.

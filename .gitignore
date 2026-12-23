@@ -38,6 +38,10 @@ diagrams/
 .temp-ai-diagrams/
 *.png
 *.drawio
+# ...but the webapp's own static assets are source, not generated output.
+# The blanket *.png above is why the examples page shipped with broken <img>
+# tags: those files could never be committed.
+!webapp-frontend/public/images/**
 # NOTE: a blanket `*.py` used to live here. Together with the same rule in
 # api/.gitignore it silently excluded the Python render engine
 # (api/scripts/generate_diagram.py) from the repository entirely, so the API

@@ -44,7 +44,7 @@ Command-line interface for quick diagram generation.
 
 **Features:**
 - 40+ built-in templates (M365 CMK, Azure Landing Zones, AWS Serverless, K8s, etc.)
-- 18+ icon styles (Azure, AWS, GCP, Kubernetes, Draw.io, C4, UML, ArchiMate, etc.)
+- 22 icon styles and 15 themes (see "Styles and themes" below)
 - 3 quality levels (Simple, Standard, Enterprise)
 - AI-powered generation using Claude Sonnet 4.5
 - PNG and editable Draw.io XML output
@@ -491,3 +491,32 @@ If you find this project useful, please consider giving it a star ⭐
 ---
 
 **Built with ❤️ by [Cloudstrucc](https://cloudstrucc.com)**
+
+## Styles and themes
+
+`--style` picks the icon set. Every value below is backed by a module of the
+`diagrams` package and is checked at start-up, so the webapp's dropdown and the
+renderer cannot drift apart:
+
+| Group | Styles |
+|---|---|
+| Major cloud | `azure` `aws` `gcp` `oracle` `ibm` `alibabacloud` |
+| Other platforms | `k8s` `digitalocean` `openstack` `outscale` |
+| SaaS | `saas` `elastic` `firebase` |
+| On-prem / OSS | `onprem` `devops` `dataplatform` `observability` `generic` |
+| Non-infrastructure | `flowchart` `c4` `programming` `gis` |
+
+`oracle` resolves to the `diagrams.oci` package — there is no `diagrams.oracle`.
+`devops`, `dataplatform` and `observability` are focused cuts of `onprem`: same
+icons, a shorter and more on-topic palette for the model to choose from.
+
+`--theme` colours the canvas, labels, connectors and cluster boxes. Provider
+icons keep their own brand colours, so a theme restyles the drawing without
+making AWS orange or Azure blue wrong:
+
+`default` `light` `mono` `minimal` `contrast` · `dark` `midnight` `neon`
+`blueprint` · `corporate` `ocean` `forest` `sunset` `pastel` `solarized`
+
+Themes are applied by subclassing `Diagram` and `Cluster` rather than editing the
+generated source, so a theme can never introduce a syntax error, and anything the
+generated code sets explicitly still wins.

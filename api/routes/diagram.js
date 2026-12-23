@@ -22,6 +22,7 @@ router.post('/generate', authenticateServiceAccount, async (req, res) => {
       templateType = 'aws',
       template = null,
       style = 'azure',
+      theme = 'default',
       quality = 'standard',
       outputFormat = 'png',
       drawioNative = false,
@@ -46,6 +47,7 @@ router.post('/generate', authenticateServiceAccount, async (req, res) => {
       template,
       format,
       style,
+      theme,
       quality,
       outputFormat,
       drawioNative

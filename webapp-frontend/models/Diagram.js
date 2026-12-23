@@ -18,6 +18,7 @@ const Diagram = defineModel({
     diagramType: { type: String, enum: ['drawio', 'python'], required: true },
     diagramFormat: { type: String, default: null },   // graphviz, graphviz-dot, ...
     style: { type: String, default: 'azure' },
+    theme: { type: String, default: 'default' },
     quality: { type: String, enum: ['simple', 'standard', 'enterprise'], default: 'standard' },
     template: { type: String, default: null },
     imageData: { type: String, default: null },       // base64 PNG for python diagrams

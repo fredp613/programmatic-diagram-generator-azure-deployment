@@ -76,25 +76,70 @@
                                         <option value="azure">Azure</option>
                                         <option value="aws">AWS</option>
                                         <option value="gcp">GCP</option>
-                                    </optgroup>
-                                    <optgroup label="Modern SaaS & Services">
-                                        <option value="saas">SaaS Services (Slack, Auth0, Datadog, Snowflake)</option>
-                                        <option value="elastic">Elastic Stack (ELK, Kibana)</option>
-                                        <option value="firebase">Firebase (Mobile/Web Apps)</option>
-                                    </optgroup>
-                                    <optgroup label="Enterprise Cloud">
-                                        <option value="ibm">IBM Cloud</option>
                                         <option value="oracle">Oracle Cloud (OCI)</option>
+                                        <option value="ibm">IBM Cloud</option>
+                                        <option value="alibabacloud">Alibaba Cloud</option>
                                     </optgroup>
                                     <optgroup label="Other Platforms">
                                         <option value="k8s">Kubernetes</option>
                                         <option value="digitalocean">Digital Ocean</option>
-                                        <option value="alibabacloud">Alibaba Cloud</option>
+                                        <option value="openstack">OpenStack</option>
+                                        <option value="outscale">Outscale</option>
+                                    </optgroup>
+                                    <optgroup label="Modern SaaS &amp; Services">
+                                        <option value="saas">SaaS Services (Slack, Auth0, Datadog, Snowflake)</option>
+                                        <option value="elastic">Elastic Stack (ELK, Kibana)</option>
+                                        <option value="firebase">Firebase (Mobile/Web Apps)</option>
+                                    </optgroup>
+                                    <optgroup label="On-Premise &amp; Open Source">
+                                        <option value="onprem">On-Premise Infrastructure</option>
+                                        <option value="devops">DevOps / CI-CD Toolchain</option>
+                                        <option value="dataplatform">Data Platform (Spark, Airflow, Kafka)</option>
+                                        <option value="observability">Observability (Prometheus, Grafana)</option>
+                                    </optgroup>
+                                    <optgroup label="Non-Infrastructure">
+                                        <option value="flowchart">Business Flowchart (process shapes)</option>
+                                        <option value="c4">C4 Model (context &amp; containers)</option>
+                                        <option value="programming">Languages &amp; Frameworks</option>
+                                        <option value="gis">Geospatial / GIS</option>
                                         <option value="generic">Generic / On-Premise</option>
                                     </optgroup>
                                 </select>
                                 <small class="text-muted d-block mt-2" id="style-help">
                                     Choose your cloud provider or platform
+                                </small>
+                            </div>
+
+                            <!-- Theme: colours the whole drawing (canvas, nodes, edges, groups) -->
+                            <div class="mb-4">
+                                <label for="theme" class="form-label fw-bold">
+                                    <i class="bi bi-brush me-2"></i>Theme
+                                </label>
+                                <select class="form-select form-select-lg" id="theme" name="theme" {{#unless canCreate}}disabled{{/unless}}>
+                                    <optgroup label="Neutral">
+                                        <option value="default" selected>Default</option>
+                                        <option value="light">Light</option>
+                                        <option value="mono">Monochrome</option>
+                                        <option value="minimal">Minimal</option>
+                                        <option value="contrast">High Contrast (accessible)</option>
+                                    </optgroup>
+                                    <optgroup label="Dark">
+                                        <option value="dark">Dark</option>
+                                        <option value="midnight">Midnight</option>
+                                        <option value="neon">Neon</option>
+                                        <option value="blueprint">Blueprint</option>
+                                    </optgroup>
+                                    <optgroup label="Colour">
+                                        <option value="corporate">Corporate Blue</option>
+                                        <option value="ocean">Ocean</option>
+                                        <option value="forest">Forest</option>
+                                        <option value="sunset">Sunset</option>
+                                        <option value="pastel">Pastel</option>
+                                        <option value="solarized">Solarized</option>
+                                    </optgroup>
+                                </select>
+                                <small class="text-muted d-block mt-2">
+                                    Colours the canvas, labels, connectors and groups. Provider icons keep their own brand colours.
                                 </small>
                             </div>
 
@@ -224,32 +269,44 @@ document.addEventListener('DOMContentLoaded', function() {
     // Style options for each format
     const styleOptions = {
         'graphviz': {
+            // Every value here must exist in VALID_CLASSES in generate_diagram.py,
+            // otherwise argparse rejects the request and the generation fails.
             styles: [
                 { value: 'azure', label: 'Azure', group: 'Major Cloud' },
                 { value: 'aws', label: 'AWS', group: 'Major Cloud' },
                 { value: 'gcp', label: 'GCP', group: 'Major Cloud' },
+                { value: 'oracle', label: 'Oracle Cloud (OCI)', group: 'Major Cloud' },
+                { value: 'ibm', label: 'IBM Cloud', group: 'Major Cloud' },
+                { value: 'alibabacloud', label: 'Alibaba Cloud', group: 'Major Cloud' },
+                { value: 'k8s', label: 'Kubernetes', group: 'Other Platforms' },
+                { value: 'digitalocean', label: 'Digital Ocean', group: 'Other Platforms' },
+                { value: 'openstack', label: 'OpenStack', group: 'Other Platforms' },
+                { value: 'outscale', label: 'Outscale', group: 'Other Platforms' },
                 { value: 'saas', label: 'SaaS Services', group: 'SaaS' },
                 { value: 'elastic', label: 'Elastic Stack', group: 'SaaS' },
                 { value: 'firebase', label: 'Firebase', group: 'SaaS' },
-                { value: 'ibm', label: 'IBM Cloud', group: 'Enterprise' },
-                { value: 'oracle', label: 'Oracle Cloud', group: 'Enterprise' },
-                { value: 'k8s', label: 'Kubernetes', group: 'Other' },
-                { value: 'digitalocean', label: 'Digital Ocean', group: 'Other' },
-                { value: 'alibabacloud', label: 'Alibaba Cloud', group: 'Other' },
-                { value: 'generic', label: 'Generic', group: 'Other' }
+                { value: 'onprem', label: 'On-Premise Infrastructure', group: 'On-Prem & OSS' },
+                { value: 'devops', label: 'DevOps / CI-CD Toolchain', group: 'On-Prem & OSS' },
+                { value: 'dataplatform', label: 'Data Platform', group: 'On-Prem & OSS' },
+                { value: 'observability', label: 'Observability', group: 'On-Prem & OSS' },
+                { value: 'generic', label: 'Generic', group: 'On-Prem & OSS' }
             ],
             formatHelp: 'Best for cloud infrastructure with proper icons and logos',
             styleHelp: 'Choose your cloud provider or platform'
         },
         'graphviz-dot': {
+            // 'state', 'orgchart', 'network' and 'sequence' were listed here but are
+            // not styles the renderer knows, so picking any of them failed. These are
+            // the real non-infrastructure palettes.
             styles: [
                 { value: 'flowchart', label: 'Flowchart / Process Diagram' },
-                { value: 'state', label: 'State Machine' },
-                { value: 'orgchart', label: 'Organization Chart' },
-                { value: 'network', label: 'Network Topology' },
-                { value: 'sequence', label: 'Sequence Diagram' }
+                { value: 'c4', label: 'C4 Model (context & containers)' },
+                { value: 'programming', label: 'Languages & Frameworks' },
+                { value: 'gis', label: 'Geospatial / GIS' },
+                { value: 'onprem', label: 'Network Topology (on-prem)' },
+                { value: 'generic', label: 'Generic shapes' }
             ],
-            formatHelp: 'Best for process flows, state machines, org charts',
+            formatHelp: 'Best for process flows, business logic and application diagrams',
             styleHelp: 'Choose your diagram type'
         }
     };

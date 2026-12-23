@@ -1,129 +1,105 @@
-# AGENTS.md
+# CLAUDE.md
 
-Guidance for AI coding agents (and humans) working in the **AI Diagram Generator** monorepo.
-This is the vendor-neutral companion to [`CLAUDE.md`](./CLAUDE.md); read both.
+Working memory for Claude Code in the **AI Diagram Generator** repo. For the full contributor
+guide see [`AGENTS.md`](./AGENTS.md); for what the tool can produce see [`SKILLS.md`](./SKILLS.md).
 
-## What this project is
+## The project in one paragraph
 
-An AI-powered architecture-diagram toolkit. A natural-language prompt (plus optional
-template/style/quality) is sent to Anthropic Claude, which returns diagram code that is
-rendered to an image or editable XML. It ships in three independently runnable components.
+Natural-language → architecture diagram. A prompt (± template/style/quality) is sent to
+**Azure AI Foundry** (Azure OpenAI, `gpt-5-nano`), which returns diagram code that Python
+(`diagrams` + Graphviz) renders to PNG,
+or that a native generator emits as editable Draw.io XML. Three runnable components live side by
+side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp** (`webapp-frontend/`).
 
-| Component | Path | Runtime | Role |
-|---|---|---|---|
-| **CLI** | `cli/` | Node.js (ESM) + Python | Local one-shot diagram generation |
-| **API server** | `api/` | Node.js (CommonJS) + Python | RESTful generation service with auth, queue, rate limits |
-| **Webapp frontend** | `webapp-frontend/` | Node.js (CommonJS) | Handlebars UI + user accounts; calls the API |
+## Orient fast
 
-Rendering backends:
-- **Python `diagrams` library + Graphviz** → PNG (official cloud icons).
-- **Draw.io native generator** (`api/scripts/drawio_native_generator.py`) → editable `.drawio` XML.
+- Generation logic (CLI): `cli/ai-diagram.js` (ESM) → spawns Python.
+- API entrypoint: `api/server.js`; config: `api/config.js`; routes: `api/routes/diagram.js`.
+- Queue + usage: `api/services/queueManager.js`, `api/services/usageTracker.js`.
+- Business-hours gate (pause generation 07:00–19:00 ET, overnight drain, timed admin override):
+  `api/services/generationWindow.js`, `api/routes/admin.js`, `api/scripts/generation-override.js`
+  — see [`api/docs/GENERATION-WINDOW.md`](./api/docs/GENERATION-WINDOW.md).
+- Auth + rate limit: `api/middleware/auth.js` (JWT **and** service-account key).
+- Render engine: `api/scripts/generate_diagram.py`, `api/scripts/drawio_native_generator.py`.
+- Storage: **SQLite**, not Mongo. `api/db/sqlite.js` is a Mongo-compatible document
+  store (so service call sites were left intact); the webapp adds `webapp-frontend/db/model.js`
+  (a Mongoose-shaped Model/Document layer) and `db/SqliteSessionStore.js`.
+- Webapp → API bridge: `webapp-frontend/services/diagramApiClient.js`.
 
-## Repository layout
+## Things that will bite you
 
-```
-cli/                     Standalone CLI (ai-diagram.js is the entrypoint)
-api/                     Express API server
-  server.js              App bootstrap (Express + ws + SQLite)
-  config.js              Central config (env-driven)
-  routes/diagram.js      /api/diagram/* endpoints
-  services/              queueManager.js, usageTracker.js
-  db/sqlite.js           Mongo-compatible document store over SQLite
-  middleware/auth.js     JWT + service-account auth, rate limiting
-  scripts/               generate_diagram.py, drawio_native_generator.py, token/JWT helpers
-  Dockerfile, docker-compose.yml
-webapp-frontend/         Express + Handlebars MVC (models/ controllers/ routes/ services/ views/)
-  db/                    SQLite store, Mongoose-shaped model layer, session store
-docs/                    Shared docs (styles, icons, examples, env templates)
-deployment/              Azure deployment guide + deploy.sh
-scripts/                 Install helpers
-```
+- **Two module systems.** `cli/` is ESM (`import`); `api/` and `webapp-frontend/` are CommonJS
+  (`require`). Match the file you're editing.
+- **Node calls Python.** The Node layer only builds prompts and spawns Python; the Python script
+  talks to the model and renders. Keep the argv + stdout-JSON / stderr-debug contract intact.
+- **Webapp doesn't touch the model directly** — it calls the API with a JWT / service key.
+- **Generation is queued + async** with WebSocket progress. Don't block a route on rendering.
+- **No API keys.** The model backend is Azure AI Foundry, reached with Entra ID: the API
+  container's managed identity holds `Cognitive Services OpenAI User` on the Foundry account,
+  and `DefaultAzureCredential` falls back to your `az login` locally. An auth failure here means
+  a missing role assignment, not a missing key.
+- **`gpt-5-nano` is a reasoning model.** It spends (billed) completion tokens on hidden reasoning
+  before emitting code, counted against `max_completion_tokens`. `AZURE_OPENAI_REASONING_EFFORT`
+  defaults to `minimal` (measured 0 reasoning tokens, vs 1088 for `low`). Empty output almost
+  always means reasoning ate the budget.
+- **`VALID_CLASSES` in `generate_diagram.py` is fed to the model verbatim** as "use ONLY these
+  EXACT classes". Every name must exist in the installed `diagrams` package — ten did not, which
+  made azure-styled diagrams fail their imports and silently fall back to generic. Verify before
+  adding.
+- **Node >= 22 is required.** `better-sqlite3` v13 declares `engines.node >= 22`; on Node 20 its
+  prebuild loads and then *segfaults* (exit 139) when a database is opened.
+- **The deployed data is ephemeral.** SQLite lives on the App Service container filesystem,
+  which is wiped on every restart/redeploy. See [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
+- **`aggregate()` is intentionally unimplemented** in the SQLite shim — it throws. The old
+  pipelines in `usageTracker.js` are plain SQL now.
 
-## Tech stack
-
-**Shared:** Node.js **≥22** (`better-sqlite3` v13 requires it; Node 20 segfaults),
-Azure AI Foundry / Azure OpenAI (default deployment `gpt-5-nano`, Entra ID auth, no API key),
-`dotenv`, Docker.
-
-**CLI (`cli/`)** — ESM (`"type": "module"`):
-`@anthropic-ai/sdk`, `commander`, `chalk`, `inquirer`, `ora`, `fs-extra`, `simple-git`.
-Shells out to Python via `child_process.spawn`.
-
-**API (`api/`)** — CommonJS:
-`express`, `better-sqlite3` (via the Mongo-compatible shim in `api/db/sqlite.js`),
-`ioredis`/`redis` (unused — `config/redis.js` is empty), `ws` (WebSocket), `jsonwebtoken`,
-`bcryptjs`, `cors`. Diagram rendering runs Python (`diagrams`, `graphviz`, `anthropic`) as a
-subprocess. Tests: `jest`; dev: `nodemon`.
-
-**Webapp (`webapp-frontend/`)** — CommonJS:
-`express`, `express-handlebars`, `passport` + `passport-local`, `express-session`,
-`better-sqlite3` (behind `db/model.js`, a Mongoose-shaped layer, plus the in-repo
-`db/SqliteSessionStore.js`), `helmet`, `compression`, `morgan`, `method-override`,
-`express-rate-limit`, `axios`/`node-fetch`, `jsonwebtoken`.
-
-**Python:** `diagrams`, `graphviz`, `anthropic` (see `api/requirements.txt`); system `graphviz` binary required.
-
-## Setup & common commands
+## Commands
 
 ```bash
 # CLI
-cd cli && npm install
-pip3 install diagrams graphviz anthropic && brew install graphviz   # macOS
-node ai-diagram.js generate "Azure AKS cluster" --style azure --open
-node ai-diagram.js list-templates
-node ai-diagram.js list-styles
+cd cli && npm install && node ai-diagram.js generate "Azure AKS cluster" --style azure --open
 
-# API
-cd api && npm install
-cp .env.example .env            # add AZURE_OPENAI_ENDPOINT, JWT_SECRET (SQLITE_PATH optional)
-# auth is Entra ID: `az login` locally, managed identity in Azure
-npm run dev                     # local (nodemon) — no external services needed
-npm test                        # jest --coverage
+# API (needs .env: AZURE_OPENAI_ENDPOINT, JWT_SECRET; SQLITE_PATH optional; `az login` for auth)
+cd api && npm install && npm run dev
+cd api && npm test                                  # jest --coverage
+curl http://localhost:3000/health                   # NB: /health, not /api/health
 
 # Webapp
-cd webapp-frontend && npm install
-cp .env.example .env            # add API_URL, API_JWT_SECRET, SESSION_SECRET (SQLITE_PATH optional)
-npm run dev
+cd webapp-frontend && npm install && npm run dev
 ```
 
-## Conventions & guardrails
+## Guardrails
 
-- **Module systems differ per package.** `cli/` is ESM; `api/` and `webapp-frontend/` are
-  CommonJS. Match the surrounding file — don't mix `import`/`require` within a package.
-- **Secrets live in `.env` only.** Never hard-code or commit API keys, `JWT_SECRET`,
-  `SERVICE_ACCOUNT_KEY`, or Mongo URIs. `.env` files are git-ignored; keep it that way.
-  If you spot a committed secret or fallback secret in source, flag it — don't propagate it.
-- **The webapp never calls Claude directly.** It authenticates to the API with a JWT / service
-  key (`webapp-frontend/services/diagramApiClient.js`) and the API owns all generation.
-- **Generation is async & queued.** New request flow goes through `queueManager.enqueue()`;
-  progress is pushed over WebSocket. Don't add synchronous long-running generation to a route.
-- **Python is the render engine.** Node builds the prompt and spawns
-  `api/scripts/generate_diagram.py` (or the CLI's own pipeline). Keep the Node↔Python contract
-  (argv + JSON on stdout, debug on stderr) intact when editing either side.
-- **Model IDs are env-configurable** (`ANTHROPIC_MODEL` / `CLAUDE_MODEL`). Don't hard-code a
-  model string in logic; read it from config.
-- **Do not commit generated artifacts** (`api/diagrams/*.png`, `cli/.temp-ai-diagrams/`) or
-  `venv/`, `node_modules/`.
+- Secrets live only in git-ignored `.env`. Never commit or hard-code `JWT_SECRET`,
+  `SERVICE_ACCOUNT_KEY`, or API keys; flag any you find in source. The model backend needs no key.
+- Ask before running deploy scripts, `docker-compose up`, or anything that pushes images / hits
+  Azure. Generation bills **your Azure subscription** per token — smoke-test with small prompts.
+- Never commit generated output (`api/diagrams/*.png`, `cli/.temp-ai-diagrams/`), `venv/`, or
+  `node_modules/`; treat those as vendored/artifacts.
 
-## Testing & verification
+## Deploy (high level)
 
-- API has Jest (`npm test`). CLI/webapp have no real test suite — verify by running a
-  generation end-to-end and confirming an output file is produced.
-- Health check: `curl http://localhost:3000/health` (there is **no** `/api/health` route).
-- After changes to the Python contract, run one CLI generation and one API generation.
+Docker images → Azure Container Registry → two Web Apps for Containers, plus an Azure AI Foundry
+account for the model. **No database resource** — each app keeps a SQLite file inside its own
+container. Images are pinned by digest on deploy (App Service won't reliably re-pull `:latest`).
 
-## Deployment
+```bash
+SUBSCRIPTION=<sub> ./deployment/deploy-vanguardcs.sh init      # idempotent upsert
+./deployment/deploy-vanguardcs.sh update                       # rebuild + restart
+./deployment/deploy-vanguardcs.sh settings                     # re-apply app settings
+```
 
-Docker images → Azure Container Registry → two Web Apps for Containers, via the idempotent
-`deployment/deploy-vanguardcs.sh`. There is **no database resource**: each app stores SQLite
-inside its own container, which means the data is **ephemeral** (wiped on restart/redeploy).
-See [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
-`api/docker-compose.yml` still references mongo + redis and is stale.
+Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
+[`deployment/DEPLOYMENT.md`](./deployment/DEPLOYMENT.md) is the older Cosmos-era guide.
 
-## Safety notes for agents
-
-- Ask before running `deploy*.sh`, `docker-compose up`, or anything that pushes images or
-  touches Azure — these are outward-facing and cost money.
-- Generation calls the paid Anthropic API. Prefer `--quality simple` / small prompts when
-  smoke-testing.
-- Treat everything under `venv/` and `node_modules/` as vendored — never edit.
+- Diagram styles live in `VALID_CLASSES` in `api/scripts/generate_diagram.py`, and
+  `--style`'s argparse choices are derived from it. The webapp offers the same set
+  in two places (`views/generator.hbs`: the static `<option>`s and the `styleOptions`
+  JS that rebuilds the select). Add a style in all three, and only with class names
+  that exist in the installed `diagrams` package — an unknown style makes argparse
+  reject the call and the generation fails before the model is reached.
+- Never pass user input to `exec()`/a shell string. `queueManager` spawns the
+  renderer with `execFile` and an argv array for this reason; the prompt is
+  attacker-controlled.
+- `webapp-frontend/public/images/**` is deliberately exempt from the `*.png` ignore
+  rule: those are source assets, not generated output.
