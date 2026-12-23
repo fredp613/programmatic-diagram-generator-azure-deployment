@@ -390,9 +390,60 @@ def generate_diagram_code(prompt, style, quality):
         'ibm': 'IBM Cloud',
         'digitalocean': 'DigitalOcean',
         'alibabacloud': 'Alibaba Cloud',
+        'oracle': 'Oracle Cloud Infrastructure (OCI)',
+        'openstack': 'OpenStack',
+        'outscale': 'Outscale',
+        'onprem': 'on-premise / open-source infrastructure',
+        'devops': 'DevOps CI/CD toolchain',
+        'dataplatform': 'data platform',
+        'observability': 'observability and monitoring',
+        'flowchart': 'business process flowchart',
+        'c4': 'C4 model',
+        'programming': 'application (languages and frameworks)',
+        'gis': 'geospatial (GIS)',
     }
-    
+
+    # Every style was missing from the map except the first few, so the prompt
+    # opened "Generate a Generic architecture diagram" for the rest and the model
+    # duly reached for generic icons. A style that needs more than a name gets a
+    # note here.
+    style_notes = {
+        'c4': (
+            "\nThis is a C4 model diagram, not an infrastructure diagram. Use ONLY the "
+            "c4 classes. They take keyword arguments, and SystemBoundary is a context "
+            "manager. EVERYTHING goes inside the `with Diagram(...)` block, exactly "
+            "like this complete example:\n\n"
+            "from diagrams import Diagram\n"
+            "from diagrams.c4 import Person, Container, Database, SystemBoundary, Relationship\n\n"
+            "with Diagram('Internet Banking', show=False):\n"
+            "    customer = Person(name='Customer', description='A bank customer')\n"
+            "    with SystemBoundary('Internet Banking System'):\n"
+            "        web = Container(name='Web Application', technology='Java/Spring',\n"
+            "                        description='Delivers the web UI')\n"
+            "        api = Container(name='API Application', technology='Java/Spring',\n"
+            "                        description='Provides banking functionality')\n"
+            "        db = Database(name='Database', technology='PostgreSQL',\n"
+            "                      description='Stores user accounts')\n"
+            "    customer >> Relationship('Uses') >> web\n"
+            "    web >> Relationship('Calls') >> api\n"
+            "    api >> Relationship('Reads from and writes to') >> db\n\n"
+            "Do not import or use any cloud provider icons."
+        ),
+        'flowchart': (
+            "\nThis is a business process flowchart, not an infrastructure diagram. "
+            "Begin and end with StartEnd, use Decision for branches (label both outgoing "
+            "edges with Edge(label=...)), Action for steps and Document for paperwork. "
+            "Do not use servers, routers or cloud icons."
+        ),
+        'programming': (
+            "\nShow application components: languages, frameworks and how they call each "
+            "other. Do not use cloud infrastructure icons."
+        ),
+        'gis': "\nShow a geospatial stack: data sources, servers, databases and map clients.",
+    }
+
     provider = provider_names.get(style, 'Generic')
+    style_note = style_notes.get(style, '')
     
     system_prompt = f"""Generate a {provider} architecture diagram using the 'diagrams' library.
 
@@ -419,7 +470,7 @@ The output MUST be syntactically valid Python. In particular:
 - Edge() appears only BETWEEN two nodes; never alone, never joined to another Edge().
 - Only connect names you have actually assigned to a node above.
 
-If you need a class that's not in the list, use the closest available alternative or a generic class."""
+If you need a class that's not in the list, use the closest available alternative or a generic class.{style_note}"""
 
     # Chat Completions puts the system prompt in the messages array, and reasoning
     # models take max_completion_tokens (not max_tokens) and reject a custom
@@ -628,10 +679,19 @@ def execute_diagram_code(code, output_path, theme='default'):
         import diagrams as _pkg
         _saved = (_pkg.Diagram, _pkg.Cluster)
         _pkg.Diagram, _pkg.Cluster = Diagram, Cluster
+        # diagrams.c4 binds Cluster at its own import time, so SystemBoundary
+        # would keep using the unthemed original and come out as a white box
+        # with the theme's pale label text on it.
+        _c4 = sys.modules.get('diagrams.c4')
+        _saved_c4 = getattr(_c4, 'Cluster', None) if _c4 else None
+        if _saved_c4 is not None:
+            _c4.Cluster = Cluster
         try:
             exec(code, exec_globals)
         finally:
             _pkg.Diagram, _pkg.Cluster = _saved
+            if _saved_c4 is not None:
+                _c4.Cluster = _saved_c4
         print(f"DEBUG: Execution complete", file=sys.stderr)
         return True
         
