@@ -519,4 +519,4 @@ making AWS orange or Azure blue wrong:
 
 Themes are applied by subclassing `Diagram` and `Cluster` rather than editing the
 generated source, so a theme can never introduce a syntax error, and anything the
-generated code sets explicitly still wins.
+theme wins for the keys it defines; anything it does not mention is left as generated.

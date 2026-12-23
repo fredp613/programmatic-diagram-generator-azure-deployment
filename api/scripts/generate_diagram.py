@@ -514,8 +514,14 @@ def themed_primitives(theme):
 
     Subclassing beats rewriting the generated source: the model writes an
     ordinary `with Diagram(...)` and the styling is applied underneath, so a
-    theme can never introduce a syntax error. Anything the generated code sets
-    explicitly still wins over the theme.
+    theme can never introduce a syntax error.
+
+    The theme wins over the generated code for the keys it defines. The model
+    routinely emits its own graph_attr with a bgcolor, and letting that through
+    left the dark themes half-applied: dark cluster boxes on a white canvas,
+    with pale title text on white. The person picked the theme; the model's
+    incidental styling did not. Keys the theme says nothing about (fontsize,
+    ranksep, ...) are left exactly as generated.
     """
     from diagrams import Diagram as _Diagram, Cluster as _Cluster, Edge as _Edge
     attrs = THEMES.get(theme) or {}
@@ -523,16 +529,16 @@ def themed_primitives(theme):
     class ThemedDiagram(_Diagram):
         def __init__(self, *args, **kwargs):
             for key, kwarg in (('graph', 'graph_attr'), ('node', 'node_attr'), ('edge', 'edge_attr')):
-                merged = dict(attrs.get(key, {}))
-                merged.update(kwargs.get(kwarg) or {})
+                merged = dict(kwargs.get(kwarg) or {})
+                merged.update(attrs.get(key, {}))
                 if merged:
                     kwargs[kwarg] = merged
             super().__init__(*args, **kwargs)
 
     class ThemedCluster(_Cluster):
         def __init__(self, *args, **kwargs):
-            merged = dict(attrs.get('cluster', {}))
-            merged.update(kwargs.get('graph_attr') or {})
+            merged = dict(kwargs.get('graph_attr') or {})
+            merged.update(attrs.get('cluster', {}))
             if merged:
                 kwargs['graph_attr'] = merged
             super().__init__(*args, **kwargs)
