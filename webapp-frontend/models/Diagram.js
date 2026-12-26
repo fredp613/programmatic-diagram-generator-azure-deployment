@@ -13,6 +13,7 @@ const Diagram = defineModel({
   collectionName: 'diagrams',
   schema: {
     user: { type: String, required: true },
+    project: { type: String, default: null },       // owning Project _id, or null
     title: { type: String, required: true, trim: true },
     prompt: { type: String, required: true },
     diagramType: { type: String, enum: ['drawio', 'python'], required: true },
@@ -46,6 +47,7 @@ const Diagram = defineModel({
   indexes: [
     { fields: { user: 1, createdAt: -1 } },
     { fields: { user: 1, favorite: 1 } },
+    { fields: { project: 1 } },
     { fields: { requestId: 1 } }
   ]
 });

@@ -1,0 +1,163 @@
+<div class="rp-page" data-project="{{project.id}}">
+  <nav class="rp-crumbs"><a href="/projects">Projects</a> <span>/</span> {{project.name}}</nav>
+
+  <header class="rp-head">
+    <div>
+      <h1>{{project.name}}</h1>
+      {{#if project.client}}<span class="rp-tag">{{project.client}}</span>{{/if}}
+      {{#if project.description}}<p class="rp-sub">{{project.description}}</p>{{/if}}
+    </div>
+    <div class="rp-head-actions">
+      <a class="rp-btn" href="/projects/{{project.id}}/export">Export project file</a>
+      <button class="rp-btn rp-btn-danger" id="btn-delete-project">Delete</button>
+    </div>
+  </header>
+
+  <div class="rp-cols">
+    <section class="rp-card">
+      <h2>Diagrams in this project</h2>
+      {{#if diagrams.length}}
+        <ul class="rp-diagrams">
+          {{#each diagrams}}
+            <li>
+              <a href="/diagrams/view/{{this.id}}">{{this.title}}</a>
+              <span class="rp-tag rp-tag-quiet">{{this.style}}</span>
+              {{#unless this.hasGraph}}
+                <span class="rp-warn" title="Generated before interactive diagrams existed">no graph</span>
+              {{/unless}}
+              <button class="rp-link-btn" data-remove="{{this.id}}">Remove</button>
+            </li>
+          {{/each}}
+        </ul>
+      {{else}}
+        <p class="rp-muted">No diagrams yet. Add one below.</p>
+      {{/if}}
+
+      {{#if available.length}}
+        <form id="add-form" class="rp-add">
+          <label class="rp-field">
+            <span>Add a diagram</span>
+            <select id="add-select">
+              {{#each available}}
+                <option value="{{this.id}}" {{#unless this.hasGraph}}disabled{{/unless}}>
+                  {{this.title}}{{#unless this.hasGraph}} — no graph{{/unless}}
+                </option>
+              {{/each}}
+            </select>
+          </label>
+          <button class="rp-btn" type="submit">Add</button>
+        </form>
+      {{else}}
+        <p class="rp-muted rp-small">Every diagram you have is already in a project.
+          <a href="/generator">Generate another</a>.</p>
+      {{/if}}
+    </section>
+
+    <section class="rp-card">
+      <h2>One report for the whole project</h2>
+      {{#if readyCount}}
+        <p class="rp-muted">Covers all {{readyCount}} diagram{{#unless (eq readyCount 1)}}s{{/unless}}
+          with a structured graph: a chapter each, plus an overview of how they fit together.</p>
+        <form method="POST" action="/reports/generate">
+          <input type="hidden" name="projectId" value="{{project.id}}">
+          <label class="rp-field">
+            <span>Report type</span>
+            <select name="reportType">
+              {{#each reportTypes}}
+                <option value="{{this.id}}">{{this.name}}</option>
+              {{/each}}
+            </select>
+          </label>
+          <label class="rp-field">
+            <span>Anything specific to cover? <em>(optional)</em></span>
+            <textarea name="instructions" rows="2" maxlength="4000"
+                      placeholder="Call out where the two platforms overlap."></textarea>
+          </label>
+          <button class="rp-btn rp-btn-primary" type="submit">Generate project report</button>
+        </form>
+        <p class="rp-small rp-muted">One model call per diagram plus one for the
+          overview, so this takes longer than a single-diagram report. Reports
+          already written for a diagram are reused.</p>
+      {{else}}
+        <p class="rp-muted">Add at least one diagram with a structured graph to
+          generate a project report.</p>
+      {{/if}}
+
+      {{#if reports.length}}
+        <h3 class="rp-h3">Reports</h3>
+        <ul class="rp-reports">
+          {{#each reports}}
+            <li>
+              <a href="/reports/{{this.id}}">{{this.title}}</a>
+              <span class="rp-tag rp-tag-quiet">{{this.typeName}}</span>
+              {{#if (eq this.scope "project")}}<span class="rp-tag">whole project</span>{{/if}}
+              {{#if (eq this.status "generating")}}<span class="rp-warn">writing…</span>{{/if}}
+              {{#if (eq this.status "failed")}}<span class="rp-warn">failed</span>{{/if}}
+            </li>
+          {{/each}}
+        </ul>
+      {{/if}}
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var root = document.querySelector('[data-project]');
+  if (!root) return;
+  var id = root.getAttribute('data-project');
+
+  function send(url, method) {
+    return fetch(url, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' }
+    }).then(function (r) { return r.json(); });
+  }
+
+  var addForm = document.getElementById('add-form');
+  if (addForm) {
+    addForm.onsubmit = function (e) {
+      e.preventDefault();
+      var sel = document.getElementById('add-select');
+      if (!sel || !sel.value) return;
+      fetch('/projects/' + id + '/diagrams', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ diagramId: sel.value })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.success) throw new Error(d.error || 'Failed');
+          window.location.reload();
+        })
+        .catch(function (err) { alert(err.message); });
+    };
+  }
+
+  document.querySelectorAll('[data-remove]').forEach(function (b) {
+    b.onclick = function () {
+      send('/projects/' + id + '/diagrams/' + b.getAttribute('data-remove'), 'DELETE')
+        .then(function (d) {
+          if (!d.success) throw new Error(d.error || 'Failed');
+          window.location.reload();
+        })
+        .catch(function (err) { alert(err.message); });
+    };
+  });
+
+  var del = document.getElementById('btn-delete-project');
+  if (del) {
+    del.onclick = function () {
+      if (!confirm('Delete this project? Its diagrams are kept and simply ' +
+                   'released back to your library; reports about the whole ' +
+                   'project are deleted.')) return;
+      send('/projects/' + id, 'DELETE')
+        .then(function (d) {
+          if (!d.success) throw new Error(d.error || 'Failed');
+          window.location = '/projects';
+        })
+        .catch(function (err) { alert(err.message); });
+    };
+  }
+})();
+</script>

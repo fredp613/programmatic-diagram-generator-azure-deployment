@@ -1,0 +1,101 @@
+<div class="rp-page">
+  <header class="rp-head">
+    <div>
+      <h1>Projects</h1>
+      <p class="rp-sub">Group related diagrams, report on each, and produce one
+        document that covers them all.</p>
+    </div>
+    <div class="rp-head-actions">
+      <button class="rp-btn" id="btn-import">Import a project file</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <section class="rp-card rp-new">
+    <h2>New project</h2>
+    <form method="POST" action="/projects">
+      <div class="rp-grid">
+        <label class="rp-field">
+          <span>Name</span>
+          <input type="text" name="name" required maxlength="200"
+                 placeholder="Payments platform">
+        </label>
+        <label class="rp-field">
+          <span>Client or team <em>(optional)</em></span>
+          <input type="text" name="client" maxlength="200" placeholder="Retail Banking">
+        </label>
+      </div>
+      <label class="rp-field">
+        <span>What it covers <em>(optional)</em></span>
+        <textarea name="description" rows="2" maxlength="2000"
+                  placeholder="The target architecture for the 2027 payments rebuild."></textarea>
+      </label>
+      <button class="rp-btn rp-btn-primary" type="submit">Create project</button>
+    </form>
+  </section>
+
+  {{#if projects.length}}
+    <div class="rp-list">
+      {{#each projects}}
+        <a class="rp-card rp-row" href="/projects/{{this.id}}">
+          <div class="rp-row-main">
+            <h3>{{this.name}}</h3>
+            {{#if this.client}}<span class="rp-tag">{{this.client}}</span>{{/if}}
+            {{#if this.description}}<p class="rp-muted">{{this.description}}</p>{{/if}}
+          </div>
+          <div class="rp-row-meta">
+            <span>{{this.diagramCount}} diagram{{#unless (eq this.diagramCount 1)}}s{{/unless}}</span>
+            <span>{{this.reportCount}} report{{#unless (eq this.reportCount 1)}}s{{/unless}}</span>
+          </div>
+        </a>
+      {{/each}}
+    </div>
+  {{else}}
+    <div class="rp-card rp-empty">
+      <h3>No projects yet</h3>
+      <p>A project is a folder for related diagrams. Once a project has two or
+         more diagrams you can generate a single report covering all of them,
+         and export the whole thing as one file.</p>
+      {{#if unassignedCount}}
+        <p class="rp-muted">You have {{unassignedCount}} diagram{{#unless (eq unassignedCount 1)}}s{{/unless}}
+           not in any project yet.</p>
+      {{/if}}
+    </div>
+  {{/if}}
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById('btn-import');
+  var input = document.getElementById('import-file');
+  if (!btn || !input) return;
+
+  btn.onclick = function () { input.click(); };
+  input.onchange = function () {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    btn.disabled = true;
+    btn.textContent = 'Importing\u2026';
+    // Sent as application/octet-stream on purpose. The file is already JSON,
+    // but the app's global express.json() runs first with a 100kb limit and
+    // would reject a real project file with 413 before the import route ever
+    // saw it; express.json() ignores octet-stream, so the route's own parser
+    // (with its own, much larger limit) gets the body intact.
+    fetch('/projects/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: file
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data.success) throw new Error(data.error || 'Import failed');
+        window.location = '/projects/' + data.projectId;
+      })
+      .catch(function (err) {
+        alert('Could not import that file: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'Import a project file';
+      });
+  };
+})();
+</script>

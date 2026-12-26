@@ -208,6 +208,79 @@ section{margin-bottom:56px;scroll-margin-top:20px}
 }
 `;
 
+/* The per-artifact cards. Shared: a project report renders the same cards in
+ * each chapter, and they must look identical in both documents. `prefix` keeps
+ * anchors unique when several chapters sit in one file. */
+function artifactCards(artifacts, prefix) {
+  prefix = prefix || '';
+  return (artifacts || []).map(function (a, i) {
+    const anchor = prefix + 'artifact-' + slug(a.label, 'item-' + i);
+    return [
+      '<article class="artifact" id="' + anchor + '">',
+      '  <div class="artifact-head">',
+      a.icon ? '    <img class="artifact-icon" src="' + escapeHtml(a.icon) + '" alt="">' : '',
+      '    <div class="artifact-title">',
+      '      <h3>' + escapeHtml(a.label) + '</h3>',
+      '      <div class="artifact-role">' + escapeHtml(a.role || '') + '</div>',
+      '    </div>',
+      a.kindLabel ? '    <span class="tag">' + escapeHtml(a.kindLabel) + '</span>' : '',
+      '  </div>',
+      paragraphs(a.detail),
+      (a.responsibilities && a.responsibilities.length)
+        ? '<h4>Responsibilities</h4>' + list(a.responsibilities) : '',
+      a.considerations
+        ? '<h4>What to watch</h4><div class="note">' + escapeHtml(a.considerations) + '</div>' : '',
+      '</article>'
+    ].filter(Boolean).join('\n');
+  }).join('\n');
+}
+
+function groupCards(groups) {
+  return (groups || []).map(function (g) {
+    return '<div class="card"><h3>' + escapeHtml(g.name || '') + '</h3>' +
+      paragraphs(g.purpose) + '</div>';
+  }).join('\n');
+}
+
+function flowCards(flows) {
+  return (flows || []).map(function (f) {
+    return '<div class="card"><h3>' + escapeHtml(f.name || '') + '</h3>' +
+      '<ol class="flow-steps">' +
+      (f.steps || []).map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') +
+      '</ol></div>';
+  }).join('\n');
+}
+
+function riskCard(risks) {
+  return '<div class="card"><ul class="risk-list">' +
+    (risks || []).map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') +
+    '</ul></div>';
+}
+
+/* The interactive figure. `n` makes the element ids unique per chapter. */
+function figure(graph, caption, n, refNum) {
+  const sfx = n == null ? '' : '-' + n;
+  if (!graph) return '<p class="lede">The diagram could not be embedded in this report.</p>';
+  return [
+    '<div class="figure">',
+    '  <div class="figure-bar no-print">',
+    '    <span class="figure-hint">Drag any component to rearrange &middot; scroll to zoom &middot; click a legend entry to filter</span>',
+    '    <button class="btn" type="button" data-act="in" data-fig="' + (n || 0) + '">Zoom in</button>',
+    '    <button class="btn" type="button" data-act="out" data-fig="' + (n || 0) + '">Zoom out</button>',
+    '    <button class="btn" type="button" data-act="reset" data-fig="' + (n || 0) + '">Reset layout</button>',
+    '    <button class="btn" type="button" data-act="print" data-fig="' + (n || 0) + '">Print / Save as PDF</button>',
+    '  </div>',
+    '  <div class="figure-body">',
+    '    <div id="diagram-canvas' + sfx + '"></div>',
+    '    <aside class="legend"><h3>Legend</h3><div id="legend' + sfx + '"></div></aside>',
+    '  </div>',
+    '</div>',
+    '<p class="figcaption">' + escapeHtml(caption) +
+      (refNum ? ' Every component is described in section ' + refNum + '.' : '') +
+    '</p>'
+  ].join('\n');
+}
+
 /**
  * Build the complete standalone report document.
  *
@@ -236,22 +309,27 @@ function buildReport(opts) {
     day: 'numeric', month: 'long', year: 'numeric'
   });
 
+  // Some report types rename the generic headings - an org chart has "Roles and
+  // responsibilities", not an "Artifact reference".
+  const titles = report.sectionTitles || {};
+  const heading_ = (key, fallback) => titles[key] || fallback;
+
   // Number the sections once; the contents table and the headings read from
   // the same list, so they cannot drift apart.
   const sections = [];
-  sections.push({ id: 'summary', num: 1, title: 'Executive summary' });
-  sections.push({ id: 'diagram', num: 2, title: 'The diagram' });
-  sections.push({ id: 'narrative', num: 3, title: 'What the diagram depicts' });
+  sections.push({ id: 'summary', num: 1, title: heading_('summary', 'Executive summary') });
+  sections.push({ id: 'diagram', num: 2, title: heading_('diagram', 'The diagram') });
+  sections.push({ id: 'narrative', num: 3, title: heading_('narrative', 'What the diagram depicts') });
   let n = 4;
-  if (groups.length) sections.push({ id: 'groups', num: n++, title: 'Zones and groupings' });
-  if (flows.length) sections.push({ id: 'flows', num: n++, title: 'Key flows' });
+  if (groups.length) sections.push({ id: 'groups', num: n++, title: heading_('groups', 'Zones and groupings') });
+  if (flows.length) sections.push({ id: 'flows', num: n++, title: heading_('flows', 'Key flows') });
   sections.push({
-    id: 'artifacts', num: n++, title: 'Artifact reference',
+    id: 'artifacts', num: n++, title: heading_('artifacts', 'Artifact reference'),
     children: artifacts.map(function (a, i) {
       return { id: 'artifact-' + slug(a.label, 'item-' + i), title: a.label };
     })
   });
-  if (risks.length) sections.push({ id: 'risks', num: n++, title: 'Risks and observations' });
+  if (risks.length) sections.push({ id: 'risks', num: n++, title: heading_('risks', 'Risks and observations') });
 
   const byId = {};
   sections.forEach(function (s) { byId[s.id] = s; });
@@ -270,58 +348,12 @@ function buildReport(opts) {
     return item + '</li>';
   }).join('');
 
-  const artifactsHtml = artifacts.map(function (a, i) {
-    const anchor = 'artifact-' + slug(a.label, 'item-' + i);
-    return [
-      '<article class="artifact" id="' + anchor + '">',
-      '  <div class="artifact-head">',
-      a.icon ? '    <img class="artifact-icon" src="' + escapeHtml(a.icon) + '" alt="">' : '',
-      '    <div class="artifact-title">',
-      '      <h3>' + escapeHtml(a.label) + '</h3>',
-      '      <div class="artifact-role">' + escapeHtml(a.role || '') + '</div>',
-      '    </div>',
-      a.kindLabel ? '    <span class="tag">' + escapeHtml(a.kindLabel) + '</span>' : '',
-      '  </div>',
-      paragraphs(a.detail),
-      (a.responsibilities && a.responsibilities.length)
-        ? '<h4>Responsibilities</h4>' + list(a.responsibilities) : '',
-      a.considerations
-        ? '<h4>What to watch</h4><div class="note">' + escapeHtml(a.considerations) + '</div>' : '',
-      '</article>'
-    ].filter(Boolean).join('\n');
-  }).join('\n');
-
-  const groupsHtml = groups.map(function (g) {
-    return '<div class="card"><h3>' + escapeHtml(g.name || '') + '</h3>' +
-      paragraphs(g.purpose) + '</div>';
-  }).join('\n');
-
-  const flowsHtml = flows.map(function (f) {
-    return '<div class="card"><h3>' + escapeHtml(f.name || '') + '</h3>' +
-      '<ol class="flow-steps">' +
-      (f.steps || []).map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') +
-      '</ol></div>';
-  }).join('\n');
+  const artifactsHtml = artifactCards(artifacts, '');
+  const groupsHtml = groupCards(groups);
+  const flowsHtml = flowCards(flows);
 
   const diagramSection = graph
-    ? [
-        '<div class="figure">',
-        '  <div class="figure-bar no-print">',
-        '    <span class="figure-hint">Drag any component to rearrange &middot; scroll to zoom &middot; click a legend entry to filter</span>',
-        '    <button class="btn" type="button" id="btn-zoom-in">Zoom in</button>',
-        '    <button class="btn" type="button" id="btn-zoom-out">Zoom out</button>',
-        '    <button class="btn" type="button" id="btn-reset">Reset layout</button>',
-        '    <button class="btn" type="button" id="btn-print">Print / Save as PDF</button>',
-        '  </div>',
-        '  <div class="figure-body">',
-        '    <div id="diagram-canvas"></div>',
-        '    <aside class="legend"><h3>Legend</h3><div id="legend"></div></aside>',
-        '  </div>',
-        '</div>',
-        '<p class="figcaption">Figure 1 &mdash; ' + escapeHtml(title) +
-          '. Every component in the drawing is described in section ' +
-          byId.artifacts.num + '.</p>'
-      ].join('\n')
+    ? figure(graph, 'Figure 1 \u2014 ' + title + '.', null, byId.artifacts.num)
     : (diagram.imageData
         ? '<div class="figure"><img style="width:100%;display:block" alt="' +
           escapeHtml(title) + '" src="data:image/png;base64,' +
@@ -393,9 +425,7 @@ function buildReport(opts) {
 
   ${risks.length ? `<section id="risks">
     <h2>${heading('risks')}</h2>
-    <div class="card"><ul class="risk-list">${
-      risks.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('')
-    }</ul></div>
+    ${riskCard(risks)}
   </section>` : ''}
 
   <footer class="footer">
@@ -414,10 +444,15 @@ ${graph ? `<script>${D3_SOURCE}</script>
   var graph = JSON.parse(document.getElementById('graph-data').textContent);
   var ctrl = window.CSDiagram.render('#diagram-canvas', graph, { legend: '#legend' });
   if (!ctrl) return;
-  document.getElementById('btn-zoom-in').onclick  = function () { ctrl.zoomBy(1.3); };
-  document.getElementById('btn-zoom-out').onclick = function () { ctrl.zoomBy(1 / 1.3); };
-  document.getElementById('btn-reset').onclick    = function () { ctrl.reset(); };
-  document.getElementById('btn-print').onclick    = function () { window.print(); };
+  document.querySelectorAll('[data-act]').forEach(function (b) {
+    b.onclick = function () {
+      var a = b.getAttribute('data-act');
+      if (a === 'in') ctrl.zoomBy(1.3);
+      else if (a === 'out') ctrl.zoomBy(1 / 1.3);
+      else if (a === 'reset') ctrl.reset();
+      else window.print();
+    };
+  });
 })();
 </script>` : ''}
 
@@ -425,4 +460,199 @@ ${graph ? `<script>${D3_SOURCE}</script>
 </html>`;
 }
 
-module.exports = { buildReport, escapeHtml };
+/**
+ * Build a report that covers every diagram in a project.
+ *
+ * The document is a book: an overview that only makes sense across the whole
+ * set, then one chapter per diagram carrying that diagram's own live figure
+ * and its full write-up.
+ *
+ * @param {object} opts
+ * @param {object} opts.report    project-level content (summary, narrative, risks, chapters)
+ * @param {Array}  opts.chapters  [{ title, intro, content, graph }]
+ * @param {object} opts.project   the stored Project record
+ * @param {string} opts.author    display name for the cover
+ * @returns {string} a complete HTML document
+ */
+function buildProjectReport(opts) {
+  const report = opts.report || {};
+  const chapters = Array.isArray(opts.chapters) ? opts.chapters : [];
+  const project = opts.project || {};
+  const author = opts.author || '';
+  const generatedAt = opts.generatedAt || new Date();
+
+  const title = report.title || project.name || 'Project Report';
+  const subtitle = report.subtitle || project.description || '';
+  const risks = Array.isArray(report.risks) ? report.risks : [];
+
+  const dateText = new Date(generatedAt).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric'
+  });
+
+  const titles = report.sectionTitles || {};
+  const heading_ = (key, fallback) => titles[key] || fallback;
+
+  // Numbered once, read by both the contents table and the headings.
+  const sections = [];
+  sections.push({ id: 'summary', num: 1, title: heading_('summary', 'Executive summary') });
+  sections.push({ id: 'overview', num: 2, title: 'How these diagrams fit together' });
+  let n = 3;
+  chapters.forEach(function (c, i) {
+    sections.push({
+      id: 'chapter-' + i,
+      num: n++,
+      title: c.title || ('Diagram ' + (i + 1)),
+      children: ((c.content || {}).artifacts || []).map(function (a, j) {
+        return { id: 'c' + i + '-artifact-' + slug(a.label, 'item-' + j), title: a.label };
+      })
+    });
+  });
+  if (risks.length) {
+    sections.push({
+      id: 'cross', num: n++,
+      title: heading_('risks', 'Cross-cutting observations')
+    });
+  }
+
+  const byId = {};
+  sections.forEach(function (s) { byId[s.id] = s; });
+  function heading(id) {
+    const s = byId[id];
+    return '<span class="section-num">' + s.num + '.</span>' + escapeHtml(s.title);
+  }
+
+  const tocHtml = sections.map(function (s) {
+    let item = '<li><a href="#' + s.id + '">' + escapeHtml(s.title) + '</a>';
+    if (s.children && s.children.length) {
+      item += '<ol>' + s.children.map(function (c) {
+        return '<li><a href="#' + c.id + '">' + escapeHtml(c.title) + '</a></li>';
+      }).join('') + '</ol>';
+    }
+    return item + '</li>';
+  }).join('');
+
+  const chaptersHtml = chapters.map(function (c, i) {
+    const content = c.content || {};
+    const groups = Array.isArray(content.groups) ? content.groups : [];
+    const flows = Array.isArray(content.flows) ? content.flows : [];
+    const artifacts = Array.isArray(content.artifacts) ? content.artifacts : [];
+    const cRisks = Array.isArray(content.risks) ? content.risks : [];
+    const num = byId['chapter-' + i].num;
+
+    return [
+      '<section id="chapter-' + i + '" class="chapter">',
+      '  <h2>' + heading('chapter-' + i) + '</h2>',
+      c.intro ? '  <div class="lede">' + paragraphs(c.intro) + '</div>' : '',
+      '  ' + figure(c.graph,
+                    'Figure ' + (i + 1) + ' \u2014 ' + (c.title || '') + '.',
+                    i, null),
+      content.narrative ? '  <h3>What this diagram depicts</h3>' +
+                          paragraphs(content.narrative) : '',
+      groups.length ? '  <h3>Zones and groupings</h3>' + groupCards(groups) : '',
+      flows.length ? '  <h3>Key flows</h3>' + flowCards(flows) : '',
+      artifacts.length
+        ? '  <h3>Components in figure ' + (i + 1) + '</h3>' +
+          artifactCards(artifacts, 'c' + i + '-')
+        : '',
+      cRisks.length ? '  <h3>Notes on this diagram</h3>' + riskCard(cRisks) : '',
+      '</section>'
+    ].filter(Boolean).join('\n');
+  }).join('\n');
+
+  // Each chapter gets its own renderer instance; one shared graph payload keeps
+  // the file to a single JSON block rather than one script tag per chapter.
+  const graphPayload = chapters.map(function (c) { return c.graph || null; });
+
+  return `<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<meta name="generator" content="CloudStrucc Diagram Generator">
+<style>${TOKENS_CSS}</style>
+<style>${REPORT_CSS}</style>
+<style>
+  .chapter { border-top: 2px solid var(--ag-brand); padding-top: 1.5rem; }
+  .chapter + .chapter { margin-top: 3rem; }
+  @media print { .chapter { break-before: page; } }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="cover-rule"></div>
+  <div class="cover-kicker">${escapeHtml(report.reportTypeTitle || 'Project Report')}</div>
+  <h1>${escapeHtml(title)}</h1>
+  ${subtitle ? '<p class="cover-sub">' + escapeHtml(subtitle) + '</p>' : ''}
+  <dl class="cover-meta">
+    <div><dt>Date</dt><dd>${escapeHtml(dateText)}</dd></div>
+    ${project.client ? '<div><dt>Prepared for</dt><dd>' + escapeHtml(project.client) + '</dd></div>' : ''}
+    ${author ? '<div><dt>Prepared by</dt><dd>' + escapeHtml(author) + '</dd></div>' : ''}
+    <div><dt>Diagrams</dt><dd>${chapters.length}</dd></div>
+  </dl>
+</header>
+
+<main class="sheet">
+
+  <nav class="toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>${tocHtml}</ol>
+  </nav>
+
+  <section id="summary">
+    <h2>${heading('summary')}</h2>
+    <div class="lede">${paragraphs(report.executiveSummary) || '<p>No summary was produced.</p>'}</div>
+  </section>
+
+  <section id="overview">
+    <h2>${heading('overview')}</h2>
+    ${paragraphs(report.narrative) || '<p>No overview was produced.</p>'}
+  </section>
+
+  ${chaptersHtml}
+
+  ${risks.length ? `<section id="cross">
+    <h2>${heading('cross')}</h2>
+    <p class="lede">Observations that only become visible across the whole set.</p>
+    ${riskCard(risks)}
+  </section>` : ''}
+
+  <footer class="footer">
+    ${escapeHtml(chapters.length)} diagram${chapters.length === 1 ? '' : 's'} from the
+    project &ldquo;${escapeHtml(project.name || '')}&rdquo;, generated on
+    ${escapeHtml(dateText)}. This document is self-contained: every diagram above
+    stays interactive with no network connection.
+  </footer>
+
+</main>
+
+<script>${D3_SOURCE}</script>
+<script>${VIEW_SOURCE}</script>
+<script id="graph-data" type="application/json">${safeJson(graphPayload)}</script>
+<script>
+(function () {
+  var graphs = JSON.parse(document.getElementById('graph-data').textContent);
+  var ctrls = graphs.map(function (g, i) {
+    if (!g) return null;
+    return window.CSDiagram.render('#diagram-canvas-' + i, g, { legend: '#legend-' + i });
+  });
+  document.querySelectorAll('[data-act]').forEach(function (b) {
+    b.onclick = function () {
+      var ctrl = ctrls[parseInt(b.getAttribute('data-fig'), 10)];
+      var a = b.getAttribute('data-act');
+      if (a === 'print') return window.print();
+      if (!ctrl) return;
+      if (a === 'in') ctrl.zoomBy(1.3);
+      else if (a === 'out') ctrl.zoomBy(1 / 1.3);
+      else if (a === 'reset') ctrl.reset();
+    };
+  });
+})();
+</script>
+
+</body>
+</html>`;
+}
+
+module.exports = { buildReport, buildProjectReport, escapeHtml };

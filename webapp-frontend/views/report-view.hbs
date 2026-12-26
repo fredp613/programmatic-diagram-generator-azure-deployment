@@ -100,7 +100,7 @@
     {{/if}}
 
     <section class="edit-block">
-      <h2 class="edit-h2">What the diagram depicts</h2>
+      <h2 class="edit-h2">{{#if isProject}}How these diagrams fit together{{else}}What the diagram depicts{{/if}}</h2>
       <textarea class="edit-input edit-area" data-field="narrative"
                 rows="14">{{content.narrative}}</textarea>
     </section>
@@ -108,6 +108,7 @@
     <section class="edit-block" id="groups-block"></section>
     <section class="edit-block" id="flows-block"></section>
     <section class="edit-block" id="artifacts-block"></section>
+    <section class="edit-block" id="chapters-block"></section>
     <section class="edit-block" id="risks-block"></section>
 
   </div>
@@ -156,6 +157,10 @@
 {{/if}}
 <script src="/js/report-editor.js"></script>
 <script>
-  window.ReportEditor.init({ reportId: '{{report._id}}', hasGraph: {{#if graphJson}}true{{else}}false{{/if}} });
+  window.ReportEditor.init({
+    reportId: '{{report._id}}',
+    hasGraph: {{#if graphJson}}true{{else}}false{{/if}},
+    isProject: {{#if isProject}}true{{else}}false{{/if}}
+  });
 </script>
 {{/if}}

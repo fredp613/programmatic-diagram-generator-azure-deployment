@@ -59,38 +59,50 @@
       '">' + esc((items || []).join('\n')) + '</textarea>';
   }
 
+  /* The four content renderers take a path prefix so they work both on the
+   * report itself and on a chapter of a project report, where the same shapes
+   * live under chapters.<n>.content.* - one implementation, one set of markup. */
+  function groupsHtml(groups, prefix) {
+    return (groups || []).map(function (g, i) {
+      return '<div class="edit-card">' +
+        field('Zone name', g.name, prefix + 'groups.' + i + '.name') +
+        field('What it represents', g.purpose, prefix + 'groups.' + i + '.purpose', 3) +
+        '</div>';
+    }).join('');
+  }
+
+  function flowsHtml(flows, prefix) {
+    return (flows || []).map(function (f, i) {
+      return '<div class="edit-card">' +
+        field('Flow name', f.name, prefix + 'flows.' + i + '.name') +
+        lines('Steps', f.steps, prefix + 'flows.' + i + '.steps', 'One step per line') +
+        '</div>';
+    }).join('');
+  }
+
+  function risksHtml(risks, prefix, labelText) {
+    if (!(risks || []).length) return '';
+    return '<div class="edit-card">' +
+      lines(labelText || 'Observations', risks, prefix + 'risks',
+            'One observation per line') +
+      '</div>';
+  }
+
   function renderGroups() {
     var groups = state.content.groups || [];
     if (!groups.length) { block('groups-block', '', ''); return; }
-    var html = groups.map(function (g, i) {
-      return '<div class="edit-card">' +
-        field('Zone name', g.name, 'groups.' + i + '.name') +
-        field('What it represents', g.purpose, 'groups.' + i + '.purpose', 3) +
-        '</div>';
-    }).join('');
-    block('groups-block', 'Zones and groupings', html);
+    block('groups-block', 'Zones and groupings', groupsHtml(groups, ''));
   }
 
   function renderFlows() {
     var flows = state.content.flows || [];
     if (!flows.length) { block('flows-block', '', ''); return; }
-    var html = flows.map(function (f, i) {
-      return '<div class="edit-card">' +
-        field('Flow name', f.name, 'flows.' + i + '.name') +
-        lines('Steps', f.steps, 'flows.' + i + '.steps', 'One step per line') +
-        '</div>';
-    }).join('');
-    block('flows-block', 'Key flows', html);
+    block('flows-block', 'Key flows', flowsHtml(flows, ''));
   }
 
-  function renderArtifacts() {
-    var artifacts = state.content.artifacts || [];
-    if (!artifacts.length) { block('artifacts-block', '', ''); return; }
-    var html =
-      '<p class="edit-hint">Every component in the diagram. The icon and type come ' +
-      'from the drawing and are not editable; the words are.</p>' +
-      artifacts.map(function (a, i) {
-        return '<div class="edit-card artifact-card" id="artifact-' + i + '">' +
+  function artifactsHtml(artifacts, prefix, idPrefix) {
+    return (artifacts || []).map(function (a, i) {
+        return '<div class="edit-card artifact-card" id="' + idPrefix + 'artifact-' + i + '">' +
           '<div class="artifact-head">' +
             (a.icon ? '<img class="artifact-icon" src="' + esc(a.icon) + '" alt="">' : '') +
             '<div class="artifact-ident">' +
@@ -98,23 +110,77 @@
               (a.kindLabel ? '<span class="kind-tag">' + esc(a.kindLabel) + '</span>' : '') +
             '</div>' +
           '</div>' +
-          field('Role', a.role, 'artifacts.' + i + '.role') +
-          field('Description', a.detail, 'artifacts.' + i + '.detail', 4) +
-          lines('Responsibilities', a.responsibilities, 'artifacts.' + i + '.responsibilities',
+          field('Role', a.role, prefix + 'artifacts.' + i + '.role') +
+          field('Description', a.detail, prefix + 'artifacts.' + i + '.detail', 4) +
+          lines('Responsibilities', a.responsibilities,
+                prefix + 'artifacts.' + i + '.responsibilities',
                 'One responsibility per line') +
-          field('What to watch', a.considerations, 'artifacts.' + i + '.considerations', 2) +
+          field('What to watch', a.considerations,
+                prefix + 'artifacts.' + i + '.considerations', 2) +
         '</div>';
       }).join('');
-    block('artifacts-block', 'Artifact reference', html);
+  }
+
+  function renderArtifacts() {
+    var artifacts = state.content.artifacts || [];
+    if (!artifacts.length) { block('artifacts-block', '', ''); return; }
+    block('artifacts-block', 'Artifact reference',
+      '<p class="edit-hint">Every component in the diagram. The icon and type come ' +
+      'from the drawing and are not editable; the words are.</p>' +
+      artifactsHtml(artifacts, '', ''));
   }
 
   function renderRisks() {
     var risks = state.content.risks || [];
     if (!risks.length) { block('risks-block', '', ''); return; }
-    block('risks-block', 'Risks and observations',
-      '<div class="edit-card">' +
-      lines('Observations', risks, 'risks', 'One observation per line') +
-      '</div>');
+    block('risks-block',
+      state.isProject ? 'Cross-cutting observations' : 'Risks and observations',
+      risksHtml(risks, '', 'Observations'));
+  }
+
+  /* A project report's chapters. Each is the full write-up of one diagram, so
+   * every field a single-diagram report offers is here too, just one level
+   * deeper in the content object. */
+  function renderChapters() {
+    var chapters = state.content.chapters || [];
+    if (!chapters.length) { block('chapters-block', '', ''); return; }
+
+    var html = '<p class="edit-hint">One chapter per diagram in this project. ' +
+      'Every chapter is edited here and the whole document is saved together.</p>' +
+      chapters.map(function (c, i) {
+        var p = 'chapters.' + i + '.content.';
+        var body = c.content || {};
+        var parts = [
+          '<details class="edit-chapter"' + (i === 0 ? ' open' : '') + '>',
+          '<summary><span class="chapter-num">' + (i + 1) + '</span>' +
+            esc(c.title || ('Diagram ' + (i + 1))) + '</summary>',
+          '<div class="edit-card">',
+          field('Chapter title', c.title, 'chapters.' + i + '.title'),
+          field('Why this diagram is in the project', c.intro,
+                'chapters.' + i + '.intro', 3),
+          field('What this diagram depicts', body.narrative, p + 'narrative', 8),
+          '</div>'
+        ];
+        if ((body.groups || []).length) {
+          parts.push('<h3 class="edit-h3">Zones and groupings</h3>' +
+                     groupsHtml(body.groups, p));
+        }
+        if ((body.flows || []).length) {
+          parts.push('<h3 class="edit-h3">Key flows</h3>' + flowsHtml(body.flows, p));
+        }
+        if ((body.artifacts || []).length) {
+          parts.push('<h3 class="edit-h3">Components</h3>' +
+                     artifactsHtml(body.artifacts, p, 'c' + i + '-'));
+        }
+        if ((body.risks || []).length) {
+          parts.push('<h3 class="edit-h3">Notes on this diagram</h3>' +
+                     risksHtml(body.risks, p, 'Notes'));
+        }
+        parts.push('</details>');
+        return parts.join('');
+      }).join('');
+
+    block('chapters-block', 'Chapters', html);
   }
 
   /** Write a dotted path back into the content object. */
@@ -200,9 +266,12 @@
       state.content = {};
     }
 
+    state.isProject = !!options.isProject;
+
     renderGroups();
     renderFlows();
     renderArtifacts();
+    renderChapters();
     renderRisks();
     mountDiagram();
 

@@ -1,0 +1,81 @@
+{
+  "_comment": "The out-of-the-box report types. ONE source of truth: describe_diagram.py reads this for the model's brief, api/routes/report.js reads it to validate the request and to serve GET /api/report/types, and the webapp fetches that endpoint to build its menu. Adding a type here is the only edit needed. `focus` is interpolated straight into the model's prompt. `sections` renames the generic headings for types where the default wording would read oddly.",
+
+  "types": [
+    {
+      "id": "architecture",
+      "name": "Architecture Overview",
+      "blurb": "Components, responsibilities, interfaces and data flow.",
+      "focus": "the architecture: components, responsibilities, interfaces, data flow, and the decisions the shape of the diagram implies"
+    },
+    {
+      "id": "build-book",
+      "name": "Build Book",
+      "blurb": "How it gets built and stood up, in order, with dependencies.",
+      "focus": "how this would actually be built and stood up: what each component is, the order it is provisioned in, what it depends on, and what an engineer needs to know to deploy it"
+    },
+    {
+      "id": "system-design",
+      "name": "System Design Guide",
+      "blurb": "Scaling, failure behaviour, the data path and the trade-offs.",
+      "focus": "the design: responsibilities, scaling and failure behaviour, the data path, and the trade-offs each component represents"
+    },
+    {
+      "id": "security-review",
+      "name": "Security Review",
+      "blurb": "Trust boundaries, auth points and the exposure each part carries.",
+      "focus": "the security posture: trust boundaries, where data crosses them, authentication and authorisation points, and the exposure each component carries",
+      "sections": { "risks": "Findings and recommendations" }
+    },
+    {
+      "id": "operations",
+      "name": "Operations Runbook",
+      "blurb": "What each part does in production, how it fails, what to watch.",
+      "focus": "running it in production: what each component does, how it fails, what to watch, what alerts on it, and what an operator does when it breaks",
+      "sections": { "flows": "Operational procedures", "risks": "Known failure modes" }
+    },
+    {
+      "id": "org-chart",
+      "name": "Org Chart & Responsibilities",
+      "blurb": "Who owns what, reporting lines and where accountability sits.",
+      "focus": "the organisation the diagram depicts: what each box is (a person, role, team or function), who it reports to or works with, what it is accountable for, and where ownership is unclear or overloaded. Treat each node as an organisational unit rather than a piece of infrastructure, and describe responsibilities and hand-offs rather than data flow",
+      "sections": {
+        "artifacts": "Roles and responsibilities",
+        "groups": "Teams and functions",
+        "flows": "Escalation and hand-off paths",
+        "risks": "Gaps, overlaps and key-person risk"
+      }
+    },
+    {
+      "id": "data-flow",
+      "name": "Data Flow & Integration Spec",
+      "blurb": "What data moves where, in what form, and on what trigger.",
+      "focus": "the movement of data: what each component produces or consumes, the shape and direction of every integration, what triggers it (event, schedule, request), where data is transformed, and where it comes to rest. Name the classification or sensitivity of the data wherever the diagram implies it",
+      "sections": { "flows": "Integration flows", "risks": "Data risks and open questions" }
+    },
+    {
+      "id": "disaster-recovery",
+      "name": "Disaster Recovery Plan",
+      "blurb": "Blast radius per component, recovery order, RTO and RPO.",
+      "focus": "recovering this system: what is lost if each component fails, its blast radius, what state must be restored and from where, the order recovery has to happen in, and the realistic RTO and RPO each component implies. Call out single points of failure explicitly",
+      "sections": {
+        "flows": "Recovery procedures",
+        "risks": "Single points of failure and gaps"
+      }
+    },
+    {
+      "id": "network-design",
+      "name": "Network Design Document",
+      "blurb": "Segmentation, routing, ingress and egress, and the perimeter.",
+      "focus": "the network: how traffic enters and leaves, segmentation and zones, what routes to what, which paths are public versus private, name resolution, and where the perimeter controls sit. Describe each component by the role it plays on the network",
+      "sections": { "groups": "Network zones", "flows": "Traffic paths" }
+    },
+    {
+      "id": "migration-plan",
+      "name": "Migration Plan",
+      "blurb": "What moves in what order, cutover, dependencies and rollback.",
+      "focus": "moving to this target state: which components are new, which are replaced, the order of migration and why, what must be in place before each step, how cutover happens, how data is moved, and what rollback looks like at each stage",
+      "sections": { "flows": "Migration waves", "risks": "Migration risks and rollback" }
+    }
+  ]
+}

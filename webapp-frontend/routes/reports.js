@@ -10,18 +10,41 @@ const fetch = require('node-fetch');
 const { ensureAuthenticated } = require('../middleware/auth');
 const Diagram = require('../models/Diagram');
 const Report = require('../models/Report');
-const { buildReport } = require('../services/reportBuilder');
-const { buildDocx } = require('../services/docxBuilder');
+const Project = require('../models/Project');
+const { buildReport, buildProjectReport } = require('../services/reportBuilder');
+const { buildDocx, buildProjectDocx } = require('../services/docxBuilder');
 
 const router = express.Router();
 
-const REPORT_TYPES = [
-  { id: 'architecture',   name: 'Architecture Overview', blurb: 'Components, responsibilities, interfaces and data flow.' },
-  { id: 'build-book',     name: 'Build Book',            blurb: 'How it gets built and stood up, in order, with dependencies.' },
-  { id: 'system-design',  name: 'System Design Guide',   blurb: 'Scaling, failure behaviour, the data path and the trade-offs.' },
-  { id: 'security-review', name: 'Security Review',      blurb: 'Trust boundaries, auth points and the exposure each part carries.' },
-  { id: 'operations',     name: 'Operations Runbook',    blurb: 'What each part does in production, how it fails, what to watch.' }
+// The API owns the list (it is what validates the request and briefs the model),
+// so it is fetched rather than copied. The fallback only covers the API being
+// unreachable while the page renders - a stale copy here would offer the user a
+// type the API would then reject.
+const FALLBACK_REPORT_TYPES = [
+  { id: 'architecture', name: 'Architecture Overview', blurb: 'Components, responsibilities, interfaces and data flow.' }
 ];
+let typeCache = null;
+let typeCacheAt = 0;
+const TYPE_CACHE_MS = 5 * 60 * 1000;
+
+async function reportTypes() {
+  if (typeCache && Date.now() - typeCacheAt < TYPE_CACHE_MS) return typeCache;
+  try {
+    const { apiUrl, serviceKey } = apiConfig();
+    const response = await fetch(`${apiUrl}/api/report/types`, {
+      headers: { 'X-Service-Key': serviceKey }, timeout: 10000
+    });
+    const payload = await response.json();
+    if (payload && payload.success && Array.isArray(payload.types) && payload.types.length) {
+      typeCache = payload.types;
+      typeCacheAt = Date.now();
+      return typeCache;
+    }
+  } catch (err) {
+    console.log('   ⚠️ Could not fetch report types from the API:', err.message);
+  }
+  return typeCache || FALLBACK_REPORT_TYPES;
+}
 
 function apiConfig() {
   const apiUrl = process.env.API_URL || 'http://localhost:3000';
@@ -68,9 +91,89 @@ async function assemble(report) {
   return { content, graph, diagram: diagram || {} };
 }
 
+/* A project report's pieces: the overview content, and one chapter per diagram
+ * carrying that diagram's graph (from the snapshot taken when the report was
+ * written) and its PNG (read live, so the file is not doubled in the database).
+ */
+async function assembleProject(report) {
+  const content = parseJson(report.content, {});
+  const snapshots = parseJson(report.graphSnapshot, []) || [];
+  const byId = {};
+  snapshots.forEach(s => { if (s && s.diagramId) byId[s.diagramId] = s.graph; });
+
+  const chapters = [];
+  for (const c of (content.chapters || [])) {
+    let imageData = null;
+    if (c.diagramId) {
+      try {
+        const d = await Diagram.findById(c.diagramId);
+        imageData = d ? d.imageData : null;
+      } catch (err) {
+        imageData = null;
+      }
+    }
+    chapters.push({
+      diagramId: c.diagramId,
+      title: c.title,
+      intro: c.intro,
+      content: c.content || {},
+      graph: byId[c.diagramId] || null,
+      imageData
+    });
+  }
+
+  let project = null;
+  if (report.project) {
+    try {
+      project = await Project.findById(report.project);
+    } catch (err) {
+      project = null;
+    }
+  }
+  return { content, chapters, project: project || content.project || {} };
+}
+
+/* Both download routes and the preview build the same document; only the
+ * wrapper differs. Keeping the branch in one place means a project report can
+ * never render as a diagram report in one route and not another. */
+async function renderHtml(report, user) {
+  if (report.scope === 'project') {
+    const { content, chapters, project } = await assembleProject(report);
+    return buildProjectReport({
+      report: content, chapters, project,
+      author: user.name || user.email || '',
+      generatedAt: report.createdAt
+    });
+  }
+  const { content, graph, diagram } = await assemble(report);
+  return buildReport({
+    report: content, graph, diagram,
+    author: user.name || user.email || '',
+    generatedAt: report.createdAt
+  });
+}
+
+async function renderDocx(report, user) {
+  if (report.scope === 'project') {
+    const { content, chapters, project } = await assembleProject(report);
+    return buildProjectDocx({
+      report: content, chapters, project,
+      author: user.name || user.email || '',
+      generatedAt: report.createdAt
+    });
+  }
+  const { content, graph, diagram } = await assemble(report);
+  return buildDocx({
+    report: content, graph, diagram,
+    author: user.name || user.email || '',
+    generatedAt: report.createdAt
+  });
+}
+
 // ---------------------------------------------------------------- list ----
 router.get('/', ensureAuthenticated, async (req, res) => {
   try {
+    const types = await reportTypes();
     const reports = await Report.find({ user: req.user._id }).sort({ createdAt: -1 });
     const diagrams = await Diagram.find({ user: req.user._id, status: 'completed' })
       .sort({ createdAt: -1 });
@@ -82,7 +185,7 @@ router.get('/', ensureAuthenticated, async (req, res) => {
         _id: r._id,
         title: r.title,
         reportType: r.reportType,
-        typeName: (REPORT_TYPES.find(t => t.id === r.reportType) || {}).name || r.reportType,
+        typeName: (types.find(t => t.id === r.reportType) || {}).name || r.reportType,
         status: r.status,
         error: r.error,
         createdAt: r.createdAt,
@@ -94,7 +197,7 @@ router.get('/', ensureAuthenticated, async (req, res) => {
       diagrams: diagrams.map(d => ({
         _id: d._id, title: d.title, style: d.style, hasGraph: !!d.graphData
       })),
-      reportTypes: REPORT_TYPES,
+      reportTypes: types,
       hasEligible: diagrams.some(d => !!d.graphData)
     });
   } catch (error) {
@@ -106,7 +209,13 @@ router.get('/', ensureAuthenticated, async (req, res) => {
 
 // ------------------------------------------------------------ generate ----
 router.post('/generate', ensureAuthenticated, async (req, res) => {
-  const { diagramId, reportType = 'architecture', instructions = '' } = req.body || {};
+  const {
+    diagramId, projectId, reportType = 'architecture', instructions = ''
+  } = req.body || {};
+
+  // A project report is a different enough animal to have its own path: it
+  // covers many diagrams and needs an overview no single diagram can give.
+  if (projectId) return generateProjectReport(req, res, projectId, reportType, instructions);
 
   try {
     if (!diagramId) {
@@ -179,6 +288,149 @@ async function narrate(reportId, graph, reportType, instructions) {
   }
 }
 
+/* A report across every diagram in a project.
+ *
+ * Built as chapters: each diagram is narrated on its own (reusing a report
+ * already written for it where one exists, so a second project report is far
+ * cheaper), then one more call writes what only shows up across the whole set.
+ */
+async function generateProjectReport(req, res, projectId, reportType, instructions) {
+  try {
+    const project = await Project.findOne({ _id: projectId, user: req.user._id });
+    if (!project) {
+      req.flash('error_msg', 'Project not found');
+      return res.redirect('/projects');
+    }
+
+    const all = await Diagram.find({ user: req.user._id, project: project._id });
+    const withGraphs = all
+      .map(d => ({ diagram: d, graph: parseJson(d.graphData, null) }))
+      .filter(x => x.graph && Array.isArray(x.graph.nodes) && x.graph.nodes.length);
+
+    if (!withGraphs.length) {
+      req.flash('error_msg',
+        'No diagram in this project has a structured graph yet. Add a diagram ' +
+        'generated since interactive diagrams existed, or regenerate an older one.');
+      return res.redirect(`/projects/${project._id}`);
+    }
+
+    const report = await Report.create({
+      user: req.user._id,
+      project: project._id,
+      diagram: null,
+      scope: 'project',
+      title: project.name,
+      reportType,
+      graphSnapshot: null,
+      instructions: String(instructions || '').slice(0, 4000),
+      status: 'generating'
+    });
+
+    narrateProject(report._id, project, withGraphs, reportType, instructions)
+      .catch(err => console.error('Project narration failed:', err.message));
+
+    res.redirect(`/reports/${report._id}`);
+  } catch (error) {
+    console.error('Project report error:', error);
+    req.flash('error_msg', error.message || 'Could not start the report');
+    res.redirect(`/projects/${projectId}`);
+  }
+}
+
+async function narrateProject(reportId, project, members, reportType, instructions) {
+  try {
+    const { apiUrl, serviceKey } = apiConfig();
+
+    // Per-diagram chapters. Reuse an existing completed report of the same type
+    // where there is one: the words would be the same and the call is not free.
+    const chapters = [];
+    for (const { diagram, graph } of members) {
+      const existing = await Report.find({
+        user: project.user, diagram: diagram._id, reportType, status: 'completed'
+      }).sort({ createdAt: -1 });
+
+      let content = existing.length ? parseJson(existing[0].content, null) : null;
+      if (!content) {
+        const response = await fetch(`${apiUrl}/api/report/narrate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Service-Key': serviceKey },
+          body: JSON.stringify({ graph, reportType, instructions }),
+          timeout: 300000
+        });
+        const payload = await response.json();
+        if (!response.ok || !payload.success) {
+          throw new Error(payload.error || `API returned ${response.status}`);
+        }
+        content = payload.report;
+      }
+      chapters.push({
+        diagramId: diagram._id,
+        title: diagram.title || content.title || 'Diagram',
+        graph,
+        content
+      });
+      console.log(`  ✓ chapter: ${diagram.title}`);
+    }
+
+    // The cross-cutting part.
+    const response = await fetch(`${apiUrl}/api/report/narrate-project`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Service-Key': serviceKey },
+      body: JSON.stringify({
+        project: {
+          name: project.name, description: project.description, client: project.client
+        },
+        diagrams: chapters.map(c => ({ title: c.title, graph: c.graph })),
+        reportType,
+        instructions
+      }),
+      timeout: 300000
+    });
+    const payload = await response.json();
+    if (!response.ok || !payload.success) {
+      throw new Error(payload.error || `API returned ${response.status}`);
+    }
+
+    const overview = payload.report;
+    const intros = {};
+    (overview.chapters || []).forEach(c => { intros[c.diagram] = c.intro; });
+
+    const content = {
+      ...overview,
+      scope: 'project',
+      project: {
+        name: project.name, description: project.description, client: project.client
+      },
+      chapters: chapters.map(c => ({
+        diagramId: c.diagramId,
+        title: c.title,
+        intro: intros[c.title] || '',
+        content: c.content
+      }))
+    };
+
+    await Report.findByIdAndUpdate(reportId, {
+      content: JSON.stringify(content),
+      // The graphs are stored with the report so the document still renders if
+      // a diagram is later deleted - the same reason a diagram report keeps a
+      // snapshot rather than reading the live record.
+      graphSnapshot: JSON.stringify(chapters.map(c => ({
+        diagramId: c.diagramId, title: c.title, graph: c.graph
+      }))),
+      title: overview.title || project.name,
+      status: 'completed',
+      error: null,
+      updatedAt: new Date()
+    });
+    console.log(`✓ Project report ${reportId}: ${chapters.length} chapters`);
+  } catch (error) {
+    await Report.findByIdAndUpdate(reportId, {
+      status: 'failed', error: error.message, updatedAt: new Date()
+    });
+    throw error;
+  }
+}
+
 // ---------------------------------------------------------- poll status ----
 router.get('/:id/status', ensureAuthenticated, async (req, res) => {
   try {
@@ -198,7 +450,19 @@ router.get('/:id', ensureAuthenticated, async (req, res) => {
       req.flash('error_msg', 'Report not found');
       return res.redirect('/reports');
     }
-    const { content, graph, diagram } = await assemble(report);
+    const isProject = report.scope === 'project';
+    const { content, graph, diagram } = isProject
+      ? await (async () => {
+          const p = await assembleProject(report);
+          // The editor renders one diagram's figure; for a project report that
+          // is the first chapter, and the chapter text is edited in place.
+          return {
+            content: p.content,
+            graph: (p.chapters[0] || {}).graph || null,
+            diagram: { title: (p.chapters[0] || {}).title || p.project.name || '' }
+          };
+        })()
+      : await assemble(report);
 
     res.render('report-view', {
       title: `${report.title} - CloudStrucc Diagrams`,
@@ -207,7 +471,7 @@ router.get('/:id', ensureAuthenticated, async (req, res) => {
         _id: report._id,
         title: report.title,
         reportType: report.reportType,
-        typeName: (REPORT_TYPES.find(t => t.id === report.reportType) || {}).name
+        typeName: ((await reportTypes()).find(t => t.id === report.reportType) || {}).name
                   || report.reportType,
         status: report.status,
         error: report.error,
@@ -219,8 +483,14 @@ router.get('/:id', ensureAuthenticated, async (req, res) => {
       contentJson: JSON.stringify(content),
       graphJson: graph ? JSON.stringify(graph) : null,
       diagramId: report.diagram,
+      projectId: report.project,
+      isProject,
+      chapterCount: (content.chapters || []).length,
       diagramTitle: diagram.title || '',
-      artifactCount: (content.artifacts || []).length
+      artifactCount: isProject
+        ? (content.chapters || []).reduce(
+            (n, c) => n + (((c.content || {}).artifacts) || []).length, 0)
+        : (content.artifacts || []).length
     });
   } catch (error) {
     console.error('Report view error:', error);
@@ -262,13 +532,7 @@ router.get('/:id/download.html', ensureAuthenticated, async (req, res) => {
   try {
     const report = await loadOwnedReport(req);
     if (!report) return res.status(404).send('Not found');
-    const { content, graph, diagram } = await assemble(report);
-
-    const html = buildReport({
-      report: content, graph, diagram,
-      author: req.user.name || req.user.email || '',
-      generatedAt: report.createdAt
-    });
+    const html = await renderHtml(report, req.user);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Content-Disposition',
       `attachment; filename="${safeFilename(report.title, 'html')}"`);
@@ -284,14 +548,8 @@ router.get('/:id/preview', ensureAuthenticated, async (req, res) => {
   try {
     const report = await loadOwnedReport(req);
     if (!report) return res.status(404).send('Not found');
-    const { content, graph, diagram } = await assemble(report);
-
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.send(buildReport({
-      report: content, graph, diagram,
-      author: req.user.name || req.user.email || '',
-      generatedAt: report.createdAt
-    }));
+    res.send(await renderHtml(report, req.user));
   } catch (error) {
     console.error('Preview error:', error);
     res.status(500).send('Could not build the report');
@@ -302,13 +560,7 @@ router.get('/:id/download.docx', ensureAuthenticated, async (req, res) => {
   try {
     const report = await loadOwnedReport(req);
     if (!report) return res.status(404).send('Not found');
-    const { content, graph, diagram } = await assemble(report);
-
-    const buffer = await buildDocx({
-      report: content, graph, diagram,
-      author: req.user.name || req.user.email || '',
-      generatedAt: report.createdAt
-    });
+    const buffer = await renderDocx(report, req.user);
     res.setHeader('Content-Type',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     res.setHeader('Content-Disposition',

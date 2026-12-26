@@ -62,6 +62,10 @@ side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp*
   render an empty report.
 - **`Model.find(filter)` takes only a filter.** Sorting is chained — `.sort({ createdAt: -1 })`.
   A second argument is silently ignored, so the rows come back unordered.
+- **The model layer is Mongoose-*shaped*, not Mongoose.** It has `create`, `find`,
+  `findOne`, `findById`, `findByIdAndUpdate`, `findOneAndUpdate`, `findByIdAndDelete`,
+  `deleteOne` and `deleteMany` — and **no `updateOne`/`updateMany`**. Calling one throws
+  at runtime, not at startup, so it only shows up when that route is exercised.
 - **Don't reuse an element id for a section and its canvas.** `CSDiagram.render()` clears the
   element it is given; `querySelector('#diagram')` matched the enclosing `<section>` and wiped
   its heading, toolbar and legend. The canvas is `#diagram-canvas`.

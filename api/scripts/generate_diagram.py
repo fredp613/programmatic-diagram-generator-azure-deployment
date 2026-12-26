@@ -229,6 +229,14 @@ VALID_CLASSES = {
         'language': ['Python', 'Java', 'Go', 'Rust', 'TypeScript', 'JavaScript', 'Csharp', 'Ruby', 'PHP', 'Kotlin', 'Swift', 'Scala', 'Elixir', 'C', 'Cpp', 'Bash', 'R', 'Dart'],
         'framework': ['React', 'Angular', 'Vue', 'Svelte', 'NextJs', 'Django', 'Flask', 'FastAPI', 'Rails', 'Spring', 'DotNet', 'Laravel', 'Phoenix', 'Quarkus', 'GraphQL', 'Flutter', 'Vercel'],
     },
+    # Organisation charts. The library has no org-chart icon set, so this is a
+    # deliberately tiny vocabulary: a person, a group of people, and an external
+    # party. Everything else about an org chart is structure, which Cluster and
+    # the edges already express. A wider list just invites the model to pad the
+    # chart with routers and firewalls, which is exactly what it did.
+    'orgchart': {
+        'client': ['User', 'Users', 'Client'],
+    },
     'gis': {
         'javascript': ['Leaflet', 'Openlayers', 'Maplibre', 'Cesium', 'Turfjs', 'Keplerjs', 'Geostyler'],
         'server': ['Geoserver', 'Mapserver', 'Geonetwork', 'Geonode', 'Mapproxy', 'Pygeoapi', 'QGISServer', 'Baremaps'],
@@ -247,6 +255,7 @@ VALID_CLASSES = {
 # Style name -> the package under `diagrams` that actually holds the classes.
 # Anything not listed uses its own name.
 STYLE_PACKAGE = {
+    'orgchart': 'onprem',
     'oracle': 'oci',
     'devops': 'onprem',
     'dataplatform': 'onprem',
@@ -403,6 +412,7 @@ def generate_diagram_code(prompt, style, quality):
         'c4': 'C4 model',
         'programming': 'application (languages and frameworks)',
         'gis': 'geospatial (GIS)',
+        'orgchart': 'organisation chart',
     }
 
     # Every style was missing from the map except the first few, so the prompt
@@ -442,6 +452,22 @@ def generate_diagram_code(prompt, style, quality):
             "other. Do not use cloud infrastructure icons."
         ),
         'gis': "\nShow a geospatial stack: data sources, servers, databases and map clients.",
+        'orgchart': (
+            "\nThis is an ORGANISATION CHART, not a system diagram. Every node is a "
+            "person, a role or a team.\n"
+            "- `Users` for a team, department or group; `User` for one named person or "
+            "role; `Client` only for an external party such as a board, a vendor or a "
+            "customer.\n"
+            "- Label each node with the role, and the person's name where the request "
+            "gives one, e.g. User('CTO') or Users('Platform Team (6)').\n"
+            "- Connect strictly manager >> direct report, top down. One edge per "
+            "reporting line, no cross-links unless the request describes a dotted line, "
+            "which should be Edge(style='dashed', label='dotted line').\n"
+            "- Use `with Cluster('Engineering'):` for a department or function.\n"
+            "- Add NOTHING from infrastructure: no servers, databases, routers, "
+            "firewalls, storage or clouds. If the request names only a few people, draw "
+            "only those people."
+        ),
     }
 
     provider = provider_names.get(style, 'Generic')

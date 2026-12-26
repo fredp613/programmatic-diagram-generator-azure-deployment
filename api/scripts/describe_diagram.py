@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
 from openai import AzureOpenAI
 from azure.identity import DefaultAzureCredential, get_bearer_token_provider
@@ -47,34 +48,26 @@ def _client():
     )
 
 
-REPORT_TYPES = {
-    'architecture': {
-        'title': 'Architecture Overview',
-        'focus': 'the architecture: components, responsibilities, interfaces, data flow, '
-                 'and the decisions the shape of the diagram implies',
-    },
-    'build-book': {
-        'title': 'Build Book',
-        'focus': 'how this would actually be built and stood up: what each component is, '
-                 'the order it is provisioned in, what it depends on, and what an engineer '
-                 'needs to know to deploy it',
-    },
-    'system-design': {
-        'title': 'System Design Guide',
-        'focus': 'the design: responsibilities, scaling and failure behaviour, the data path, '
-                 'and the trade-offs each component represents',
-    },
-    'security-review': {
-        'title': 'Security Review',
-        'focus': 'the security posture: trust boundaries, where data crosses them, '
-                 'authentication and authorisation points, and the exposure each component carries',
-    },
-    'operations': {
-        'title': 'Operations Runbook',
-        'focus': 'running it: what each component does in production, how it fails, '
-                 'what to watch, and what an operator does when it breaks',
-    },
-}
+def _load_report_types():
+    """The report types, from the one file the API and the webapp also read.
+
+    Keeping the list in a single JSON file is deliberate: the diagram styles are
+    declared in three places and drifting copies silently broke azure diagrams.
+    """
+    path = Path(__file__).resolve().parent.parent / 'config' / 'report-types.json'
+    with open(path, 'r', encoding='utf-8') as fh:
+        doc = json.load(fh)
+    return {
+        t['id']: {
+            'title': t['name'],
+            'focus': t['focus'],
+            'sections': t.get('sections', {}),
+        }
+        for t in doc['types']
+    }
+
+
+REPORT_TYPES = _load_report_types()
 
 
 def compact_graph(graph):
@@ -223,10 +216,105 @@ def describe(graph, report_type='architecture', extra_instructions=''):
     data['artifacts'] = merged
     data['reportType'] = report_type
     data['reportTypeTitle'] = spec['title']
+    # Some report types want different headings ("Roles and responsibilities"
+    # rather than "Artifact reference"); the builder reads these.
+    if spec.get('sections'):
+        data['sectionTitles'] = spec['sections']
     missing = sum(1 for a in merged if not a['generated'])
     if missing:
         print(f"DEBUG: {missing} of {len(merged)} artifacts had no model text; "
               f"filled with a fallback", file=sys.stderr)
+    return data
+
+
+OVERVIEW_PROMPT = """You are a principal solutions architect writing the opening of a \
+report that covers SEVERAL diagrams belonging to one project. You are given the \
+project's name and a summary of each diagram in it.
+
+Write the part that ties them together. The individual diagrams are each described in \
+their own chapter later in the document, so do NOT repeat per-component detail here. \
+Explain what the project as a whole is, how the diagrams relate to one another, and \
+what a reader should take away from them together.
+
+Return ONLY a JSON object, no markdown fence, with exactly these keys:
+
+{
+  "title": "a report title for the project as a whole",
+  "subtitle": "one line describing the project",
+  "executiveSummary": "3-4 sentences a non-engineer can follow, covering the project, \
+not one diagram",
+  "narrative": "3-6 paragraphs separated by \\n\\n: what this project covers, how the \
+diagrams fit together, where one depends on or feeds another, and what is consistent \
+or inconsistent across them",
+  "chapters": [{"diagram": "the exact diagram title given to you", "intro": "1-2 \
+sentences introducing this diagram's chapter and saying why it is in this project"}],
+  "risks": ["3-6 observations that only become visible across the whole set - \
+duplication, a gap between two diagrams, an inconsistency, a shared dependency"]
+}
+
+There must be one entry in "chapters" for EVERY diagram given to you, using its exact \
+title."""
+
+
+def describe_project(project, diagrams, report_type='architecture', extra_instructions=''):
+    """The cross-cutting part of a multi-diagram report.
+
+    The per-diagram chapters come from describe() (or from reports already
+    written); this only produces what cannot be derived from one diagram.
+    """
+    spec = REPORT_TYPES.get(report_type, REPORT_TYPES['architecture'])
+    summary = []
+    for d in diagrams:
+        graph = d.get('graph') or {}
+        summary.append({
+            'title': d.get('title'),
+            'components': [n.get('label') for n in graph.get('nodes', [])],
+            'groups': [c.get('label') for c in graph.get('clusters', []) if c.get('label')],
+            'connections': len(graph.get('edges', [])),
+        })
+
+    user_prompt = (
+        f"Project: {project.get('name')}\n"
+        f"{('Description: ' + project['description']) if project.get('description') else ''}\n"
+        f"{('Client: ' + project['client']) if project.get('client') else ''}\n\n"
+        f"This is a {spec['title']} covering {len(diagrams)} diagrams. "
+        f"Focus on {spec['focus']}.\n\n"
+        f"The diagrams:\n{json.dumps(summary, indent=1)}\n\n"
+        f"\"chapters\" must have exactly {len(diagrams)} entries."
+    )
+    if extra_instructions:
+        user_prompt += f"\n\nAdditional instructions from the user:\n{extra_instructions}"
+
+    client = _client()
+    response = client.chat.completions.create(
+        model=AZURE_DEPLOYMENT,
+        max_completion_tokens=MAX_COMPLETION,
+        reasoning_effort=REASONING_EFFORT,
+        response_format={'type': 'json_object'},
+        messages=[
+            {'role': 'system', 'content': OVERVIEW_PROMPT},
+            {'role': 'user', 'content': user_prompt},
+        ],
+    )
+    choice = response.choices[0]
+    print(f"DEBUG: overview finish={choice.finish_reason}", file=sys.stderr)
+    if not choice.message.content:
+        raise RuntimeError(
+            f"model returned no content (finish_reason={choice.finish_reason})")
+
+    data = extract_json(choice.message.content)
+
+    # Every diagram must get a chapter intro, even one the model skipped.
+    intros = {c.get('diagram'): c.get('intro') for c in data.get('chapters', [])
+              if isinstance(c, dict)}
+    data['chapters'] = [
+        {'diagram': d.get('title'), 'intro': intros.get(d.get('title')) or ''}
+        for d in diagrams
+    ]
+    data['reportType'] = report_type
+    data['reportTypeTitle'] = spec['title']
+    if spec.get('sections'):
+        data['sectionTitles'] = spec['sections']
     return data
 
 
@@ -236,12 +324,21 @@ def main():
     parser.add_argument('--report-type', default='architecture',
                         choices=sorted(REPORT_TYPES.keys()))
     parser.add_argument('--instructions', default='', help='Extra user instructions')
+    parser.add_argument('--mode', default='diagram', choices=['diagram', 'project'],
+                        help="'project' writes only the cross-cutting overview for a "
+                             "multi-diagram report; the input file then holds "
+                             "{project, diagrams:[{title, graph}]}")
     args = parser.parse_args()
 
     try:
         with open(args.graph_file, 'r', encoding='utf-8') as fh:
-            graph = json.load(fh)
-        result = describe(graph, args.report_type, args.instructions)
+            payload = json.load(fh)
+        if args.mode == 'project':
+            result = describe_project(
+                payload.get('project', {}), payload.get('diagrams', []),
+                args.report_type, args.instructions)
+        else:
+            result = describe(payload, args.report_type, args.instructions)
         print(json.dumps({'success': True, 'report': result}))
     except Exception as exc:
         print(f"DEBUG: describe failed: {exc}", file=sys.stderr)

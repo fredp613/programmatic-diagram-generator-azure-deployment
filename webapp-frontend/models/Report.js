@@ -12,7 +12,9 @@ const Report = defineModel({
   collectionName: 'reports',
   schema: {
     user: { type: String, required: true },
-    diagram: { type: String, default: null },        // source Diagram _id
+    diagram: { type: String, default: null },        // source Diagram _id (scope 'diagram')
+    project: { type: String, default: null },        // owning Project _id
+    scope: { type: String, enum: ['diagram', 'project'], default: 'diagram' },
     title: { type: String, required: true, trim: true },
     reportType: { type: String, default: 'architecture' },
     content: { type: String, default: null },        // JSON
@@ -29,7 +31,8 @@ const Report = defineModel({
   },
   indexes: [
     { fields: { user: 1, createdAt: -1 } },
-    { fields: { diagram: 1 } }
+    { fields: { diagram: 1 } },
+    { fields: { project: 1 } }
   ]
 });
 
