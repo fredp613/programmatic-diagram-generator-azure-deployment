@@ -1,0 +1,17 @@
+INVOICE 2026-0417
+Northbrook Analytics Inc.  —  Bill to: Vantage Logistics Ltd.
+Date: 14 November 2026        Terms: Net 30        Due: 14 December 2026
+
+Line items
+  Platform licence, annual, 250 seats .................. $42,000.00
+  Onboarding and data migration ........................  $8,500.00
+  Premium support, annual .............................. $11,250.00
+  Custom connector development, 60 hours @ $185 ........ $11,100.00
+  Training, two sessions ...............................  $3,200.00
+
+  Subtotal ............................................. $76,050.00
+  HST (13%) ............................................  $9,886.50
+  TOTAL DUE ............................................ $85,936.50
+
+Remit by EFT to the account on file. Late payments accrue 1.5% monthly.
+Questions: accounts@northbrook.example

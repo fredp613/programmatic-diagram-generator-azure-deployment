@@ -1,16 +1,28 @@
-# Core dependencies
-anthropic==0.40.0
-diagrams==0.23.4
-python-dotenv==1.0.0
+# Python packages for the API's renderer and document reader.
+#
+# THIS FILE IS THE ONLY LIST. The Dockerfile installs from it (`pip install -r`).
+# It used to carry a second, hand-copied list of packages in a RUN line, and the
+# two drifted apart in both directions: this file still pinned `anthropic`, which
+# the project dropped when it moved to Azure AI Foundry, and never had `openai`
+# or `azure-identity`, which the image did. The practical consequence was that
+# adding `pypdf` here shipped nothing, and PDF upload failed in production with
+# "pypdf is not installed". Add a package here and nowhere else.
 
-# Graphviz/Diagrams dependencies
-graphviz==0.20.1
-Pillow==10.2.0
+# The model client. Azure AI Foundry speaks the OpenAI API; auth is Entra ID via
+# the container's managed identity, so there is no API key.
+openai
+azure-identity
 
-# For Mermaid/PlantUML subprocess management
-# (PlantUML and Mermaid are installed via apt/npm, not pip)
+# The renderer: `diagrams` emits Graphviz, which draws the PNG.
+# Deliberately unpinned, as the image has always installed them: VALID_CLASSES in
+# generate_diagram.py is checked against whatever version is installed, and
+# pinning down to an older release would silently drop icon classes.
+diagrams
+graphviz
+Pillow
+python-dotenv
 
 # Reading uploaded design documents (scripts/read_document.py).
-# BSD-3, no dependencies of its own. DOCX, HTML, Markdown and plain text
-# are read without a library; only PDF needs one.
+# BSD-3, no dependencies of its own. DOCX, HTML, Markdown and plain text are
+# read without a library; only PDF needs one.
 pypdf==7.4.2

@@ -531,18 +531,39 @@ def report_compose(payload):
     }
 
 
-PLAN_PROMPT = """You are reading a design document and proposing the set of
-diagrams someone should get out of it, plus the reports worth writing.
+PLAN_PROMPT = """You are reading a document and proposing the set of diagrams
+someone should get out of it, plus the reports worth writing.
 
 You are given the document's text (possibly only its first part), the diagram
 styles this renderer supports, and the report types it can write.
 
+WHAT COUNTS AS DRAWABLE. Ask one question of the text: does it describe two or
+more things that ACT ON each other - that contain, feed, call, move, trigger,
+report to or depend on one another? If it does, draw it, whatever kind of
+document it is and however informal. It does NOT have to be software, and it
+does NOT have to be a formal design document. A page describing the original
+Pong - the dials moving the paddles, the paddles deflecting the ball, the ball
+crossing the goal line and incrementing the score, the loop that drives all of
+it - passes that test easily: draw it. So do a business process, a network, an
+org structure, a machine, a recipe, a data model, a game's rules.
+
+A list does NOT pass that test, however long or detailed, because its items do
+not act on each other. A CV or resume is a list: roles held one after another,
+achievements, skills, schools. A chronology of someone's jobs is not a set of
+connected components, and neither is an invoice's line items, a price list, a
+news story or a letter. Order in time alone is not a relationship. Do not draw
+an org chart out of one person's career, or a flowchart out of a bulleted list.
+
 Propose between THREE and EIGHT diagrams. Fewer is better than padding: each one
-must answer a different question a reader would actually ask. A good set for a
-system design document is something like the context it sits in, the runtime
-components, the data stores and what flows between them, the request path for
-the main transaction, and the deployment or network shape - but take the set
-from THIS document, not from that list.
+must answer a different question a reader would actually ask, and a short
+document honestly supports fewer - propose two, or even one, rather than
+splitting one subject into five thin views. A good set for a system design
+document is something like the context it sits in, the runtime components, the
+data stores and what flows between them, the request path for the main
+transaction, and the deployment or network shape - but take the set from THIS
+document, not from that list. For a document that is not a system design, take
+the set from what the document is about: the parts and how they connect, the
+order things happen in, who or what is responsible for each piece.
 
 For each diagram give:
 - title: a short name a reader would recognise.
@@ -562,8 +583,13 @@ Rules, because the rest of the system enforces them:
 - report type must be one of the given type ids, spelled exactly.
 - Name only components the document actually mentions. If the document is thin,
   propose fewer diagrams rather than inventing a system around it.
-- If the text is not a design document at all - a CV, an invoice, a news page -
-  say so in "summary", and return an empty list of diagrams.
+- Return an empty list of diagrams when nothing in the text acts on anything
+  else: a CV or resume, a letter, an invoice, a price list, a news story, a poem,
+  a bare list of any kind. Apply the test above honestly in BOTH directions -
+  not being a system design document is not a reason to refuse, and being long
+  and professional is not a reason to accept. When you do refuse, say in
+  "summary" what the document actually is, in one or two plain sentences, and do
+  not lecture the reader about what it is not.
 
 Also give:
 - name: a short project name taken from the document.

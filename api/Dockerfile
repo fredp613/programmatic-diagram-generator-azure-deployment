@@ -10,14 +10,14 @@ RUN apt-get update && apt-get install -y \
     graphviz \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python packages
-RUN pip3 install --no-cache-dir --break-system-packages \
-    openai \
-    azure-identity \
-    diagrams \
-    graphviz \
-    python-dotenv \
-    Pillow
+# Install Python packages from requirements.txt — the ONE list.
+# This used to be a second, hand-copied list right here, which drifted from
+# requirements.txt in both directions; `pypdf` was added to that file and never
+# reached the image, so PDF upload failed in production with "pypdf is not
+# installed". Copied before the app code so the layer caches on its own.
+COPY requirements.txt ./
+RUN pip3 install --no-cache-dir --break-system-packages -r requirements.txt \
+    && python3 -c "import pypdf, diagrams, openai, azure.identity; print('python deps ok')" 
 
 # Set working directory
 WORKDIR /app
@@ -42,9 +42,11 @@ COPY . .
 
 RUN chmod +x scripts/generate_diagram.py 2>/dev/null || true
 
-# Create diagrams + SQLite data directories.
-# NOTE: this filesystem is EPHEMERAL on Azure App Service — the database is wiped
-# on every restart, redeploy and scale event. See deployment/DEPLOYMENT-SQLITE.md.
+# Create diagrams + a local SQLite directory for development.
+# IN PRODUCTION THE DATABASE IS NOT HERE: this filesystem is wiped on every
+# restart, redeploy and scale event, so App Service sets SQLITE_PATH to
+# /home/data/..., on the app's persistent share, which overrides the ENV below.
+# That default is for `docker run` with no settings. See DEPLOYMENT-SQLITE.md.
 RUN mkdir -p diagrams data
 ENV SQLITE_PATH=/app/data/diagram-generator.db
 

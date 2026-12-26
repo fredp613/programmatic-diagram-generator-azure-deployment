@@ -308,3 +308,17 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   rather than forwarding it, so an unknown one falls back to English instead of
   leaving the model to choose. A French UI wrapped around English prose is a
   half-translated product.
+- **`api/requirements.txt` is the only Python list.** The Dockerfile used to carry
+  a second, hand-copied one in a `RUN pip3 install` line, and the two drifted in
+  both directions: the file still pinned `anthropic` (dropped with the move to
+  Azure AI Foundry) and never had `openai` or `azure-identity`, which the image
+  did. So adding `pypdf` to the file shipped nothing and PDF upload failed in
+  production with "pypdf is not installed". The image now installs `-r
+  requirements.txt` and imports each package at build time, so a missing one
+  fails the build rather than a user's upload.
+- **The document planner asks whether things ACT ON each other**, not whether the
+  file is a system design document. The old test refused a page about Pong with a
+  lecture about architecture and data flows. Loosening it carelessly went the
+  other way and drew a CV, so `api/test/plan-acceptance.sh` pins both directions:
+  a design doc, Pong and a recipe draw; a CV and an invoice refuse. It makes real
+  model calls, so it bills the subscription.

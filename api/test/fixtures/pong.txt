@@ -1,0 +1,15 @@
+Original Pong Diagram
+
+This document provides a single diagram illustrating the original Pong game.
+It does not present a system design, architecture, or data flows beyond a
+visual schematic of the classic Pong components.
+
+The screen holds two paddles, one on the left and one on the right, a ball,
+a centre dividing line, and a score display at the top with one number per
+player. The left paddle is driven by Player One's dial, the right paddle by
+Player Two's dial. The ball travels across the field and bounces off the top
+and bottom walls. When the ball meets a paddle it reverses horizontally and
+its angle changes with where on the paddle it struck. When the ball passes
+behind a paddle, the opposing player's score increments and the ball is
+served again from the centre. The game loop reads both dials, moves the ball,
+tests for collisions, updates the score and redraws the screen.
