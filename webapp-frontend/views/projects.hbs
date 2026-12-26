@@ -36,17 +36,32 @@
   {{#if projects.length}}
     <div class="rp-list">
       {{#each projects}}
-        <a class="rp-card rp-row" href="/projects/{{this.id}}">
+        {{! A div, not an anchor: a delete button inside a link cannot be reached
+            by keyboard without nesting interactive elements. The link is stretched
+            over the row instead, and the button lifted above it. }}
+        <div class="rp-card rp-row position-relative" id="project-row-{{this.id}}">
           <div class="rp-row-main">
-            <h3 data-user-content>{{this.name}}</h3>
+            <h3 data-user-content><a href="/projects/{{this.id}}"
+                 class="stretched-link text-decoration-none">{{this.name}}</a></h3>
             {{#if this.client}}<span class="rp-tag" data-user-content>{{this.client}}</span>{{/if}}
             {{#if this.description}}<p class="rp-muted" data-user-content>{{this.description}}</p>{{/if}}
           </div>
           <div class="rp-row-meta">
-            <span>{{this.diagramCount}} diagram{{#unless (eq this.diagramCount 1)}}s{{/unless}}</span>
-            <span>{{this.reportCount}} report{{#unless (eq this.reportCount 1)}}s{{/unless}}</span>
+            <span>{{t 'projects.nDiagrams' n=this.diagramCount}}</span>
+            <span>{{t 'projects.nReports' n=this.reportCount}}</span>
           </div>
-        </a>
+          <div class="cd-above">
+            <button type="button" class="btn btn-sm btn-danger-quiet"
+                    title="{{t 'del.deleteProject'}}"
+                    aria-label="{{t 'del.deleteProject'}}"
+                    data-delete-url="/projects/{{this.id}}"
+                    data-delete-name="{{this.name}}"
+                    data-delete-kind="{{t 'del.project'}}"
+                    data-delete-row="#project-row-{{this.id}}">
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
       {{/each}}
     </div>
   {{else}}
@@ -54,8 +69,7 @@
       <h3>{{t 'projects.emptyTitle'}}</h3>
       <p>{{t 'projects.emptyBody'}}</p>
       {{#if unassignedCount}}
-        <p class="rp-muted">You have {{unassignedCount}} diagram{{#unless (eq unassignedCount 1)}}s{{/unless}}
-           not in any project yet.</p>
+        <p class="rp-muted">{{t 'projects.unassigned' n=unassignedCount}}</p>
       {{/if}}
     </div>
   {{/if}}

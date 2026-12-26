@@ -593,20 +593,24 @@ router.get('/:id/download.docx', ensureAuthenticated, async (req, res) => {
 });
 
 // --------------------------------------------------------------- delete ----
+/* Answers JSON, like the diagram and project deletes.
+ *
+ * It used to redirect, because its only caller was a form POST with a method
+ * override. The delete dialog calls it with fetch, which follows the redirect
+ * and gets the reports page back as HTML — a 200, so the delete looked like it
+ * worked, but nothing the caller could act on came back and the row stayed on
+ * the page until the next reload. */
 router.delete('/:id', ensureAuthenticated, async (req, res) => {
   try {
     const report = await loadOwnedReport(req);
     if (!report) {
-      req.flash('error_msg', 'Report not found');
-      return res.redirect('/reports');
+      return res.status(404).json({ success: false, message: 'Report not found' });
     }
     await Report.findByIdAndDelete(report._id);
-    req.flash('success_msg', 'Report deleted');
-    res.redirect('/reports');
+    res.json({ success: true });
   } catch (error) {
     console.error('Report delete error:', error);
-    req.flash('error_msg', 'Could not delete that report');
-    res.redirect('/reports');
+    res.status(500).json({ success: false, message: 'Could not delete that report' });
   }
 });
 

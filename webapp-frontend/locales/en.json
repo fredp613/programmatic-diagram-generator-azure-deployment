@@ -269,7 +269,10 @@
     "covers": "What it covers",
     "coversPlaceholder": "The target architecture for the 2027 payments rebuild.",
     "emptyTitle": "No projects yet",
-    "emptyBody": "A project is a folder for related diagrams. Once a project has two or more diagrams you can generate a single report covering all of them, and export the whole thing as one file."
+    "emptyBody": "A project is a folder for related diagrams. Once a project has two or more diagrams you can generate a single report covering all of them, and export the whole thing as one file.",
+    "nDiagrams": "{n} diagrams",
+    "nReports": "{n} reports",
+    "unassigned": "You have {n} diagrams not in any project yet."
   },
   "reports": {
     "eyebrow": "Reports",
@@ -616,5 +619,22 @@
     "network-design__desc": "Segments, routes, ingress and egress.",
     "migration-plan": "Migration Plan",
     "migration-plan__desc": "Moving from where it is now to where it is going."
+  },
+  "del": {
+    "title": "Delete for good",
+    "aboutTo": "You are about to delete this",
+    "permanent": "This cannot be undone.",
+    "typeToConfirm": "Type its name to confirm",
+    "confirm": "Delete",
+    "thing": "item",
+    "failed": "It could not be deleted.",
+    "diagram": "diagram",
+    "project": "project",
+    "report": "report",
+    "dataset": "dataset",
+    "deleteDiagram": "Delete diagram",
+    "deleteProject": "Delete project",
+    "deleteReport": "Delete report",
+    "deleteThis": "Delete"
   }
 }

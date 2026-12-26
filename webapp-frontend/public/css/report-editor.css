@@ -464,3 +464,40 @@
   background: var(--ag-surface);
 }
 .bl-datasets li span { font-size: .85rem; color: var(--ag-muted); }
+
+/* The deletion dialog ------------------------------------------------- */
+/* The name is shown as data, not as prose: it is what the person has to
+   match, so it must be unmistakable and must not be confused with the
+   sentence around it. */
+.cd-name {
+  font-family: var(--ag-font-mono, ui-monospace, monospace);
+  font-size: .95rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--ag-line);
+  border-radius: 6px;
+  background: var(--ag-surface-2, var(--ag-surface));
+  word-break: break-word;
+  margin-bottom: .85rem;
+}
+#confirm-delete-modal .modal-content { border-radius: 12px; }
+#confirm-delete-modal .rp-error:empty { display: none; }
+
+/* A delete button sits with the other actions but must not look like one of
+   them: danger as an outline, filling only on hover, so a row of cards does
+   not read as a row of red. */
+.btn-danger-quiet {
+  border: 1px solid var(--ag-line);
+  background: transparent;
+  color: var(--ag-muted);
+}
+.btn-danger-quiet:hover,
+.btn-danger-quiet:focus-visible {
+  border-color: var(--bs-danger, #dc3545);
+  color: var(--bs-danger, #dc3545);
+  background: transparent;
+}
+
+/* A control that has to stay clickable on a card covered by .stretched-link.
+   position:relative alone does not do it — the stretched link is z-index 1 and
+   an auto z-index does not beat it, so the click lands on the link instead. */
+.cd-above { position: relative; z-index: 2; }

@@ -209,6 +209,19 @@ router.post('/report-compose', authenticateServiceAccount, async (req, res) => {
  * not re-implemented here; this route only passes the URL through.
  */
 const DOC_TIMEOUT_MS = parseInt(process.env.DOC_TIMEOUT_MS || '45000', 10);
+
+/* How much document the planner can be handed in one request.
+ *
+ * This is NOT a context-window limit — it is the model deployment's tokens per
+ * minute. A request carries the document plus the completion budget, and the
+ * two together have to fit inside one minute's allowance or Azure answers 429.
+ * Measured against the live deployment (GlobalStandard, capacity 10 = 10k TPM):
+ * 36,000 characters planned in 7 seconds, 42,000 came back 429. 32,000 leaves
+ * room for the prompt's own catalogue of styles and report types, which grows
+ * as styles are added. Raise the deployment's capacity and this can rise with
+ * it — it is an env var for that reason.
+ */
+const MAX_PLAN_CHARS = parseInt(process.env.MAX_PLAN_CHARS || '32000', 10);
 const MAX_DOC_BYTES = parseInt(process.env.SDD_MAX_BYTES || String(12 * 1024 * 1024), 10);
 
 async function readDocument(args) {
@@ -261,6 +274,22 @@ router.post('/project-plan', authenticateServiceAccount, async (req, res) => {
     // The reader's refusals are written to be shown to a person, and they are
     // the useful half of this feature when something is wrong.
     return badRequest(res, (doc && doc.error) || 'That document could not be read.');
+  }
+
+  // Say plainly that the document is too long, here, before the model is called.
+  //
+  // A document past this length does not fail slowly, it fails as a timeout: the
+  // whole request exceeds the deployment's per-minute token allowance, the SDK
+  // retries with backoff for about two minutes, and the caller's own timeout
+  // fires first. The user is left with "timeout" for what is really "too long".
+  // Extraction takes under a second, so checking the length here turns that into
+  // an immediate, specific answer naming the size, the limit and what to do.
+  const chars = (doc.text || '').length;
+  if (chars > MAX_PLAN_CHARS) {
+    return badRequest(res,
+      `That document is ${chars.toLocaleString('en')} characters and the planner ` +
+      `can read ${MAX_PLAN_CHARS.toLocaleString('en')} at a time. ` +
+      'Upload the part you want diagrammed, or split it into shorter documents.');
   }
 
   try {

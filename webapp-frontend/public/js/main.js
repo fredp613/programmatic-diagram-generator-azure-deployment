@@ -65,10 +65,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Confirm delete actions
-function confirmDelete(message = 'Are you sure you want to delete this?') {
-    return confirm(message);
-}
+// Deleting is confirmed by typing the item's name, in the dialog the layout
+// carries (public/js/confirm-delete.js). The confirmDelete() helper that used
+// to live here wrapped window.confirm and had no callers.
 
 // Copy to clipboard helper
 function copyToClipboard(text) {
@@ -122,7 +121,6 @@ function showToast(message, type = 'info') {
 // Export functions for use in other scripts
 window.CloudstruccApp = {
     validateForm,
-    confirmDelete,
     copyToClipboard,
     showToast
 };

@@ -36,13 +36,25 @@
   {{#if reports.length}}
   <section class="rp-list">
     {{#each reports}}
-    <a class="rp-card rp-row" href="/builder/{{this.id}}">
+    <div class="rp-card rp-row position-relative" id="built-row-{{this.id}}">
       <div>
-        <h3 data-user-content>{{this.title}}</h3>
+        <h3 data-user-content><a href="/builder/{{this.id}}"
+             class="stretched-link text-decoration-none">{{this.title}}</a></h3>
         <p class="rp-row-sub">{{this.blocks}} {{t 'builder.blocks'}}</p>
       </div>
       <span class="rp-row-meta">{{formatDate this.updatedAt}}</span>
-    </a>
+      <div class="cd-above">
+        <button type="button" class="btn btn-sm btn-danger-quiet"
+                title="{{t 'del.deleteReport'}}"
+                aria-label="{{t 'del.deleteReport'}}"
+                data-delete-url="/builder/{{this.id}}"
+                data-delete-name="{{this.title}}"
+                data-delete-kind="{{t 'del.report'}}"
+                data-delete-row="#built-row-{{this.id}}">
+          <i class="bi bi-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
     {{/each}}
   </section>
   {{else}}

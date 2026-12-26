@@ -354,3 +354,30 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   the two lines rendered identically. `grep -oE "\{\{t '[a-z]+\.[a-zA-Z0-9_]+'" view | sort | uniq -d`
   finds them — some duplicates are legitimate (a button on three cards, the nav in
   both menus), so read each one.
+- **The document planner's limit is a RATE limit, not a context window.**
+  `MAX_PLAN_CHARS` in `api/routes/assist.js` (default 32,000) exists because the
+  Foundry deployment is `GlobalStandard` **capacity 10 = 10,000 tokens a
+  minute**, and one request carries the document *plus* the completion budget.
+  Measured on the live deployment: 36,000 characters planned in 7s, 42,000 came
+  back 429. A 63-page upload used to fail as a **timeout**, not a rate limit —
+  the SDK retried with backoff for ~123s and the caller's 120s timeout fired
+  first. Two things follow: the length is checked after extraction (under a
+  second) and refused with a message naming the size and the limit, and the
+  client takes `max_retries=1` so a 429 surfaces inside the caller's patience.
+  Raising the deployment's capacity is what lifts the limit; `MAX_PLAN_CHARS`
+  and `AZURE_OPENAI_PLAN_DOC_CHARS` are env vars so they can rise with it.
+- **Deleting asks for the name to be typed** — `public/js/confirm-delete.js` and
+  `views/partials/confirm-delete.hbs`, included from the layout for signed-in
+  pages, after `bootstrap.bundle.min.js` because it is a bootstrap Modal (and
+  built lazily so a load-order change cannot resurrect "bootstrap is not
+  defined"). Any button opens it with `data-delete-url` + `data-delete-name`;
+  `data-delete-after` navigates, `data-delete-row` takes the row out in place.
+  Matching is trimmed and case-folded: the point is knowing *which* item it is,
+  not transcription, and refusing a stray capital only teaches copy-paste.
+- **A control on a `.stretched-link` card needs `z-index: 2`, not just
+  `position: relative`.** The stretched link is z-index 1 and an auto z-index
+  does not beat it, so the click lands on the link. That is what `.cd-above` is.
+- **A DELETE route must answer JSON.** `reports.js`'s redirected, because its
+  only caller had been a form POST with a method override. `fetch` follows the
+  redirect, gets the list page back as 200 HTML, and the delete looks like it
+  worked while the row stays on screen until the next reload.

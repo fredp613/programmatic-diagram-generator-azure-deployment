@@ -1,0 +1,31 @@
+{{! The one deletion dialog. Included from the layout, so any page can open it
+    by giving a button data-delete-url and data-delete-name. }}
+<div class="modal fade" id="confirm-delete-modal" tabindex="-1"
+     aria-labelledby="confirm-delete-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" data-cd-form>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="confirm-delete-title">{{t 'del.title'}}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                aria-label="{{t 'common.cancel'}}"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-2">{{t 'del.aboutTo'}} <strong data-cd-kind></strong>:</p>
+        <p class="cd-name" data-cd-name></p>
+        <p class="text-muted mb-3">{{t 'del.permanent'}}</p>
+        <label class="form-label" for="cd-input">{{t 'del.typeToConfirm'}}</label>
+        <input type="text" class="form-control" id="cd-input" data-cd-input
+               autocomplete="off" autocapitalize="off" spellcheck="false">
+        <p class="rp-error mt-2 mb-0" data-cd-error role="alert"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary"
+                data-bs-dismiss="modal">{{t 'common.cancel'}}</button>
+        <button type="submit" class="btn btn-danger" data-cd-go disabled>
+          {{t 'del.confirm'}}</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script type="application/json" id="confirm-delete-strings">{{{json deleteStrings}}}</script>
+<script src="/js/confirm-delete.js"></script>

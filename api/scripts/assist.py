@@ -61,6 +61,11 @@ def _client():
         azure_endpoint=AZURE_ENDPOINT,
         azure_ad_token_provider=token_provider,
         api_version=AZURE_API_VERSION,
+        # The SDK's default is two retries with exponential backoff, which on a
+        # 429 spends about two minutes before raising — longer than the caller's
+        # own timeout, so the rate limit was reported to the user as a timeout.
+        # One retry covers a transient blip and still fails well inside it.
+        max_retries=int(os.getenv('AZURE_OPENAI_MAX_RETRIES', '1')),
     )
 
 
@@ -610,7 +615,10 @@ Reply with ONLY JSON:
 
 MAX_DIAGRAMS = 8
 MAX_REPORTS = 3
-DOC_BUDGET = int(os.getenv('AZURE_OPENAI_PLAN_DOC_CHARS', '48000'))
+# Kept in step with MAX_PLAN_CHARS in api/routes/assist.js, which refuses a
+# longer document outright with a message naming the limit. This clip is the
+# backstop for the paths that do not go through that route.
+DOC_BUDGET = int(os.getenv('AZURE_OPENAI_PLAN_DOC_CHARS', '32000'))
 
 
 def _report_type_ids():
@@ -739,6 +747,24 @@ MODES = {
 }
 
 
+def friendly(error):
+    """Azure's own wording, for the errors a user can act on.
+
+    "Error code: 429 - Your requests to gpt-5-nano for gpt-5-nano in canadaeast
+    have exceeded token rate limit" is true and useless to the person who
+    uploaded a document: it names a deployment they have never heard of and
+    says nothing about what to do. The raw text still goes to stderr, where it
+    is wanted.
+    """
+    text = str(error)
+    if '429' in text or 'rate limit' in text.lower():
+        return ('The model is at its rate limit just now. Wait a minute and try '
+                'again, or use a shorter document.')
+    if 'DefaultAzureCredential' in text or 'failed to retrieve a token' in text:
+        return 'This server could not reach the model service.'
+    return text
+
+
 def main():
     parser = argparse.ArgumentParser(description='AI helper for diagrams and reports')
     parser.add_argument('--input-file', required=True,
@@ -753,7 +779,7 @@ def main():
         print(json.dumps({'success': True, 'result': result}))
     except Exception as error:                      # noqa: BLE001 - reported as JSON
         print(f'ERROR: {error}', file=sys.stderr)
-        print(json.dumps({'success': False, 'error': str(error)}))
+        print(json.dumps({'success': False, 'error': friendly(error)}))
         sys.exit(1)
 
 

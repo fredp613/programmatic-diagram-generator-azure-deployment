@@ -112,6 +112,13 @@ function middleware(req, res, next) {
     href: `${base}?lang=${code}`
   }));
   req.t = (key, vars) => translate(locale, key, vars);
+  // The delete dialog lives in the layout, so every page can open it and every
+  // page needs its strings. Putting them here beats adding them to twelve
+  // render calls and forgetting the thirteenth.
+  res.locals.deleteStrings = {
+    thing: translate(locale, 'del.thing'),
+    failed: translate(locale, 'del.failed')
+  };
   next();
 }
 

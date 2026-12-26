@@ -24,12 +24,15 @@
         <i class="bi bi-filetype-pdf"></i> PDF
       </button>
       {{/if}}
-      <form method="POST" action="/reports/{{report._id}}?_method=DELETE"
-            onsubmit="return confirm('Delete this report? This cannot be undone.')">
-        <button class="btn-ag btn-ag-danger" type="submit">
-          <i class="bi bi-trash"></i>
-        </button>
-      </form>
+      <button class="btn-ag btn-ag-danger" type="button"
+              title="{{t 'del.deleteReport'}}"
+              aria-label="{{t 'del.deleteReport'}}"
+              data-delete-url="/reports/{{report._id}}"
+              data-delete-name="{{report.title}}"
+              data-delete-kind="{{t 'del.report'}}"
+              data-delete-after="/reports">
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </button>
     </div>
   </header>
 

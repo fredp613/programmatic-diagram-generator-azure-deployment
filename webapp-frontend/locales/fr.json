@@ -269,7 +269,10 @@
     "covers": "Ce qu’il couvre",
     "coversPlaceholder": "L’architecture cible pour la refonte des paiements de 2027.",
     "emptyTitle": "Aucun projet pour l’instant",
-    "emptyBody": "Un projet est un dossier de diagrammes connexes. Dès qu’un projet en compte deux ou plus, vous pouvez générer un rapport unique qui les couvre tous et exporter l’ensemble en un seul fichier."
+    "emptyBody": "Un projet est un dossier de diagrammes connexes. Dès qu’un projet en compte deux ou plus, vous pouvez générer un rapport unique qui les couvre tous et exporter l’ensemble en un seul fichier.",
+    "nDiagrams": "{n} diagrammes",
+    "nReports": "{n} rapports",
+    "unassigned": "Vous avez {n} diagrammes qui ne sont dans aucun projet."
   },
   "reports": {
     "eyebrow": "Rapports",
@@ -616,5 +619,22 @@
     "network-design__desc": "Segments, routes, entrée et sortie.",
     "migration-plan": "Plan de migration",
     "migration-plan__desc": "Passer de la situation actuelle à la situation visée."
+  },
+  "del": {
+    "title": "Supprimer définitivement",
+    "aboutTo": "Vous êtes sur le point de supprimer ce",
+    "permanent": "Cette action est irréversible.",
+    "typeToConfirm": "Saisissez son nom pour confirmer",
+    "confirm": "Supprimer",
+    "thing": "élément",
+    "failed": "La suppression a échoué.",
+    "diagram": "diagramme",
+    "project": "projet",
+    "report": "rapport",
+    "dataset": "jeu de données",
+    "deleteDiagram": "Supprimer le diagramme",
+    "deleteProject": "Supprimer le projet",
+    "deleteReport": "Supprimer le rapport",
+    "deleteThis": "Supprimer"
   }
 }

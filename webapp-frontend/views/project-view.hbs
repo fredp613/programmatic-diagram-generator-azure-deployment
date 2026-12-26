@@ -9,7 +9,11 @@
     </div>
     <div class="rp-head-actions">
       <a class="rp-btn" href="/projects/{{project.id}}/export">{{t 'projectView.exportFile'}}</a>
-      <button class="rp-btn rp-btn-danger" id="btn-delete-project">{{t 'projectView.delete'}}</button>
+      <button class="rp-btn rp-btn-danger" type="button"
+              data-delete-url="/projects/{{project.id}}"
+              data-delete-name="{{project.name}}"
+              data-delete-kind="{{t 'del.project'}}"
+              data-delete-after="/projects">{{t 'projectView.delete'}}</button>
     </div>
   </header>
 
@@ -170,20 +174,9 @@
     };
   });
 
-  var del = document.getElementById('btn-delete-project');
-  if (del) {
-    del.onclick = function () {
-      if (!confirm('Delete this project? Its diagrams are kept and simply ' +
-                   'released back to your library; reports about the whole ' +
-                   'project are deleted.')) return;
-      send('/projects/' + id, 'DELETE')
-        .then(function (d) {
-          if (!d.success) throw new Error(d.error || 'Failed');
-          window.location = '/projects';
-        })
-        .catch(function (err) { alert(err.message); });
-    };
-  }
+  /* Deleting the project is handled by the shared dialog in the layout, which
+     asks for the project's name to be typed. The button carries the url, the
+     name and where to go afterwards. */
 })();
 </script>
 
