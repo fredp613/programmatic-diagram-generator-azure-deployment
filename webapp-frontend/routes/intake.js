@@ -27,7 +27,11 @@ const { enqueueDiagram } = require('../services/enqueueDiagram');
 const router = express.Router();
 
 const MAX_UPLOAD = 12 * 1024 * 1024;
-const MAX_KEPT_CHARS = 60000;        // what refine re-reads; the planner uses 48k
+// What a refine re-reads for pasted text (an upload keeps its bytes instead).
+// Below MAX_PLAN_CHARS in api/routes/assist.js and the first plan sees the
+// whole document while every refine after it works from a truncated copy,
+// without saying so.
+const MAX_KEPT_CHARS = 120000;
 const MAX_PASTE = 400000;
 const MAX_DIAGRAMS = 8;
 

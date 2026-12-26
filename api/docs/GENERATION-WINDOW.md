@@ -1,9 +1,23 @@
 # Generation window — protecting the day-to-day site
 
-Diagram generation is heavy: each request spawns Python + Graphviz and calls the paid Anthropic
-API, which spikes CPU/memory and latency on the container that also serves the live web app. To
-keep the day-to-day site responsive, generation is **paused during business hours** and runs
-**overnight** instead. An admin can temporarily re-open it with a **timed override**.
+> **Off by default since December 2026.** `GENERATION_WINDOW_ENABLED` defaults to
+> `false`, so generation runs whenever it is asked for. Everything below still
+> works and is still deployed — set the flag to `true` to pause again.
+>
+> Why it was turned off: what the pause did to someone using the site in the
+> afternoon was accept their diagram, answer `deferred`, and leave it in a queue
+> for hours. The cost it was protecting is per-token and is paid whenever the
+> work runs, so deferring postpones the bill rather than avoiding it; the CPU it
+> was protecting is one B1 instance, which the queue already serialises.
+>
+> To pause again over different hours, set `GENERATION_WINDOW_ENABLED=true` with
+> `GENERATION_BUSINESS_START` / `GENERATION_BUSINESS_END` (and `GENERATION_TZ`),
+> then `./deployment/deploy-vanguardcs.sh settings`.
+
+Diagram generation is heavy: each request spawns Python + Graphviz and calls the model, which
+spikes CPU/memory and latency on the container that also serves the live web app. When the gate
+is **enabled**, generation is **paused during business hours** and runs **overnight** instead.
+An admin can temporarily re-open it with a **timed override**.
 
 - **Location:** Ottawa/Ontario → timezone `America/Toronto` (Eastern). DST is handled
   automatically (EDT until 2026-11-01, EST after) — no hardcoded UTC offset.

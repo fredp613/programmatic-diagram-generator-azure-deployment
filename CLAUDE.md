@@ -381,3 +381,21 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   only caller had been a form POST with a method override. `fetch` follows the
   redirect, gets the list page back as 200 HTML, and the delete looks like it
   worked while the row stays on screen until the next reload.
+- **The business-hours gate is OFF by default** (`GENERATION_WINDOW_ENABLED`,
+  December 2026). It accepted a diagram during the day, answered `deferred`, and
+  left it queued for hours — and the cost it deferred is per-token, paid
+  whenever the work runs, so it postponed the bill rather than avoiding it. The
+  whole mechanism is still there and still deployed; set the flag to `true` with
+  `GENERATION_BUSINESS_START`/`END` to pause again. See
+  [`api/docs/GENERATION-WINDOW.md`](./api/docs/GENERATION-WINDOW.md).
+- **A non-zero exit threw away the script's own explanation.** `execFile` rejects
+  before its output is read, and the rejection's message is "Command failed:"
+  plus the whole command line — which is what users saw instead of the sentence
+  `assist.py` had already written to stdout for them. The runner now parses the
+  rejection's `stdout` first. Without that, `friendly()` in `assist.py` is dead
+  code for every failure that exits non-zero, which is all of them.
+- **The three document limits are pinned to each other** by
+  `api/test/plan-limits.sh` (no model calls). `MAX_PLAN_CHARS` refuses,
+  `DOC_BUDGET` is what the prompt carries, `MAX_KEPT_CHARS` is what a refine
+  re-reads; if either of the last two drops below the first, a document is
+  accepted and then quietly cut.

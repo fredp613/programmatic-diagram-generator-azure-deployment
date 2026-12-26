@@ -64,7 +64,14 @@ AZURE_OPENAI_API_VERSION="${AZURE_OPENAI_API_VERSION:-2024-12-01-preview}"
 AZURE_OPENAI_REASONING_EFFORT="${AZURE_OPENAI_REASONING_EFFORT:-low}"
 
 # Generation-window settings (see api/docs/GENERATION-WINDOW.md)
-GENERATION_WINDOW_ENABLED="${GENERATION_WINDOW_ENABLED:-true}"
+#
+# OFF by default. The gate paused all rendering 07:00-19:00 Toronto and drained
+# the queue overnight, to spare a small plan the cost and the CPU. What it
+# actually did to someone using the site in the afternoon was accept their
+# diagram, answer "deferred", and leave it sitting in a queue for hours. The
+# machinery is all still here: set this to true, with START and END, to pause
+# again over whatever hours suit.
+GENERATION_WINDOW_ENABLED="${GENERATION_WINDOW_ENABLED:-false}"
 GENERATION_BUSINESS_START="${GENERATION_BUSINESS_START:-07:00}"
 GENERATION_BUSINESS_END="${GENERATION_BUSINESS_END:-19:00}"
 GENERATION_TZ="${GENERATION_TZ:-America/Toronto}"

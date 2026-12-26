@@ -617,8 +617,10 @@ MAX_DIAGRAMS = 8
 MAX_REPORTS = 3
 # Kept in step with MAX_PLAN_CHARS in api/routes/assist.js, which refuses a
 # longer document outright with a message naming the limit. This clip is the
-# backstop for the paths that do not go through that route.
-DOC_BUDGET = int(os.getenv('AZURE_OPENAI_PLAN_DOC_CHARS', '32000'))
+# backstop for the paths that do not go through that route. Set it BELOW that
+# refusal and a document is accepted and then quietly cut here instead, which
+# is the failure the refusal exists to avoid.
+DOC_BUDGET = int(os.getenv('AZURE_OPENAI_PLAN_DOC_CHARS', '120000'))
 
 
 def _report_type_ids():

@@ -36,11 +36,36 @@ async function runAssist(payload, mode) {
     const args = [scriptPath, '--input-file', tmpFile, '--mode', mode];
 
     const started = Date.now();
-    const { stdout, stderr } = await execFile('python3.11', args, {
-      timeout: ASSIST_TIMEOUT_MS,
-      maxBuffer: 16 * 1024 * 1024,
-      env: process.env
-    });
+    let stdout;
+    let stderr;
+    try {
+      ({ stdout, stderr } = await execFile('python3.11', args, {
+        timeout: ASSIST_TIMEOUT_MS,
+        maxBuffer: 16 * 1024 * 1024,
+        env: process.env
+      }));
+    } catch (spawnError) {
+      // The script exits non-zero when it fails, so execFile rejects before its
+      // output is read — and the rejection's message is "Command failed:" and
+      // the whole command line. That is what reached users in place of the
+      // explanation the script had already written to stdout for them: a rate
+      // limit was shown as a python invocation. Read its answer first; fall
+      // back to the spawn error only when there is nothing to read.
+      if (spawnError.stderr) {
+        console.log(`assist(${mode}) stderr:`, String(spawnError.stderr).trim());
+      }
+      let envelope = null;
+      try {
+        envelope = JSON.parse(String(spawnError.stdout || ''));
+      } catch {
+        envelope = null;              // it died before writing its answer
+      }
+      if (envelope && envelope.error) {
+        console.log(`assist(${mode}) refused:`, envelope.error);
+        throw new Error(envelope.error);
+      }
+      throw spawnError;
+    }
     if (stderr) console.log(`assist(${mode}) stderr:`, stderr.trim());
 
     const parsed = JSON.parse(stdout);
@@ -212,16 +237,22 @@ const DOC_TIMEOUT_MS = parseInt(process.env.DOC_TIMEOUT_MS || '45000', 10);
 
 /* How much document the planner can be handed in one request.
  *
- * This is NOT a context-window limit — it is the model deployment's tokens per
- * minute. A request carries the document plus the completion budget, and the
- * two together have to fit inside one minute's allowance or Azure answers 429.
- * Measured against the live deployment (GlobalStandard, capacity 10 = 10k TPM):
- * 36,000 characters planned in 7 seconds, 42,000 came back 429. 32,000 leaves
- * room for the prompt's own catalogue of styles and report types, which grows
- * as styles are added. Raise the deployment's capacity and this can rise with
- * it — it is an env var for that reason.
+ * This is NOT a context-window limit — it is a share of the model deployment's
+ * tokens per minute, which a request spends on the document AND the completion
+ * budget together. At the old capacity (10 = 10k TPM) the ceiling was brutal:
+ * 36,000 characters planned in 7 seconds and 42,000 came back 429. The
+ * deployment is now capacity 150 (150k TPM), where even 200,000 characters
+ * plans in 9 seconds, so the binding constraint is no longer one request but
+ * several at once: 120,000 characters is about 30k tokens, a fifth of the
+ * minute, so four or five people can plan together without anyone seeing a 429.
+ *
+ * Three numbers have to agree, or a document is accepted and then silently
+ * truncated somewhere behind this one:
+ *   MAX_PLAN_CHARS   here           - what is refused outright
+ *   DOC_BUDGET       assist.py      - what the prompt actually carries
+ *   MAX_KEPT_CHARS   webapp intake  - what a later refine re-reads
  */
-const MAX_PLAN_CHARS = parseInt(process.env.MAX_PLAN_CHARS || '32000', 10);
+const MAX_PLAN_CHARS = parseInt(process.env.MAX_PLAN_CHARS || '120000', 10);
 const MAX_DOC_BYTES = parseInt(process.env.SDD_MAX_BYTES || String(12 * 1024 * 1024), 10);
 
 async function readDocument(args) {
