@@ -84,8 +84,20 @@
   var title = document.getElementById('bl-title');
   var err = document.getElementById('bl-err');
 
-  function open() { form.hidden = false; title.focus(); }
-  function close() { form.hidden = true; err.textContent = ''; }
+  // The empty state invites you to make the first report, so once the form is
+  // open it is offering a button that does what the open form already does.
+  // Hide it while the form is up rather than showing two primary actions.
+  var empty = document.querySelector('.rp-empty');
+  function open() {
+    form.hidden = false;
+    if (empty) empty.hidden = true;
+    title.focus();
+  }
+  function close() {
+    form.hidden = true;
+    if (empty) empty.hidden = false;
+    err.textContent = '';
+  }
 
   document.getElementById('bl-new').onclick = function () {
     if (form.hidden) open(); else close();
