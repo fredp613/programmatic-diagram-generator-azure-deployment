@@ -306,5 +306,45 @@
     });
   }
 
-  global.ReportEditor = { init: init };
+  /* Apply edits the assistant proposed.
+   *
+   * Deliberately the same path a hand edit takes: read what is on screen into
+   * state, write the new values in, re-render, mark dirty. It does NOT save -
+   * the user reviews the result in the real editor and presses Save, or
+   * navigates away and loses nothing.
+   */
+  function applyEdits(edits) {
+    if (!edits || !edits.length) return 0;
+
+    // Pull in anything typed but not yet collected, so an edit does not
+    // silently revert the user's own unsaved typing elsewhere on the page.
+    collect();
+
+    var applied = 0;
+    edits.forEach(function (edit) {
+      if (!edit || typeof edit.path !== 'string') return;
+      setPath(edit.path, edit.after);
+      applied++;
+    });
+
+    // Fields the browser rendered from state need rebuilding; the plain
+    // data-field inputs are written back directly.
+    renderGroups();
+    renderFlows();
+    renderArtifacts();
+    renderChapters();
+    renderRisks();
+
+    document.querySelectorAll('[data-field]').forEach(function (el) {
+      var key = el.getAttribute('data-field');
+      if (state.content[key] != null && typeof state.content[key] !== 'object') {
+        el.value = state.content[key];
+      }
+    });
+
+    if (applied) markDirty();
+    return applied;
+  }
+
+  global.ReportEditor = { init: init, applyEdits: applyEdits };
 })(window);

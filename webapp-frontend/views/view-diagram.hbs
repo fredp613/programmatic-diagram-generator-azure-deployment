@@ -88,6 +88,11 @@
                                 </button>
                               </li>
                               <li class="nav-item">
+                                <button class="nav-link" data-pane="pane-assistant" type="button">
+                                  <i class="bi bi-chat-dots me-1"></i>Change it
+                                </button>
+                              </li>
+                              <li class="nav-item">
                                 <button class="nav-link" data-pane="pane-image" type="button">
                                   <i class="bi bi-image me-1"></i>Image
                                 </button>
@@ -111,6 +116,9 @@
                                   </aside>
                                 </div>
                               </div>
+                            </div>
+                            <div id="pane-assistant" hidden>
+                              <div id="ai-diagram-chat"></div>
                             </div>
                             <div id="pane-image" hidden>
                               <img id="diagramImage" src="data:image/png;base64,{{diagram.imageData}}" class="img-fluid rounded" alt="{{diagram.title}}" style="max-width: 100%;">
@@ -364,9 +372,75 @@ function toggleFavorite() {
     tab.addEventListener('click', function () {
       Array.prototype.forEach.call(tabs, function (t) { t.classList.remove('active'); });
       tab.classList.add('active');
-      document.getElementById('pane-interactive').hidden = tab.dataset.pane !== 'pane-interactive';
-      document.getElementById('pane-image').hidden = tab.dataset.pane !== 'pane-image';
+      ['pane-interactive', 'pane-assistant', 'pane-image'].forEach(function (id) {
+        var pane = document.getElementById(id);
+        if (pane) pane.hidden = tab.dataset.pane !== id;
+      });
     });
+  });
+})();
+</script>
+
+<script src="/js/ai-chat.js"></script>
+<script>
+/* Change the diagram by describing the change.
+ *
+ * The assistant only ever hands back a new description. Accepting it draws a
+ * NEW diagram and leaves this one alone - so a suggestion that turns out wrong
+ * costs nothing and the original is always still there. */
+(function () {
+  if (!window.AIChat) return;
+
+  window.AIChat.mount({
+    container: '#ai-diagram-chat',
+    endpoint: '/assist/diagram-revise',
+    title: 'Change this diagram',
+    intro: 'Tell me what to change and I will show you what the new version ' +
+           'will contain before anything is drawn. Accepting creates a new ' +
+           'diagram - this one stays as it is.',
+    placeholder: 'e.g. add a Redis cache between the API and the database, and drop the reporting service',
+    payload: function () { return { diagramId: '{{diagram._id}}' }; },
+
+    renderProposal: function (r) {
+      var esc = window.AIChat.esc;
+      var html = '<h4>Proposed new version</h4>';
+      if (r.changes && r.changes.length) {
+        html += '<ul>' + r.changes.map(function (c) {
+          return '<li>' + esc(c) + '</li>';
+        }).join('') + '</ul>';
+      }
+      html += '<dl class="aic-kv">' +
+        '<dt>Title</dt><dd>' + esc(r.title || 'Revised diagram') + '</dd>' +
+        '<dt>Icon set</dt><dd>' + esc(r.style || '') + '</dd>' +
+        '</dl>' +
+        '<div class="aic-diff">' +
+        '<div class="aic-diff-path">The description it will be drawn from</div>' +
+        '<div class="aic-after">' + esc(r.prompt) + '</div></div>';
+      return html;
+    },
+
+    onAccept: function (r) {
+      return fetch('/diagrams/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: r.title || 'Revised diagram',
+          prompt: r.prompt,
+          style: r.style,
+          theme: r.theme,
+          diagramType: r.diagramType || 'python',
+          quality: r.quality || 'standard'
+        })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data.diagramId) throw new Error(data.error || 'Could not start it');
+          setTimeout(function () {
+            window.location = '/diagrams/view/' + data.diagramId;
+          }, 1200);
+          return 'Drawing it now - taking you to the new diagram.';
+        });
+    }
   });
 })();
 </script>

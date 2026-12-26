@@ -21,6 +21,10 @@ side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp*
   — see [`api/docs/GENERATION-WINDOW.md`](./api/docs/GENERATION-WINDOW.md).
 - Auth + rate limit: `api/middleware/auth.js` (JWT **and** service-account key).
 - Render engine: `api/scripts/generate_diagram.py`, `api/scripts/drawio_native_generator.py`.
+- The AI helper: `api/scripts/assist.py` (three modes), `api/routes/assist.js`,
+  `webapp-frontend/routes/assist.js`, `public/js/ai-chat.js`. It only ever
+  **proposes** — applying a suggestion goes through the same save path a hand
+  edit does, so there is no route that writes on the model's say-so.
 - Interactive diagrams + reports: `api/scripts/graph_export.py` (graphviz `-Tjson` → nodes,
   edges, clusters, inlined icons), `api/scripts/describe_diagram.py` (the prose),
   `api/routes/report.js`, `webapp-frontend/services/reportBuilder.js` (standalone HTML) and
@@ -111,6 +115,11 @@ SUBSCRIPTION=<sub> ./deployment/deploy-vanguardcs.sh init      # idempotent upse
 Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
 [`deployment/DEPLOYMENT.md`](./deployment/DEPLOYMENT.md) is the older Cosmos-era guide.
 
+- **`styleOptions` in `generator.hbs` decides which format offers which style.**
+  Setting `#style` to a value the current format's list does not hold silently
+  leaves the old selection. Look the owning format up from `styleOptions`
+  rather than hardcoding it. The rebuild also used to bucket styles into four
+  hardcoded group names and threw on anything else — leaving the select empty.
 - Diagram styles live in `VALID_CLASSES` in `api/scripts/generate_diagram.py`, and
   `--style`'s argparse choices are derived from it. The webapp offers the same set
   in two places (`views/generator.hbs`: the static `<option>`s and the `styleOptions`

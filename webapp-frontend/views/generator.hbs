@@ -21,6 +21,23 @@
 
                 <div class="card shadow" style="border: 2px solid #f0f0f0; border-radius: 15px;">
                     <div class="card-body p-5">
+                        <!-- Describe it in plain English and let the assistant
+                             fill the form in. Everything it picks stays visible
+                             and editable below; it fills the form, it does not
+                             bypass it. -->
+                        <div class="ai-fill mb-4" id="ai-fill">
+                          <div class="ai-fill-head">
+                            <strong>Not sure which options to pick?</strong>
+                            <span>Describe what you want and I'll fill the form in.</span>
+                          </div>
+                          <div class="ai-fill-row">
+                            <textarea id="ai-describe" rows="2"
+                              placeholder="e.g. who reports to who in my engineering department, or our checkout running on AWS with Lambda and DynamoDB"></textarea>
+                            <button type="button" class="btn btn-primary" id="ai-fill-btn">Fill the form</button>
+                          </div>
+                          <div class="ai-fill-out" id="ai-fill-out" hidden></div>
+                        </div>
+
                         <form id="generator-form">
                             <!-- Hidden field for database compatibility -->
                             <input type="hidden" id="diagramType" name="diagramType" value="python">
@@ -268,6 +285,99 @@ document.addEventListener('DOMContentLoaded', function() {
     const drawioInfo = document.getElementById('drawio-info');
 
     // Style options for each format
+    // ---- "describe it and I'll fill the form in" -------------------------
+    // The assistant proposes; the user sees every value it chose, in the real
+    // form, and can change any of them before generating. Nothing is submitted.
+    (function () {
+      var btn = document.getElementById('ai-fill-btn');
+      var box = document.getElementById('ai-describe');
+      var out = document.getElementById('ai-fill-out');
+      if (!btn || !box || !out) return;
+
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function setSelect(id, value) {
+        var sel = document.getElementById(id);
+        if (!sel || !value) return null;
+        var opt = sel.querySelector('option[value="' + value.replace(/"/g, '') + '"]');
+        if (!opt) return null;
+        sel.value = value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        return opt.textContent.trim();
+      }
+
+      btn.onclick = function () {
+        var text = (box.value || '').trim();
+        if (!text) { box.focus(); return; }
+        btn.disabled = true;
+        btn.textContent = 'Thinking\u2026';
+        out.hidden = false;
+        out.innerHTML = '<span class="ai-fill-wait">Working out the best settings\u2026</span>';
+
+        fetch('/assist/diagram-options', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ description: text })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data.success) throw new Error(data.error || 'The assistant failed');
+            var r = data.result;
+
+            // The format select has to move first: changing it rebuilds the
+            // style list, which would otherwise discard the style we just set.
+            // Which format offers a style is read from styleOptions rather than
+            // listed again here - a hardcoded list silently sent orgchart to
+            // the wrong format, where its option did not exist.
+            if (r.style) {
+              var owner = Object.keys(styleOptions).filter(function (fmt) {
+                return styleOptions[fmt].styles.some(function (st) {
+                  return st.value === r.style;
+                });
+              });
+              if (owner.length) setSelect('diagramFormat', owner[0]);
+            }
+            var titleEl = document.getElementById('title');
+            var promptEl = document.getElementById('prompt');
+            if (titleEl && r.title) titleEl.value = r.title;
+            if (promptEl && r.prompt) promptEl.value = r.prompt;
+            var typeEl = document.getElementById('diagramType');
+            if (typeEl && r.diagramType) typeEl.value = r.diagramType;
+
+            // Give the format change a tick to rebuild the style list.
+            setTimeout(function () {
+              var styleName = setSelect('style', r.style);
+              var themeName = setSelect('theme', r.theme);
+              out.innerHTML =
+                '<p class="ai-fill-why">' + esc(r.reasoning || '') + '</p>' +
+                '<dl class="ai-fill-kv">' +
+                  '<dt>Title</dt><dd>' + esc(r.title || '') + '</dd>' +
+                  '<dt>Style</dt><dd>' + esc(styleName || r.style) +
+                    (styleName ? '' : ' <em>(not available, left as it was)</em>') + '</dd>' +
+                  '<dt>Theme</dt><dd>' + esc(themeName || r.theme) + '</dd>' +
+                '</dl>' +
+                '<p class="ai-fill-note">The form below is filled in - change ' +
+                'anything you like, then generate.</p>';
+            }, 60);
+          })
+          .catch(function (err) {
+            out.innerHTML = '<span class="ai-fill-err">' + esc(err.message) + '</span>';
+          })
+          .then(function () {
+            btn.disabled = false;
+            btn.textContent = 'Fill the form';
+          });
+      };
+
+      box.onkeydown = function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); btn.click(); }
+      };
+    })();
+
     const styleOptions = {
         'graphviz': {
             // Every value here must exist in VALID_CLASSES in generate_diagram.py,
@@ -340,21 +450,29 @@ document.addEventListener('DOMContentLoaded', function() {
         styleSelect.innerHTML = '';
         
         if (format === 'graphviz') {
-            const groups = { 'Major Cloud': [], 'SaaS': [], 'Enterprise': [], 'Other': [] };
-            config.styles.forEach(style => groups[style.group].push(style));
-            
-            Object.keys(groups).forEach(groupName => {
-                if (groups[groupName].length > 0) {
-                    const optgroup = document.createElement('optgroup');
-                    optgroup.label = groupName;
-                    groups[groupName].forEach(style => {
-                        const option = document.createElement('option');
-                        option.value = style.value;
-                        option.textContent = style.label;
-                        optgroup.appendChild(option);
-                    });
-                    styleSelect.appendChild(optgroup);
-                }
+            // Buckets are built from the data, in the order the styles are
+            // declared. They used to be four hardcoded names, which threw on
+            // any style carrying a different group or none at all - and the
+            // throw happened inside forEach, so the select was left EMPTY and
+            // the form could not be submitted.
+            const groups = {};
+            const order = [];
+            config.styles.forEach(style => {
+                const name = style.group || 'Other';
+                if (!groups[name]) { groups[name] = []; order.push(name); }
+                groups[name].push(style);
+            });
+
+            order.forEach(groupName => {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = groupName;
+                groups[groupName].forEach(style => {
+                    const option = document.createElement('option');
+                    option.value = style.value;
+                    option.textContent = style.label;
+                    optgroup.appendChild(option);
+                });
+                styleSelect.appendChild(optgroup);
             });
         } else {
             config.styles.forEach(style => {

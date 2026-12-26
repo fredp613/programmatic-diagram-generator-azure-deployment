@@ -75,6 +75,16 @@
                 rows="3">{{content.executiveSummary}}</textarea>
     </section>
 
+    <section class="edit-block">
+      <h2 class="edit-h2">Ask for a rewrite</h2>
+      <p class="edit-hint">
+        Say what you want changed and I will show you the exact before and after
+        for every field before anything is touched. Nothing is saved until you
+        apply it, and you can still edit by hand afterwards.
+      </p>
+      <div id="ai-report-chat"></div>
+    </section>
+
     {{#if graphJson}}
     <section class="edit-block">
       <h2 class="edit-h2">The diagram</h2>
@@ -155,6 +165,7 @@
 <script src="/vendor/d3.min.js"></script>
 <script src="/js/diagram-view.js"></script>
 {{/if}}
+<script src="/js/ai-chat.js"></script>
 <script src="/js/report-editor.js"></script>
 <script>
   window.ReportEditor.init({
@@ -162,5 +173,49 @@
     hasGraph: {{#if graphJson}}true{{else}}false{{/if}},
     isProject: {{#if isProject}}true{{else}}false{{/if}}
   });
+
+  /* The rewrite assistant.
+   *
+   * It proposes field-by-field replacements with the current text alongside, so
+   * accepting is never a leap of faith. Applying writes into the SAME in-memory
+   * content the hand editor uses and marks the page dirty - it does not save
+   * behind the user's back, and they can undo by simply not saving. */
+  (function () {
+    if (!window.AIChat || !window.ReportEditor.applyEdits) return;
+
+    window.AIChat.mount({
+      container: '#ai-report-chat',
+      endpoint: '/assist/report-edit',
+      title: 'Rewrite with help',
+      intro: 'For example: "make the summary shorter and less technical", ' +
+             '"describe the database in plain language", or "add a risk about ' +
+             'the single region".',
+      placeholder: 'What would you like changed?',
+      payload: function () { return { reportId: '{{report._id}}' }; },
+
+      renderProposal: function (r) {
+        var esc = window.AIChat.esc;
+        var n = (r.edits || []).length;
+        var html = '<h4>' + n + ' change' + (n === 1 ? '' : 's') + ' proposed</h4>';
+        html += (r.edits || []).map(function (e) {
+          var before = Array.isArray(e.before) ? e.before.join('\n') : e.before;
+          var after = Array.isArray(e.after) ? e.after.join('\n') : e.after;
+          return '<div class="aic-diff">' +
+            '<div class="aic-diff-path">' + esc(e.path) + '</div>' +
+            (e.why ? '<div class="aic-diff-why">' + esc(e.why) + '</div>' : '') +
+            '<div class="aic-before">' + esc(before) + '</div>' +
+            '<div class="aic-after">' + esc(after) + '</div>' +
+            '</div>';
+        }).join('');
+        return html;
+      },
+
+      onAccept: function (r) {
+        var n = window.ReportEditor.applyEdits(r.edits || []);
+        return 'Applied ' + n + ' change' + (n === 1 ? '' : 's') +
+               ' - review them below and press Save when you are happy.';
+      }
+    });
+  })();
 </script>
 {{/if}}

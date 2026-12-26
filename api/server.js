@@ -12,6 +12,7 @@ const { authenticate, rateLimit, authenticateServiceAccount } = require('./middl
 const diagramRoutes = require('./routes/diagram');
 const adminRoutes = require('./routes/admin');
 const reportRoutes = require('./routes/report');
+const assistRoutes = require('./routes/assist');
 const GenerationWindow = require('./services/generationWindow');
 // const PythonDiagramGenerator = require('./services/pythonDiagramGenerator'); // Not needed - using Python script directly
 
@@ -254,6 +255,7 @@ class DiagramAPIServer {
     this.app.use('/api/diagram', diagramRoutes);
     this.app.use('/api/admin', adminRoutes);
     this.app.use('/api/report', reportRoutes);
+    this.app.use('/api/assist', assistRoutes);
     // 404 handler
     this.app.use((req, res) => {
       res.status(404).json({
