@@ -194,4 +194,95 @@ router.post('/report-compose', authenticateServiceAccount, async (req, res) => {
   }
 });
 
+/* Read a design document — from a URL or from uploaded bytes — and propose a
+ * project: N diagrams and the reports worth writing.
+ *
+ * Nothing is generated here. The plan is one cheap model call; the user accepts,
+ * refines or dismisses it, and only an accept queues any rendering. Pre-rendering
+ * N diagrams for a proposal that might be thrown away would bill the
+ * subscription for work nobody asked to keep.
+ *
+ * The URL case fetches an address the user supplied, from a container holding a
+ * managed identity that Azure's metadata endpoint will hand a token for. The
+ * guard that makes that safe lives in scripts/read_document.py, where it checks
+ * the address the socket actually connected to, on every redirect hop. It is
+ * not re-implemented here; this route only passes the URL through.
+ */
+const DOC_TIMEOUT_MS = parseInt(process.env.DOC_TIMEOUT_MS || '45000', 10);
+const MAX_DOC_BYTES = parseInt(process.env.SDD_MAX_BYTES || String(12 * 1024 * 1024), 10);
+
+async function readDocument(args) {
+  const scriptPath = path.join(__dirname, '..', 'scripts', 'read_document.py');
+  const { stdout, stderr } = await execFile(
+    'python3.11', [scriptPath, ...args],
+    { timeout: DOC_TIMEOUT_MS, maxBuffer: 32 * 1024 * 1024, env: process.env }
+  );
+  if (stderr) console.log('read_document stderr:', stderr.trim());
+  return JSON.parse(stdout);
+}
+
+router.post('/project-plan', authenticateServiceAccount, async (req, res) => {
+  const { url = '', text = '', filename = '', contentBase64 = '',
+          instruction = '', previous = null } = req.body || {};
+
+  let doc = null;
+  let tmpFile = null;
+  try {
+    if (contentBase64) {
+      const bytes = Buffer.from(String(contentBase64), 'base64');
+      if (!bytes.length) return badRequest(res, 'That upload was empty.');
+      if (bytes.length > MAX_DOC_BYTES) {
+        return badRequest(res,
+          `That document is larger than the ${Math.floor(MAX_DOC_BYTES / 1048576)} MB limit.`);
+      }
+      // A temp file, not argv and not stdin: the bytes are a user document and
+      // the filename is user text. The script only ever sees a path we chose.
+      tmpFile = path.join(os.tmpdir(), `doc-${crypto.randomBytes(8).toString('hex')}`);
+      await fs.writeFile(tmpFile, bytes, { mode: 0o600 });
+      doc = await readDocument(['--file', tmpFile, '--name', String(filename || '')]);
+    } else if (url) {
+      if (typeof url !== 'string' || url.length > 2048) {
+        return badRequest(res, 'That address is not one this can fetch.');
+      }
+      doc = await readDocument(['--url', url]);
+    } else if (text) {
+      if (typeof text !== 'string') return badRequest(res, 'Paste the document text.');
+      doc = { ok: true, text: String(text).slice(0, 400000), kind: 'text', source: 'pasted' };
+    } else {
+      return badRequest(res, 'Give a URL, upload a document, or paste its text.');
+    }
+  } catch (error) {
+    return failed(res, error, 'read-document');
+  } finally {
+    if (tmpFile) fs.unlink(tmpFile).catch(() => {});
+  }
+
+  if (!doc || !doc.ok) {
+    // The reader's refusals are written to be shown to a person, and they are
+    // the useful half of this feature when something is wrong.
+    return badRequest(res, (doc && doc.error) || 'That document could not be read.');
+  }
+
+  try {
+    const result = await runAssist({
+      text: doc.text,
+      instruction: String(instruction || '').slice(0, MAX_INSTRUCTION),
+      previous: previous && typeof previous === 'object' ? previous : null
+    }, 'project-plan');
+    res.json({
+      success: true,
+      result,
+      document: {
+        kind: doc.kind,
+        chars: doc.chars,
+        truncated: !!doc.truncated,
+        source: doc.source || '',
+        note: doc.note || ''
+      }
+    });
+  } catch (error) {
+    failed(res, error, 'project-plan');
+  }
+});
+
 module.exports = router;

@@ -359,3 +359,35 @@
 /* JointJS draws its own handles; keep them from inheriting app button styles. */
 .joint-paper .joint-tool rect,
 .joint-paper .joint-tool circle { cursor: pointer; }
+
+/* A diagram still rendering, on the project page. */
+.rp-tag-work {
+  border-color: var(--ag-brand);
+  color: var(--ag-brand);
+}
+
+/* Reports proposed when a project was imported from a document. */
+.rp-planned {
+  margin: 20px 0 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--ag-line);
+  border-radius: 10px;
+  background: var(--ag-bg);
+}
+.rp-planned__h {
+  margin: 0 0 10px;
+  font: 600 11.5px/1 var(--ag-display, var(--ag-sans));
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ag-ink-3);
+}
+.rp-planned__list { list-style: none; margin: 0; padding: 0; }
+.rp-planned__list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font: 400 15px/1.4 var(--ag-sans);
+  color: var(--ag-ink);
+}
+.rp-planned__note { margin: 10px 0 0; }

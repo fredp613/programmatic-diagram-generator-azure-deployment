@@ -531,12 +531,185 @@ def report_compose(payload):
     }
 
 
+PLAN_PROMPT = """You are reading a design document and proposing the set of
+diagrams someone should get out of it, plus the reports worth writing.
+
+You are given the document's text (possibly only its first part), the diagram
+styles this renderer supports, and the report types it can write.
+
+Propose between THREE and EIGHT diagrams. Fewer is better than padding: each one
+must answer a different question a reader would actually ask. A good set for a
+system design document is something like the context it sits in, the runtime
+components, the data stores and what flows between them, the request path for
+the main transaction, and the deployment or network shape - but take the set
+from THIS document, not from that list.
+
+For each diagram give:
+- title: a short name a reader would recognise.
+- prompt: the instruction the diagram generator will receive. Write it as a
+  plain-English description of the thing to draw, naming the actual components
+  and the connections between them, as they appear in the document. This is the
+  only thing the generator sees, so it must stand alone - do not write "as
+  described above" or refer to the document.
+- style: ONE id from the styles list, exactly as given.
+- why: one sentence on what this diagram tells a reader that the others do not.
+
+Then propose ONE to THREE reports, each with a type id from the report types
+list and a title.
+
+Rules, because the rest of the system enforces them:
+- style must be one of the given ids, spelled exactly.
+- report type must be one of the given type ids, spelled exactly.
+- Name only components the document actually mentions. If the document is thin,
+  propose fewer diagrams rather than inventing a system around it.
+- If the text is not a design document at all - a CV, an invoice, a news page -
+  say so in "summary", and return an empty list of diagrams.
+
+Also give:
+- name: a short project name taken from the document.
+- summary: two or three sentences on what the document describes, in your own
+  words, so the person can see you read the right thing.
+
+If you are given a PREVIOUS PLAN and an INSTRUCTION, the instruction is the
+person telling you what to change about that plan. Return the whole plan again
+with the change made - keep every diagram they did not ask you to change,
+including its prompt and style, exactly as it was. Do not renumber, reword or
+"improve" the rest.
+
+Reply with ONLY JSON:
+{"name": "...", "summary": "...",
+ "diagrams": [{"title": "...", "prompt": "...", "style": "aws", "why": "..."}],
+ "reports": [{"type": "architecture", "title": "..."}]}"""
+
+
+MAX_DIAGRAMS = 8
+MAX_REPORTS = 3
+DOC_BUDGET = int(os.getenv('AZURE_OPENAI_PLAN_DOC_CHARS', '48000'))
+
+
+def _report_type_ids():
+    """The report types this build can actually write, from the one JSON file
+    that defines them - not a copy. describe_diagram.py already loads it."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import describe_diagram                      # noqa: PLC0415 - deliberate
+    return describe_diagram.REPORT_TYPES
+
+
+def project_plan(payload):
+    """Propose a project - N diagrams and the reports - from a document.
+
+    Nothing here generates a diagram. The plan is cheap: one model call, whose
+    result the user accepts, refines or dismisses. Generating first would bill
+    the subscription for renders of a proposal that may be thrown away.
+
+    Every style and report type the model returns is checked against what this
+    build can render, because the user is being offered a button that will act
+    on it. An unknown style would fail at argparse AFTER they accepted.
+    """
+    text = (payload.get('text') or '').strip()
+    if not text:
+        return {'name': '', 'summary': '', 'diagrams': [], 'reports': [],
+                'note': 'There was no readable text in that document.'}
+
+    styles, _themes = _catalogue()
+    types = _report_type_ids()
+    type_ids = sorted(types.keys())
+
+    # The document can be far longer than the context budget. Take the head,
+    # which is where a design document states what it is, and say so plainly
+    # rather than letting the model pretend it read all of it.
+    doc = text[:DOC_BUDGET]
+    clipped = len(text) > DOC_BUDGET
+
+    parts = [
+        'Diagram styles: ' + ', '.join(styles),
+        'Report types: ' + ', '.join(type_ids),
+    ]
+    if clipped:
+        parts.append('NOTE: this is the first part of a longer document.')
+
+    # Refining re-reads the document rather than working from the plan alone, so
+    # a change like "add one for the auth path" can name real components instead
+    # of inventing them from the previous titles.
+    previous = payload.get('previous')
+    instruction = str(payload.get('instruction') or '').strip()[:2000]
+    if previous and instruction:
+        parts.append('\nPREVIOUS PLAN:\n' + json.dumps(previous)[:12000])
+        parts.append('\nINSTRUCTION: ' + instruction)
+    elif instruction:
+        parts.append('\nThe person also said: ' + instruction)
+
+    parts.append('\nDOCUMENT:\n' + doc)
+    data = ask(PLAN_PROMPT, '\n'.join(parts))
+    if not isinstance(data, dict):
+        return {'name': '', 'summary': '', 'diagrams': [], 'reports': [],
+                'note': 'The model did not return a plan.'}
+
+    style_set = set(styles)
+    diagrams = []
+    for raw in (data.get('diagrams') or [])[:MAX_DIAGRAMS]:
+        if not isinstance(raw, dict):
+            continue
+        title = str(raw.get('title') or '').strip()
+        prompt = str(raw.get('prompt') or '').strip()
+        if not title or not prompt:
+            continue
+        style = str(raw.get('style') or '').strip()
+        if style not in style_set:
+            # A style this build cannot render would fail at argparse after the
+            # user accepted the plan. Fall back rather than drop the diagram.
+            style = 'aws' if 'aws' in style_set else sorted(style_set)[0]
+        diagrams.append({
+            'title': title[:120],
+            'prompt': prompt[:1200],
+            'style': style,
+            'why': str(raw.get('why') or '').strip()[:300],
+        })
+
+    reports = []
+    seen_types = set()
+    for raw in (data.get('reports') or [])[:MAX_REPORTS]:
+        if not isinstance(raw, dict):
+            continue
+        rtype = str(raw.get('type') or '').strip()
+        if rtype not in types or rtype in seen_types:
+            continue
+        seen_types.add(rtype)
+        reports.append({
+            'type': rtype,
+            'title': (str(raw.get('title') or '').strip()
+                      or types[rtype].get('title') or rtype)[:120],
+        })
+    if diagrams and not reports:
+        # A project with diagrams and no report is a plan the user cannot act
+        # on in full; architecture is the type that fits any system.
+        fallback = 'architecture' if 'architecture' in types else type_ids[0]
+        reports = [{'type': fallback,
+                    'title': types[fallback].get('title') or fallback}]
+
+    out = {
+        'name': str(data.get('name') or '').strip()[:120],
+        'summary': str(data.get('summary') or '').strip()[:1200],
+        'diagrams': diagrams,
+        'reports': reports,
+    }
+    if clipped:
+        out['note'] = ('Only the first %d characters of that document were read.'
+                       % DOC_BUDGET)
+    if not diagrams:
+        out.setdefault(
+            'note',
+            'Nothing in that document looked like a system worth drawing.')
+    return out
+
+
 MODES = {
     'diagram-options': diagram_options,
     'diagram-revise': diagram_revise,
     'report-edit': report_edit,
     'data-suggest': data_suggest,
     'report-compose': report_compose,
+    'project-plan': project_plan,
 }
 
 

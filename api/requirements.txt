@@ -9,3 +9,8 @@ Pillow==10.2.0
 
 # For Mermaid/PlantUML subprocess management
 # (PlantUML and Mermaid are installed via apt/npm, not pip)
+
+# Reading uploaded design documents (scripts/read_document.py).
+# BSD-3, no dependencies of its own. DOCX, HTML, Markdown and plain text
+# are read without a library; only PDF needs one.
+pypdf==7.4.2

@@ -1,13 +1,18 @@
 // main.js - Main JavaScript for Cloudstrucc Diagram Generator
 
-// Navbar scroll effect
-window.addEventListener('scroll', function() {
-    const navbar = document.querySelector('.navbar');
-    if (window.scrollY > 50) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
+// Header scroll effect.
+//
+// This looked for `.navbar` until the aegis rebuild renamed it `.ag-header`,
+// and threw on every scroll event on every page for want of a null check. It is
+// also pointless work on a sticky header, so the lookup happens once.
+document.addEventListener('DOMContentLoaded', function() {
+    const header = document.querySelector('.ag-header');
+    if (!header) return;
+    const onScroll = function() {
+        header.classList.toggle('scrolled', window.scrollY > 50);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 });
 
 // Auto-dismiss alerts after 5 seconds
@@ -95,7 +100,18 @@ function showToast(message, type = 'info') {
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     `;
     
-    document.getElementById('toast-container').appendChild(toast);
+    // No view has ever had a #toast-container, so this threw for anything that
+    // called it. The container is made on demand rather than required of every
+    // layout.
+    let host = document.getElementById('toast-container');
+    if (!host) {
+        host = document.createElement('div');
+        host.id = 'toast-container';
+        host.className = 'toast-container position-fixed top-0 end-0 p-3';
+        host.style.zIndex = '1080';
+        document.body.appendChild(host);
+    }
+    host.appendChild(toast);
     
     setTimeout(() => {
         const bsAlert = new bootstrap.Alert(toast);

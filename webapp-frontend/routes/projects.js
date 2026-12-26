@@ -13,6 +13,7 @@ const { ensureAuthenticated } = require('../middleware/auth');
 const Project = require('../models/Project');
 const Diagram = require('../models/Diagram');
 const Report = require('../models/Report');
+const { reconcileAll } = require('../services/diagramStatus');
 
 const router = express.Router();
 
@@ -107,6 +108,23 @@ router.post('/', ensureAuthenticated, async (req, res) => {
 
 /* ------------------------------------------------------------ one project */
 
+/* Reports proposed when this project was imported from a document. Stored as
+ * JSON text; bad JSON means the project simply has no plan, never a 500. */
+function parsePlanned(raw) {
+  if (!raw) return [];
+  try {
+    const list = JSON.parse(raw);
+    return Array.isArray(list)
+      ? list.filter(r => r && r.type).map(r => ({
+          type: String(r.type).slice(0, 40),
+          title: String(r.title || r.type).slice(0, 120)
+        })).slice(0, 3)
+      : [];
+  } catch (err) {
+    return [];
+  }
+}
+
 router.get('/:id', ensureAuthenticated, async (req, res) => {
   try {
     const project = await Project.findOne({ _id: req.params.id, user: req.user._id });
@@ -116,8 +134,13 @@ router.get('/:id', ensureAuthenticated, async (req, res) => {
     }
 
     const mine = await Diagram.find({ user: req.user._id }).sort({ createdAt: -1 });
-    const inProject = mine.filter(d => d.project === project._id);
     const available = mine.filter(d => !d.project);
+
+    // Catch the project's diagrams up with the API before rendering. Generation
+    // is asynchronous and this page is where someone lands after importing a
+    // document, so without this the diagrams would read 'generating' however
+    // long ago the render actually finished.
+    const inProject = await reconcileAll(mine.filter(d => d.project === project._id));
 
     const reports = await Report.find({ user: req.user._id, project: project._id })
       .sort({ createdAt: -1 });
@@ -132,7 +155,8 @@ router.get('/:id', ensureAuthenticated, async (req, res) => {
         name: project.name,
         description: project.description,
         client: project.client,
-        createdAt: project.createdAt
+        createdAt: project.createdAt,
+        plannedReports: parsePlanned(project.plannedReports)
       },
       diagrams: inProject.map(d => ({
         id: d._id,
@@ -140,8 +164,15 @@ router.get('/:id', ensureAuthenticated, async (req, res) => {
         style: d.style,
         hasGraph: !!d.graphData,
         imageUrl: d.imageUrl,
+        status: d.status,
+        pending: d.status === 'generating' || d.status === 'deferred',
+        failed: d.status === 'failed',
+        statusMessage: d.statusMessage || d.error || '',
         createdAt: d.createdAt
       })),
+      // True while any diagram is still rendering, so the page can refresh
+      // itself instead of leaving a stale list on screen.
+      anyPending: inProject.some(d => d.status === 'generating' || d.status === 'deferred'),
       available: available.map(d => ({
         id: d._id, title: d.title, hasGraph: !!d.graphData
       })),

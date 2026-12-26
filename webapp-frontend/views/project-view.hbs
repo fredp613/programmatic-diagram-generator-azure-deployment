@@ -22,15 +22,40 @@
             <li>
               <a href="/diagrams/view/{{this.id}}">{{this.title}}</a>
               <span class="rp-tag rp-tag-quiet">{{this.style}}</span>
-              {{#unless this.hasGraph}}
+              {{#if this.pending}}
+                <span class="rp-tag rp-tag-work" title="{{this.statusMessage}}">rendering&hellip;</span>
+              {{else if this.failed}}
+                <span class="rp-warn" title="{{this.statusMessage}}">failed</span>
+              {{else unless this.hasGraph}}
                 <span class="rp-warn" title="Generated before interactive diagrams existed">no graph</span>
-              {{/unless}}
+              {{/if}}
               <button class="rp-link-btn" data-remove="{{this.id}}">Remove</button>
             </li>
           {{/each}}
         </ul>
       {{else}}
         <p class="rp-muted">No diagrams yet. Add one below.</p>
+      {{/if}}
+
+      {{#if project.plannedReports.length}}
+        <div class="rp-planned">
+          <h3 class="rp-planned__h">Proposed when this was imported</h3>
+          <ul class="rp-planned__list">
+            {{#each project.plannedReports}}
+              <li>
+                <span>{{this.title}}</span>
+                <span class="rp-tag rp-tag-quiet">{{this.type}}</span>
+              </li>
+            {{/each}}
+          </ul>
+          <p class="rp-muted rp-planned__note">
+            {{#if anyPending}}
+              Produce these from the report form below once the diagrams have finished rendering.
+            {{else}}
+              Produce these from the report form below.
+            {{/if}}
+          </p>
+        </div>
       {{/if}}
 
       {{#if available.length}}
@@ -161,3 +186,19 @@
   }
 })();
 </script>
+
+{{#if anyPending}}
+<script>
+  /* Generation is asynchronous and the server reconciles on load, so the page
+     just reloads while anything is still rendering. A WebSocket here would be a
+     second progress channel for a list that changes a handful of times. */
+  (function () {
+    var tries = 0;
+    var tick = setInterval(function () {
+      if (++tries > 40) return clearInterval(tick);   // ~6 minutes, then stop
+      if (document.visibilityState === 'hidden') return;
+      window.location.reload();
+    }, 9000);
+  })();
+</script>
+{{/if}}

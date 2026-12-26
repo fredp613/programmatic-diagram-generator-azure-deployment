@@ -13,6 +13,12 @@ const Project = defineModel({
     name: { type: String, required: true, trim: true },
     description: { type: String, default: '' },
     client: { type: String, default: '' },      // who the work is for, shown on report covers
+    // Reports proposed when this project was imported from a document, as JSON:
+    // [{type, title}]. They are not Report rows yet, because a Report can only
+    // be 'generating', 'completed' or 'failed' - and one that says it is
+    // generating while nothing generates it spins for ever. The project page
+    // offers these to produce once their diagrams have finished.
+    plannedReports: { type: String, default: null },
     createdAt: { type: Date, default: () => new Date() },
     updatedAt: { type: Date, default: () => new Date() }
   },

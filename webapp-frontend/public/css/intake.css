@@ -1,0 +1,144 @@
+/* The document-import page. Tokens only, so it reads in both themes. */
+
+.sdd-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--ag-line);
+  margin: -4px 0 22px;
+}
+.sdd-tab {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 10px 16px;
+  font: 550 14px/1 var(--ag-sans);
+  color: var(--ag-ink-2);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.sdd-tab:hover { color: var(--ag-ink); }
+.sdd-tab.is-active { color: var(--ag-brand); border-bottom-color: var(--ag-brand); }
+.sdd-tab:focus-visible { outline: 2px solid var(--ag-brand); outline-offset: -2px; }
+
+.sdd-label {
+  display: block;
+  font: 600 11.5px/1 var(--ag-display, var(--ag-sans));
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ag-ink-3);
+  margin-bottom: 8px;
+}
+.sdd-hint { margin: 8px 0 0; }
+
+.sdd-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ag-line);
+}
+
+.sdd-error {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-color: var(--ag-bad, #b3261e);
+  color: var(--ag-bad, #b3261e);
+  font: 500 14px/1.5 var(--ag-sans);
+}
+
+/* ---- the proposal ---- */
+.sdd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+.sdd-item { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.sdd-item__head { display: flex; align-items: baseline; gap: 10px; }
+.sdd-item__n {
+  flex: none;
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: var(--ag-brand-soft, rgba(15,117,188,.12));
+  color: var(--ag-brand);
+  font: 600 12px/1 var(--ag-sans);
+}
+.sdd-item__title {
+  margin: 0;
+  font: 700 17px/1.25 var(--ag-display, var(--ag-sans));
+  color: var(--ag-ink);
+}
+.sdd-item__why { margin: 0; font: 400 14px/1.55 var(--ag-sans); color: var(--ag-ink-2); }
+
+.sdd-chip {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1px solid var(--ag-line);
+  border-radius: 999px;
+  font: 500 12px/1.4 var(--ag-mono, var(--ag-sans));
+  color: var(--ag-ink-2);
+  background: var(--ag-bg);
+}
+
+.sdd-item__prompt summary {
+  cursor: pointer;
+  font: 500 13px/1.4 var(--ag-sans);
+  color: var(--ag-ink-3);
+}
+.sdd-item__prompt summary:hover { color: var(--ag-brand); }
+.sdd-item__prompt p {
+  margin: 10px 0 0;
+  padding: 12px;
+  background: var(--ag-bg);
+  border: 1px solid var(--ag-line);
+  border-radius: 8px;
+  font: 400 13px/1.6 var(--ag-sans);
+  color: var(--ag-ink-2);
+  white-space: pre-wrap;
+}
+
+.sdd-item__drop {
+  align-self: flex-start;
+  margin-top: auto;
+  appearance: none;
+  border: 1px solid var(--ag-line);
+  background: var(--ag-surface);
+  color: var(--ag-ink-3);
+  border-radius: 6px;
+  padding: 6px 11px;
+  font: 500 13px/1 var(--ag-sans);
+  cursor: pointer;
+}
+.sdd-item__drop:hover { color: var(--ag-bad, #b3261e); border-color: var(--ag-bad, #b3261e); }
+
+.sdd-reports { margin-top: 18px; }
+.sdd-report-list { list-style: none; margin: 0; padding: 0; }
+.sdd-report-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ag-line);
+  font: 400 15px/1.4 var(--ag-sans);
+  color: var(--ag-ink);
+}
+.sdd-report-list li:last-child { border-bottom: 0; }
+
+.sdd-decide__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sdd-refine { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ag-line); }
+.sdd-refine__row { display: flex; gap: 10px; }
+.sdd-refine__row input { flex: 1; }
+
+@media (max-width: 640px) {
+  .sdd-grid { grid-template-columns: 1fr; }
+  .sdd-refine__row { flex-direction: column; }
+}

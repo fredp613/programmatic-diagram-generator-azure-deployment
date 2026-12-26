@@ -228,3 +228,38 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
 - Running the API locally needs **`az` on its PATH**: `DefaultAzureCredential`
   shells out to it, and without it every model call fails with "failed to
   retrieve a token".
+- **Starting from a document** is `webapp-frontend/routes/intake.js` + `views/intake.hbs`
+  + `public/js/intake.js`, over `api/scripts/read_document.py` (fetch and extract)
+  and the `project-plan` mode in `assist.py`. A URL, an upload or pasted text
+  becomes a *plan* — N diagram briefs and the reports — which the user accepts,
+  refines by chat, or dismisses. **`/propose` never generates; only `/accept`
+  queues renders**, because N renders for a proposal that gets thrown away bills
+  the subscription for nothing.
+- **`read_document.py` validates the address the socket actually connected to**
+  (`getpeername()`), before the TLS handshake and on every redirect hop — not the
+  hostname, and not a resolved address, because DNS can answer publicly for the
+  check and privately a moment later. The container holds a managed identity that
+  Azure's metadata endpoint hands a token to, so a server-side fetch of an
+  attacker-chosen URL is credential theft, not just an open proxy. Redirects are
+  followed by hand for the same reason.
+- **A `.decode('utf-8', 'replace')` never fails**, so binary came back as a wall of
+  U+FFFD and was sent to the model as somebody's design doc. `_looks_like_text()`
+  rejects it; a legitimately symbol-heavy document still passes.
+- **Planned reports live on the Project as JSON (`plannedReports`), not as `Report`
+  rows.** `Report.status` is only `generating | completed | failed` — a placeholder
+  would claim work was under way with nothing doing it, spinning for ever.
+- **The project page reconciles its own diagrams** (`services/diagramStatus.js`).
+  Generation is async and the webapp record only catches up when something asks;
+  that used to be the generator page's poll alone, so any diagram whose page was
+  closed — every diagram the document import creates — sat on `generating` for ever
+  though the render had finished. It also refreshes itself while any are pending.
+- **Enqueue and status reconciliation are shared services**
+  (`services/enqueueDiagram.js`, `services/diagramStatus.js`), not copies in each
+  route: the status endpoint matches on the request id the enqueue sets, so a second
+  copy would drift into diagrams that never reconcile. The old enqueue also logged
+  the first ten characters of `SERVICE_ACCOUNT_KEY` on every generation.
+- **`main.js` looked for `.navbar`** — renamed `.ag-header` by the aegis rebuild —
+  with no null check, so *every scroll event on every page* threw. `showToast()`
+  likewise appended to a `#toast-container` that no view has ever had. A
+  `querySelector(...).foo` with no guard is the shape to watch for.
+

@@ -10,85 +10,9 @@ const fetch = require('node-fetch');
 
 // webapp/routes/diagrams.js - Updated with Service Account Auth
 
-async function callPythonAPI(options) {
-    const apiUrl = process.env.API_URL || 'https://api-cloudstrucc-unique.azurewebsites.net';
-    const serviceKey = process.env.SERVICE_ACCOUNT_KEY;
-    
-    // Validation
-    if (!serviceKey) {
-        throw new Error('SERVICE_ACCOUNT_KEY not configured. Please set it in Azure Portal.');
-    }
-    
-    console.log('🔐 Preparing API call:', {
-        url: apiUrl,
-        hasServiceKey: !!serviceKey,
-        serviceKeyLength: serviceKey?.length,
-        serviceKeyPreview: serviceKey?.substring(0, 10) + '...',
-        timestamp: new Date().toISOString()
-    });
-    
-    const fullUrl = `${apiUrl}/api/diagram/generate`;
-    
-    const requestBody = {
-        prompt: options.prompt,
-        format: options.format,
-        diagramType: 'python',
-        style: options.style,
-        theme: options.theme,
-        quality: options.quality,
-        drawioNative: options.drawioNative || false,
-        request_id: options.requestId
-    };
-    
-    console.log('📤 Request details:', {
-        url: fullUrl,
-        bodyKeys: Object.keys(requestBody),
-        prompt: requestBody.prompt?.substring(0, 50) + '...'
-    });
-    
-    try {
-        const response = await fetch(fullUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Service-Key': serviceKey  // ⚠️ SERVICE ACCOUNT AUTH
-            },
-            body: JSON.stringify(requestBody)
-        });
-        
-        console.log('📥 Response received:', {
-            status: response.status,
-            ok: response.ok,
-            statusText: response.statusText
-        });
-        
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error('❌ API Error:', {
-                status: response.status,
-                error: errorText
-            });
-            throw new Error(`API returned ${response.status}: ${errorText}`);
-        }
-        
-        const result = await response.json();
-        
-        console.log('✅ API Response parsed:', {
-            success: result.success,
-            hasRequestId: !!result.requestId,
-            requestId: result.requestId
-        });
-        
-        return result;
-        
-    } catch (error) {
-        console.error('❌ API call failed:', {
-            message: error.message,
-            stack: error.stack
-        });
-        throw error;
-    }
-}
+// Enqueueing lives in services/enqueueDiagram.js so the document-import flow
+// uses exactly this path; see the note there.
+const callPythonAPI = require('../services/enqueueDiagram').enqueueDiagram;
 
 
 // Generator Page
@@ -198,60 +122,10 @@ router.post('/generate', async (req, res) => {
 
 // Fetch a request's status from the diagram API (no auth required on that endpoint;
 // service key is sent for consistency).
-async function callPythonAPIStatus(apiRequestId) {
-    const apiUrl = process.env.API_URL || 'https://api-cloudstrucc-unique.azurewebsites.net';
-    const serviceKey = process.env.SERVICE_ACCOUNT_KEY;
-    const resp = await fetch(`${apiUrl}/api/diagram/status/${apiRequestId}`, {
-        method: 'GET',
-        headers: serviceKey ? { 'X-Service-Key': serviceKey } : {}
-    });
-    if (resp.status === 404) return null;
-    if (!resp.ok) throw new Error(`API status ${resp.status}`);
-    return resp.json();
-}
+// Status reconciliation lives in services/diagramStatus.js so the project page
+// can reconcile its own diagrams too; see the note there.
+const { reconcileDiagram } = require('../services/diagramStatus');
 
-// Reconcile a not-yet-terminal diagram against the API's queue record, persisting any
-// completed / failed / progress state back into our Diagram document.
-async function reconcileDiagram(diagram) {
-    if (!diagram || !diagram.apiRequestId) return diagram;
-    if (diagram.status === 'completed' || diagram.status === 'failed') return diagram;
-
-    let apiStatus;
-    try {
-        apiStatus = await callPythonAPIStatus(diagram.apiRequestId);
-    } catch (err) {
-        console.log('   ⚠️ API status fetch failed (will retry next poll):', err.message);
-        return diagram;
-    }
-    if (!apiStatus) return diagram; // not persisted on the API yet
-
-    if (apiStatus.status === 'completed') {
-        const update = {
-            imageData: apiStatus.result,
-            graphData: apiStatus.graph ? JSON.stringify(apiStatus.graph) : null,
-            drawioXml: apiStatus.drawioXml,
-            svgData: apiStatus.svgData,
-            code: apiStatus.code,
-            status: 'completed',
-            progress: 100,
-            statusMessage: null
-        };
-        return Diagram.findByIdAndUpdate(diagram._id, update, { new: true });
-    }
-
-    if (apiStatus.status === 'failed') {
-        return Diagram.findByIdAndUpdate(diagram._id,
-            { status: 'failed', error: apiStatus.error || 'Generation failed' }, { new: true });
-    }
-
-    // Still queued / deferred / generating — sync status + progress for the UI.
-    const mappedStatus = apiStatus.status === 'deferred' ? 'deferred' : 'generating';
-    return Diagram.findByIdAndUpdate(diagram._id, {
-        status: mappedStatus,
-        progress: (typeof apiStatus.progress === 'number') ? apiStatus.progress : diagram.progress,
-        statusMessage: apiStatus.message || diagram.statusMessage
-    }, { new: true });
-}
 
 // Check Diagram Status (API) - FIXED VERSION
 router.get('/status/:diagramId', ensureAuthenticated, async (req, res) => {
