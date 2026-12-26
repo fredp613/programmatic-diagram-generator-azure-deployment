@@ -167,6 +167,7 @@ app.use((req, res, next) => {
 app.use('/', require('./routes/index'));
 app.use('/auth', require('./routes/auth'));
 app.use('/diagrams', require('./routes/diagrams'));
+app.use('/reports', require('./routes/reports'));
 
 // 404 Handler
 app.use((req, res) => {

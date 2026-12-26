@@ -11,6 +11,7 @@ const QueueManager = require('./services/queueManager');
 const { authenticate, rateLimit, authenticateServiceAccount } = require('./middleware/auth');
 const diagramRoutes = require('./routes/diagram');
 const adminRoutes = require('./routes/admin');
+const reportRoutes = require('./routes/report');
 const GenerationWindow = require('./services/generationWindow');
 // const PythonDiagramGenerator = require('./services/pythonDiagramGenerator'); // Not needed - using Python script directly
 
@@ -252,6 +253,7 @@ class DiagramAPIServer {
     // );
     this.app.use('/api/diagram', diagramRoutes);
     this.app.use('/api/admin', adminRoutes);
+    this.app.use('/api/report', reportRoutes);
     // 404 handler
     this.app.use((req, res) => {
       res.status(404).json({

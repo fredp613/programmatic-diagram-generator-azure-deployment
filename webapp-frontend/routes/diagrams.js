@@ -228,6 +228,7 @@ async function reconcileDiagram(diagram) {
     if (apiStatus.status === 'completed') {
         const update = {
             imageData: apiStatus.result,
+            graphData: apiStatus.graph ? JSON.stringify(apiStatus.graph) : null,
             drawioXml: apiStatus.drawioXml,
             svgData: apiStatus.svgData,
             code: apiStatus.code,

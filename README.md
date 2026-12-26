@@ -492,6 +492,40 @@ If you find this project useful, please consider giving it a star ⭐
 
 **Built with ❤️ by [Cloudstrucc](https://cloudstrucc.com)**
 
+## Interactive diagrams and reports
+
+Every diagram now comes back twice: as the PNG it always was, and as a structured
+graph — nodes, edges, clusters, positions and brand icons — exported straight from
+the graphviz layout that drew the picture. The graph is what makes the rest possible.
+
+**Interactive view.** On a diagram's page, the *Interactive* tab renders the same
+drawing in SVG with D3: drag any component and its connections follow, scroll to
+zoom, and click a legend entry to dim everything that isn't that kind of thing. The
+layout is graphviz's, not a force simulation, so it opens looking exactly like the
+PNG and only moves when you move it.
+
+**Reports.** `/reports` turns a diagram into a written document. The model is given
+the diagram's real structure and writes an executive summary, a multi-paragraph
+narrative of what the thing does and how a request travels through it, a purpose for
+each zone, the key flows step by step, risks, and — for *every single component on
+the canvas* — its role, what it does in this system, its responsibilities and what to
+watch. Five report types are available: Architecture Overview, Build Book, System
+Design Guide, Security Review and Operations Runbook.
+
+Every word is editable in place, and the diagram inside the report is live: the
+layout you leave it in is the layout the report opens with.
+
+**Three ways out:**
+
+| Format | What you get |
+| --- | --- |
+| HTML | One self-contained file. D3, the renderer, the graph and every icon are inlined, so it stays interactive opened from a USB stick with no network. |
+| PDF | The same document printed — `@media print` paginates it, so no headless browser is needed on the server. |
+| Word | A real `.docx` with styled headings, bullet lists and a generated table of contents. The diagram is embedded as the PNG, since Word cannot run the interactive view. |
+
+Diagrams generated before this existed have no graph, so they can't be reported on
+until they're regenerated; the UI says so rather than producing an empty document.
+
 ## Styles and themes
 
 `--style` picks the icon set. Every value below is backed by a module of the

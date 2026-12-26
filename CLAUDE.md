@@ -21,6 +21,10 @@ side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp*
   — see [`api/docs/GENERATION-WINDOW.md`](./api/docs/GENERATION-WINDOW.md).
 - Auth + rate limit: `api/middleware/auth.js` (JWT **and** service-account key).
 - Render engine: `api/scripts/generate_diagram.py`, `api/scripts/drawio_native_generator.py`.
+- Interactive diagrams + reports: `api/scripts/graph_export.py` (graphviz `-Tjson` → nodes,
+  edges, clusters, inlined icons), `api/scripts/describe_diagram.py` (the prose),
+  `api/routes/report.js`, `webapp-frontend/services/reportBuilder.js` (standalone HTML) and
+  `services/docxBuilder.js` (Word), rendered by `public/js/diagram-view.js` (D3).
 - Storage: **SQLite**, not Mongo. `api/db/sqlite.js` is a Mongo-compatible document
   store (so service call sites were left intact); the webapp adds `webapp-frontend/db/model.js`
   (a Mongoose-shaped Model/Document layer) and `db/SqliteSessionStore.js`.
@@ -40,8 +44,10 @@ side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp*
   a missing role assignment, not a missing key.
 - **`gpt-5-nano` is a reasoning model.** It spends (billed) completion tokens on hidden reasoning
   before emitting code, counted against `max_completion_tokens`. `AZURE_OPENAI_REASONING_EFFORT`
-  defaults to `minimal` (measured 0 reasoning tokens, vs 1088 for `low`). Empty output almost
-  always means reasoning ate the budget.
+  defaults to **`low`**: `minimal` spends 0 reasoning tokens but emitted invalid Python
+  (`logs >> backup Edge()`), so it is not worth the saving. Empty output almost always means
+  reasoning ate the budget. Report prose has its own, larger budget
+  (`AZURE_OPENAI_REPORT_MAX_TOKENS`, default 16000).
 - **`VALID_CLASSES` in `generate_diagram.py` is fed to the model verbatim** as "use ONLY these
   EXACT classes". Every name must exist in the installed `diagrams` package — ten did not, which
   made azure-styled diagrams fail their imports and silently fall back to generic. Verify before
@@ -50,6 +56,15 @@ side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp*
   prebuild loads and then *segfaults* (exit 139) when a database is opened.
 - **The deployed data is ephemeral.** SQLite lives on the App Service container filesystem,
   which is wiped on every restart/redeploy. See [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
+- **Interactive view and reports need `graphData`.** It is produced by the renderer and
+  carried through `queueManager` → the API status payload → the webapp's Diagram record.
+  Diagrams generated before it existed have none, and the UI must say so rather than
+  render an empty report.
+- **`Model.find(filter)` takes only a filter.** Sorting is chained — `.sort({ createdAt: -1 })`.
+  A second argument is silently ignored, so the rows come back unordered.
+- **Don't reuse an element id for a section and its canvas.** `CSDiagram.render()` clears the
+  element it is given; `querySelector('#diagram')` matched the enclosing `<section>` and wiped
+  its heading, toolbar and legend. The canvas is `#diagram-canvas`.
 - **`aggregate()` is intentionally unimplemented** in the SQLite shim — it throws. The old
   pipelines in `usageTracker.js` are plain SQL now.
 
@@ -103,3 +118,10 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   attacker-controlled.
 - `webapp-frontend/public/images/**` is deliberately exempt from the `*.png` ignore
   rule: those are source assets, not generated output.
+- The standalone report must stay self-contained: D3, the renderer, the graph and every
+  icon are inlined so it opens from a disk with no network. Don't swap any of them for a
+  CDN link.
+- Design tokens live in `webapp-frontend/public/css/aegis-tokens.css`, following
+  aegis-sa.io. Use the `--ag-*` variables rather than hex values, and keep every token
+  defined on bare `:root` — one declared only inside a media query is the classic
+  unreadable-page bug.

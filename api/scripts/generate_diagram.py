@@ -65,6 +65,8 @@ def _client():
 # APIManagement, KeyVault, DynamoDB, Glacier), which made the model emit imports
 # that raised ImportError, so azure-styled diagrams silently fell back to the
 # plain generic style. Verify against the library before adding to this list.
+import graph_export
+
 VALID_CLASSES = {
     'azure': {
         'compute': ['VM', 'AppServices', 'ContainerInstances', 'FunctionApps', 'AKS'],
@@ -627,8 +629,11 @@ def themed_primitives(theme):
     from diagrams import Diagram as _Diagram, Cluster as _Cluster, Edge as _Edge
     attrs = THEMES.get(theme) or {}
 
+    created = []
+
     class ThemedDiagram(_Diagram):
         def __init__(self, *args, **kwargs):
+            created.append(self)
             for key, kwarg in (('graph', 'graph_attr'), ('node', 'node_attr'), ('edge', 'edge_attr')):
                 merged = dict(kwargs.get(kwarg) or {})
                 merged.update(attrs.get(key, {}))
@@ -644,7 +649,7 @@ def themed_primitives(theme):
                 kwargs['graph_attr'] = merged
             super().__init__(*args, **kwargs)
 
-    return ThemedDiagram, ThemedCluster, _Edge
+    return ThemedDiagram, ThemedCluster, _Edge, created
 
 
 def execute_diagram_code(code, output_path, theme='default'):
@@ -652,8 +657,16 @@ def execute_diagram_code(code, output_path, theme='default'):
     exec_globals = {'__builtins__': __builtins__}
     
     try:
-        Diagram, Cluster, Edge = themed_primitives(theme)
+        Diagram, Cluster, Edge, created = themed_primitives(theme)
         exec_globals.update({'Diagram': Diagram, 'Cluster': Cluster, 'Edge': Edge})
+
+        # Record each node's Python class as it is built, so the interactive
+        # view and the legend can say "Lambda" rather than "lambda.png".
+        try:
+            graph_export.reset_recorder()
+            graph_export.install_node_recorder()
+        except Exception:
+            pass
         
         # Import modules based on what's in the code
         if 'diagrams.azure' in code:
@@ -693,7 +706,8 @@ def execute_diagram_code(code, output_path, theme='default'):
             if _saved_c4 is not None:
                 _c4.Cluster = _saved_c4
         print(f"DEBUG: Execution complete", file=sys.stderr)
-        return True
+        # The last Diagram opened is the drawing; graphviz has laid it out by now.
+        return created[-1] if created else None
         
     except Exception as e:
         print(f"DEBUG: Execution error: {e}", file=sys.stderr)
@@ -722,9 +736,10 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id, theme='de
         
         print(f"DEBUG: After filename injection:\n{code}\n", file=sys.stderr)
         
+        rendered = None
         try:
             print("Executing code...", file=sys.stderr)
-            execute_diagram_code(code, str(output_path), theme)
+            rendered = execute_diagram_code(code, str(output_path), theme)
         except Exception as exec_error:
             # Fallback to generic on execution failure
             print(f"Cloud-specific failed: {exec_error}, retrying with generic...", file=sys.stderr)
@@ -735,7 +750,7 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id, theme='de
                 code,
                 count=1
             )
-            execute_diagram_code(code, str(output_path), theme)
+            rendered = execute_diagram_code(code, str(output_path), theme)
         
         # Read generated image
         image_file = f"{output_path}.png"
@@ -748,10 +763,24 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id, theme='de
         
         with open(image_file, 'rb') as f:
             image_data = base64.b64encode(f.read()).decode('utf-8')
-        
+
+        # Structured graph for the interactive (D3) view and the report. Best
+        # effort: a diagram that rendered must still come back if this fails.
+        graph = None
+        if rendered is not None:
+            try:
+                graph = graph_export.build_graph(rendered, title=prompt, theme=theme)
+                if graph:
+                    print(f"DEBUG: graph exported: {len(graph['nodes'])} nodes, "
+                          f"{len(graph['edges'])} edges, {len(graph['clusters'])} clusters",
+                          file=sys.stderr)
+            except Exception as graph_error:
+                print(f"DEBUG: graph export failed: {graph_error}", file=sys.stderr)
+
         return {
             'success': True,
             'imageData': image_data,
+            'graph': graph,
             'xmlData': None,
             'metadata': {
                 'prompt': prompt,

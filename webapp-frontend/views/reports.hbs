@@ -1,0 +1,135 @@
+{{!-- Reports: pick a diagram, pick a report type, get a written document. --}}
+<div class="container py-4">
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Reports</h1>
+      <p class="text-muted mb-0">
+        A report is a diagram plus the words that explain it &mdash; every artifact
+        described, and a narrative of what the whole thing does.
+      </p>
+    </div>
+    <a href="/diagrams/generator" class="btn btn-outline-secondary">
+      <i class="bi bi-diagram-3 me-1"></i>New diagram
+    </a>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-light">
+      <strong>Generate a report</strong>
+    </div>
+    <div class="card-body">
+      {{#if hasEligible}}
+      <form method="POST" action="/reports/generate" id="report-form">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label" for="diagramId">Diagram</label>
+            <select class="form-select" id="diagramId" name="diagramId" required>
+              <option value="">Choose a diagram&hellip;</option>
+              {{#each diagrams}}
+                {{#if hasGraph}}
+                <option value="{{_id}}">{{title}} ({{style}})</option>
+                {{/if}}
+              {{/each}}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="reportType">Report type</label>
+            <select class="form-select" id="reportType" name="reportType">
+              {{#each reportTypes}}
+              <option value="{{id}}" data-blurb="{{blurb}}">{{name}}</option>
+              {{/each}}
+            </select>
+            <div class="form-text" id="type-blurb"></div>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100" id="report-submit">
+              <i class="bi bi-file-earmark-text me-1"></i>Generate
+            </button>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="instructions">
+              Anything specific to cover? <span class="text-muted">(optional)</span>
+            </label>
+            <textarea class="form-control" id="instructions" name="instructions" rows="2"
+              maxlength="4000"
+              placeholder="e.g. Focus on the data residency implications and call out anything that crosses a region boundary."></textarea>
+          </div>
+        </div>
+      </form>
+      {{else}}
+        <div class="text-center py-4">
+          <i class="bi bi-diagram-3 fs-1 text-muted d-block mb-2"></i>
+          <p class="mb-1"><strong>No diagram is ready to report on yet.</strong></p>
+          <p class="text-muted mb-3">
+            Reports are built from a diagram's structure, so you need a completed
+            diagram first. Diagrams made before interactive view existed need regenerating.
+          </p>
+          <a href="/diagrams/generator" class="btn btn-primary">Generate a diagram</a>
+        </div>
+      {{/if}}
+    </div>
+  </div>
+
+  <h2 class="h5 mb-3">Your reports</h2>
+
+  {{#if reports.length}}
+  <div class="row g-3">
+    {{#each reports}}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex align-items-start justify-content-between mb-2">
+            <span class="badge bg-primary-subtle text-primary-emphasis">{{typeName}}</span>
+            {{#if (eq status "generating")}}
+              <span class="badge bg-warning-subtle text-warning-emphasis">
+                <span class="spinner-border spinner-border-sm me-1" style="width:.65rem;height:.65rem"></span>Writing
+              </span>
+            {{/if}}
+            {{#if (eq status "failed")}}
+              <span class="badge bg-danger-subtle text-danger-emphasis">Failed</span>
+            {{/if}}
+          </div>
+          <h3 class="h6 mb-1">
+            <a href="/reports/{{_id}}" class="stretched-link text-decoration-none">{{title}}</a>
+          </h3>
+          <p class="text-muted small mb-3">{{createdAtText}}</p>
+          <div class="mt-auto"></div>
+        </div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+  {{else}}
+  <div class="card shadow-sm">
+    <div class="card-body text-center py-5 text-muted">
+      <i class="bi bi-file-earmark-text fs-1 d-block mb-2"></i>
+      No reports yet. Generate one above.
+    </div>
+  </div>
+  {{/if}}
+
+</div>
+
+<script>
+(function () {
+  var type = document.getElementById('reportType');
+  var blurb = document.getElementById('type-blurb');
+  if (type && blurb) {
+    function show() {
+      var opt = type.options[type.selectedIndex];
+      blurb.textContent = opt ? (opt.getAttribute('data-blurb') || '') : '';
+    }
+    type.addEventListener('change', show);
+    show();
+  }
+  var form = document.getElementById('report-form');
+  if (form) {
+    form.addEventListener('submit', function () {
+      var btn = document.getElementById('report-submit');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Starting&hellip;';
+    });
+  }
+})();
+</script>

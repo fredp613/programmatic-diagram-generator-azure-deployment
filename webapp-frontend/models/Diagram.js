@@ -25,6 +25,7 @@ const Diagram = defineModel({
     xmlData: { type: String, default: null },         // XML for drawio diagrams
     drawioXml: { type: String, default: null },       // Draw.io native XML
     svgData: { type: String, default: null },
+    graphData: { type: String, default: null },    // JSON: nodes/edges/clusters for the interactive view
     fileName: { type: String, default: null },
     requestId: { type: String, default: null },
     apiRequestId: { type: String, default: null },    // API's internal request id

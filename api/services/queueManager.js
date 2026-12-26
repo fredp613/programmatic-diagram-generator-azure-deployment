@@ -239,6 +239,9 @@ class QueueManager extends EventEmitter {
             await this.saveResultToDatabase(requestId, {
                 status: 'completed',
                 result: result.imageData,
+                // The structured graph behind the picture: it drives the
+                // interactive view and the report, so it travels with the PNG.
+                graph: result.graph || null,
                 drawioXml: result.drawioXml,
                 svgData: result.svgData,
                 code: result.code || result.python_code,
@@ -385,6 +388,8 @@ class QueueManager extends EventEmitter {
                 hasDrawioXml: !!result.drawioXml,
                 drawioXmlLength: result.drawioXml?.length || 0,
                 hasSvgData: !!result.svgData,
+                hasGraph: !!result.graph,
+                graphNodes: result.graph?.nodes?.length || 0,
                 format: result.format
             });
             
@@ -468,6 +473,7 @@ class QueueManager extends EventEmitter {
                     $set: {
                         status: data.status,
                         result: data.result,
+                        graph: data.graph,
                         drawioXml: data.drawioXml,  // NEW: Save Draw.io XML
                         svgData: data.svgData,      // NEW: Save SVG data
                         code: data.code,            // NEW: Save generated code
@@ -501,6 +507,7 @@ class QueueManager extends EventEmitter {
                         message: dbData.message || null,
                         deferred: dbData.status === 'deferred',
                         result: dbData.result,
+                        graph: dbData.graph || null,
                         drawioXml: dbData.drawioXml,  // NEW: Return Draw.io XML
                         svgData: dbData.svgData,      // NEW: Return SVG data
                         code: dbData.code,
