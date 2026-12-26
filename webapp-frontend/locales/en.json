@@ -60,7 +60,8 @@
     "mostPopular": "Most Popular",
     "freeTierOf": "{plan} tier",
     "queued": "Queued",
-    "writing": "writing…"
+    "writing": "writing…",
+    "stalled": "Stalled"
   },
   "auth": {
     "signInTitle": "Sign in",

@@ -431,4 +431,11 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   retried diagram stays one diagram and a report pointing at it keeps pointing
   at it; the alternative was retyping the prompt as a new diagram and losing the
   title, the project and its place in the list. The button is disabled in
-  flight, because a second click bills for a second render.
+  flight, because a second click bills for a second render. **Who gets the
+  button is decided in the route** (`canRetry`), not by status alone: a failed
+  render always, and one still waiting only after 15 minutes — far longer than
+  a render takes. Offering it during a normal render invites a duplicate on the
+  bill; never offering it strands the records a restart leaves behind, because
+  the API's queue is in memory and a status lookup for a forgotten request id
+  404s, which reconcile correctly leaves alone. Such a card is badged
+  **Stalled**, not "Generating…", so the badge and the button agree.

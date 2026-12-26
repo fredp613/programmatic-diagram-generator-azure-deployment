@@ -233,7 +233,28 @@ router.get('/my-diagrams', ensureAuthenticated, async (req, res) => {
     // a diagram whose generator tab was closed kept whatever status it had at
     // that moment — for ever. Five diagrams the business-hours gate had queued
     // still read "deferred" here hours after the renders had finished.
-    const diagrams = await reconcileAll(rows);
+    const reconciled = await reconcileAll(rows);
+
+    // Who gets a "Try again" button. A failed render, always. A render still
+    // waiting, only once it has been waiting far longer than one takes —
+    // because a diagram that is genuinely in flight would otherwise invite a
+    // second click, and a second click is a second render on the bill. The
+    // stranded case is real though: the API's queue is in memory, so a restart
+    // drops it and leaves a record waiting on a request id nobody holds any
+    // more. Reconcile cannot rescue those — a status lookup for a forgotten id
+    // 404s and it leaves the record alone — so without a stale window they
+    // would wait for ever.
+    const STALE_MS = 15 * 60 * 1000;
+    const now = Date.now();
+    const diagrams = reconciled.map(d => {
+      const started = new Date(d.updatedAt || d.createdAt || 0).getTime();
+      const waited = now - started;
+      const plain = typeof d.toObject === 'function' ? d.toObject() : d;
+      return Object.assign({}, plain, {
+        canRetry: d.status === 'failed'
+          || ((d.status === 'generating' || d.status === 'deferred') && waited > STALE_MS)
+      });
+    });
 
     const total = await Diagram.countDocuments({ user: req.user._id });
     const pages = Math.ceil(total / limit);

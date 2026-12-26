@@ -60,7 +60,8 @@
     "mostPopular": "Le plus populaire",
     "freeTierOf": "forfait {plan}",
     "queued": "En file d’attente",
-    "writing": "écriture…"
+    "writing": "écriture…",
+    "stalled": "Bloqué"
   },
   "auth": {
     "signInTitle": "Connexion",

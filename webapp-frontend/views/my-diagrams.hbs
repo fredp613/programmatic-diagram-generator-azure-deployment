@@ -27,6 +27,12 @@
                             <span class="badge bg-secondary">{{this.quality}}</span>
                             {{#if (eq this.status 'completed')}}
                             <span class="badge bg-success">{{t 'common.completed'}}</span>
+                            {{else if (eq this.status 'failed')}}
+                            <span class="badge bg-danger">{{t 'common.failed'}}</span>
+                            {{else if this.canRetry}}
+                            {{!-- waiting far longer than a render takes: say so,
+                                  rather than show a spinner next to a Try again button --}}
+                            <span class="badge bg-warning">{{t 'common.stalled'}}</span>
                             {{else if (eq this.status 'generating')}}
                             <span class="badge bg-warning">{{t 'common.generating'}}</span>
                             {{else if (eq this.status 'deferred')}}
@@ -38,12 +44,12 @@
                             {{/if}}
                         </div>
                         <div class="d-flex gap-2">
-                            {{#if (eq this.status 'completed')}}
-                            <a href="/diagrams/view/{{this._id}}" class="btn btn-primary btn-sm flex-grow-1">{{t 'diagrams.view'}}</a>
-                            {{else}}
+                            {{#if this.canRetry}}
                             <a href="/diagrams/view/{{this._id}}" class="btn btn-outline-secondary btn-sm">{{t 'diagrams.view'}}</a>
                             <button type="button" class="btn btn-primary btn-sm flex-grow-1 js-retry"
                                     data-retry-url="/diagrams/{{this._id}}/retry">{{t 'diagrams.retry'}}</button>
+                            {{else}}
+                            <a href="/diagrams/view/{{this._id}}" class="btn btn-primary btn-sm flex-grow-1">{{t 'diagrams.view'}}</a>
                             {{/if}}
                             <button type="button" class="btn btn-sm btn-danger-quiet"
                                     title="{{t 'del.deleteDiagram'}}"
