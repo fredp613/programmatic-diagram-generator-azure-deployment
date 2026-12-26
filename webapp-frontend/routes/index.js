@@ -3,8 +3,13 @@ const express = require('express');
 const router = express.Router();
 const { ensureAuthenticated } = require('../middleware/auth');
 
-// Landing Page
+// Landing Page. Signed-in visitors go straight to their dashboard rather than
+// the marketing page, which only offers them "Get Started".
 router.get('/', (req, res) => {
+  if (req.isAuthenticated && req.isAuthenticated()) {
+    return res.redirect('/dashboard');
+  }
+
   res.render('home', {
     title: 'AI-Powered Architecture Diagrams - CloudStrucc',
     layout: 'main',
