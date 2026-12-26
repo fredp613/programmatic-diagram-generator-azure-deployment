@@ -76,7 +76,7 @@
                 <div class="row g-4">
                     {{#each recentDiagrams}}
                     <div class="col-md-4">
-                        <div class="card h-100" style="border: 2px solid #f0f0f0; border-radius: 10px;">
+                        <div class="card h-100" style="border: 2px solid var(--ag-line); border-radius: 10px;">
                             <div class="card-body">
                                 <h5 class="card-title">{{this.title}}</h5>
                                 <p class="card-text text-muted">{{truncate this.prompt 100}}</p>
@@ -104,7 +104,7 @@
                 </div>
                 {{else}}
                 <div class="text-center py-5">
-                    <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                    <i class="bi bi-inbox" style="font-size: 4rem; color: var(--ag-subtle);"></i>
                     <p class="text-muted mt-3">No diagrams yet. Create your first one!</p>
                     <a href="/diagrams/generator" class="btn btn-primary-hero mt-2">
                         <i class="bi bi-plus-circle me-2"></i>Generate Diagram

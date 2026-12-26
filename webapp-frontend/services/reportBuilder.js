@@ -24,9 +24,46 @@ function readAsset(rel) {
   }
 }
 
+function readAssetBase64(rel) {
+  try {
+    return fs.readFileSync(path.join(PUBLIC, rel)).toString('base64');
+  } catch (err) {
+    return '';
+  }
+}
+
 const D3_SOURCE = readAsset('vendor/d3.min.js');
 const VIEW_SOURCE = readAsset('js/diagram-view.js');
-const TOKENS_CSS = readAsset('css/aegis-tokens.css');
+
+/* The brand type, as data: URIs.
+ *
+ * A generated report has to open from a memory stick with no network, so the
+ * stylesheet cannot link /fonts/... and cannot keep the @import that the token
+ * file uses in the app. The faces are embedded instead, and the @import is
+ * stripped from the inlined tokens - leaving it in would make a document that
+ * claims to be self-contained fire a request for a file that is not there.
+ *
+ * Cost: about 330 KB on a report that is already ~600 KB. Worth it, because a
+ * build book is the thing that gets emailed to a client and printed, and
+ * system-font fallback is exactly where a document stops looking like yours.
+ */
+function embedFont(file, family, weight) {
+  const b64 = readAssetBase64('fonts/' + file);
+  if (!b64) return '';
+  return `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};` +
+         `font-display:swap;src:url(data:font/woff2;base64,${b64}) format('woff2')}`;
+}
+
+const FONTS_CSS = [
+  embedFont('inter-latin.woff2', 'Inter', '400 700'),
+  embedFont('inter-latin-ext.woff2', 'Inter', '400 700'),
+  embedFont('saira-latin.woff2', 'Saira', '400 700'),
+  embedFont('saira-latin-ext.woff2', 'Saira', '400 700'),
+  embedFont('jetbrains-mono-latin.woff2', 'JetBrains Mono', '400 500'),
+].join('\n');
+
+const TOKENS_CSS = FONTS_CSS + '\n' +
+  readAsset('css/aegis-tokens.css').replace(/@import[^;]+;/g, '');
 
 function escapeHtml(value) {
   return String(value == null ? '' : value)

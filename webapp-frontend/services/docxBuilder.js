@@ -12,6 +12,11 @@ const {
   ImageRun, TableOfContents, PageBreak, BorderStyle, ExternalHyperlink
 } = require('docx');
 
+/* Word substitutes a font the reader does not have, so this is the one place
+ * where brand type is a trade rather than a win: Inter looks right on a
+ * machine that has it, and Word falls back on one that does not. The colours
+ * below are the brand's own and always apply. */
+const BODY_FONT = 'Inter';
 const BRAND = '0F75BC';
 const INK = '09090B';
 const MUTED = '5F5F6A';
@@ -210,7 +215,7 @@ async function buildDocx(opts) {
     description: text(report.subtitle),
     styles: {
       default: {
-        document: { run: { font: 'Calibri', size: 21, color: INK } }
+        document: { run: { font: BODY_FONT, size: 21, color: INK } }
       },
       paragraphStyles: [
         {
@@ -423,7 +428,7 @@ async function buildProjectDocx(opts) {
     title,
     description: text(report.subtitle),
     styles: {
-      default: { document: { run: { font: 'Calibri', size: 21, color: INK } } },
+      default: { document: { run: { font: BODY_FONT, size: 21, color: INK } } },
       paragraphStyles: [
         {
           id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal',

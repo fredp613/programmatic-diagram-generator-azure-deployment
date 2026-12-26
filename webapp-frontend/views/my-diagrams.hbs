@@ -16,7 +16,7 @@
         <div class="row g-4">
             {{#each diagrams}}
             <div class="col-md-4">
-                <div class="card h-100" style="border: 2px solid #f0f0f0; border-radius: 10px;">
+                <div class="card h-100" style="border: 2px solid var(--ag-line); border-radius: 10px;">
                     <div class="card-body">
                         <h5 class="card-title">{{this.title}}</h5>
                         <p class="card-text text-muted">{{truncate this.prompt 100}}</p>
@@ -66,7 +66,7 @@
         {{/if}}
         {{else}}
         <div class="text-center py-5">
-            <i class="bi bi-inbox" style="font-size: 5rem; color: #ccc;"></i>
+            <i class="bi bi-inbox" style="font-size: 5rem; color: var(--ag-subtle);"></i>
             <h3 class="mt-4">No diagrams yet</h3>
             <p class="text-muted">Create your first diagram to get started</p>
             <a href="/diagrams/generator" class="btn btn-primary-hero mt-3">

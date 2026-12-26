@@ -1,16 +1,25 @@
 /* CloudStrucc Diagram Generator - Main Stylesheet */
 
+/* The old brand family, re-pointed at the Aegis ID tokens.
+ *
+ * Every rule below already reads these names, so redefining them here turns
+ * the whole stylesheet over to the new palette - and gives it dark mode -
+ * without rewriting the rules. Do not put a hex value back in: a literal
+ * colour is a rule that stops following the brand and stops going dark.
+ *
+ * --white is the worst of the old names: it means "the surface a panel sits
+ * on", which in dark mode is nearly black. Prefer --ag-surface in new rules.
+ */
 :root {
-    /* CloudStrucc Brand Colors */
-    --primary-color: #012970;
-    --secondary-color: #4154f1;
-    --accent-color: #f85a40;
-    --success-color: #198754;
-    --dark-color: #012970;
-    --light-bg: #f6f9ff;
-    --white: #ffffff;
-    --text-color: #444444;
-    --heading-color: #012970;
+    --primary-color:   var(--ag-brand-ink);
+    --secondary-color: var(--ag-brand);
+    --accent-color:    var(--ag-bad);
+    --success-color:   var(--ag-good);
+    --dark-color:      var(--ag-nav);
+    --light-bg:        var(--ag-surface-2);
+    --white:           var(--ag-surface);
+    --text-color:      var(--ag-text);
+    --heading-color:   var(--ag-text);
 }
 
 * {
@@ -20,27 +29,27 @@
 }
 
 body {
-    font-family: 'Open Sans', sans-serif;
+    font-family: var(--ag-sans);
     color: var(--text-color);
     line-height: 1.6;
     padding-top: 70px;
 }
 
 h1, h2, h3, h4, h5, h6 {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--ag-display);
     color: var(--heading-color);
 }
 
 /* Navbar */
 .navbar {
     background: var(--white);
-    box-shadow: 0px 2px 20px rgba(1, 41, 112, 0.1);
+    box-shadow: var(--ag-sh);
     padding: 1rem 0;
     transition: all 0.3s;
 }
 
 .navbar-brand {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--ag-display);
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--primary-color) !important;
@@ -75,7 +84,7 @@ h1, h2, h3, h4, h5, h6 {
 .btn-get-started:hover {
     background: var(--primary-color);
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(65, 84, 241, 0.3);
+    box-shadow: var(--ag-sh);
 }
 
 /* Hero Section */
@@ -108,7 +117,7 @@ h1, h2, h3, h4, h5, h6 {
     background: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 100%);
     border-radius: 15px;
     padding: 3rem;
-    box-shadow: 0 10px 40px rgba(65, 84, 241, 0.2);
+    box-shadow: var(--ag-sh-lg);
 }
 
 .btn-primary-hero {
@@ -129,7 +138,7 @@ h1, h2, h3, h4, h5, h6 {
     border-color: var(--primary-color);
     color: white;
     transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(65, 84, 241, 0.2);
+    box-shadow: var(--ag-sh-lg);
 }
 
 .btn-outline-hero {
@@ -149,7 +158,7 @@ h1, h2, h3, h4, h5, h6 {
     background: var(--secondary-color);
     color: white;
     transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(65, 84, 241, 0.2);
+    box-shadow: var(--ag-sh-lg);
 }
 
 /* Features Section */
@@ -181,12 +190,12 @@ h1, h2, h3, h4, h5, h6 {
     padding: 2rem;
     height: 100%;
     transition: all 0.3s;
-    border: 2px solid #f0f0f0;
+    border: 2px solid var(--ag-line);
 }
 
 .feature-card:hover {
     transform: translateY(-10px);
-    box-shadow: 0 15px 40px rgba(1, 41, 112, 0.1);
+    box-shadow: var(--ag-sh-lg);
     border-color: var(--secondary-color);
 }
 
@@ -220,14 +229,14 @@ h1, h2, h3, h4, h5, h6 {
     background: white;
     border-radius: 10px;
     overflow: hidden;
-    box-shadow: 0 5px 20px rgba(1, 41, 112, 0.08);
+    box-shadow: var(--ag-sh);
     transition: all 0.3s;
     height: 100%;
 }
 
 .example-card:hover {
     transform: translateY(-10px);
-    box-shadow: 0 15px 40px rgba(1, 41, 112, 0.15);
+    box-shadow: var(--ag-sh-lg);
 }
 
 .example-image {
@@ -245,7 +254,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .badge-custom {
-    background: rgba(65, 84, 241, 0.1);
+    background: var(--ag-brand-soft);
     color: var(--secondary-color);
     padding: 0.25rem 0.75rem;
     border-radius: 20px;
@@ -271,13 +280,17 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Footer */
 footer {
-    background: var(--primary-color);
-    color: white;
+    /* Chrome, so it matches the nav in both themes. --primary-color is the
+       brand blue, which in dark mode is a bright slab at the foot of the page. */
+    background: var(--ag-nav);
+    color: var(--ag-nav-muted);
+    border-top: 1px solid var(--ag-nav-line);
     padding: 3rem 0 1.5rem;
 }
 
 footer h5, footer h6 {
-    color: white;
+    color: #fff;
+    font-family: var(--ag-display);
 }
 
 .footer-links {
@@ -323,13 +336,13 @@ footer h5, footer h6 {
     background: white;
     border-radius: 10px;
     padding: 1.5rem;
-    border: 2px solid #f0f0f0;
+    border: 2px solid var(--ag-line);
     transition: all 0.3s;
 }
 
 .stat-card:hover {
     border-color: var(--secondary-color);
-    box-shadow: 0 5px 15px rgba(1, 41, 112, 0.1);
+    box-shadow: var(--ag-sh);
 }
 
 .stat-value {
@@ -361,12 +374,12 @@ footer h5, footer h6 {
    Diagram generation — modern progress indicator
    ========================================================================= */
 .gen-progress {
-    border: 1px solid #e6ecf7;
+    border: 1px solid var(--ag-line);
     border-left: 4px solid var(--secondary-color);
     border-radius: 14px;
-    background: linear-gradient(180deg, #ffffff, #fbfcff);
+    background: linear-gradient(180deg, var(--ag-surface), var(--ag-surface-2));
     padding: 20px 22px;
-    box-shadow: 0 6px 24px rgba(1, 41, 112, 0.06);
+    box-shadow: var(--ag-sh);
 }
 .gen-progress__head {
     display: flex;
@@ -386,17 +399,17 @@ footer h5, footer h6 {
 }
 .gen-progress__spinner {
     width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%;
-    border: 3px solid #e6ecf7; border-top-color: var(--secondary-color);
+    border: 3px solid var(--ag-line); border-top-color: var(--secondary-color);
     animation: gen-spin 0.9s linear infinite;
 }
 @keyframes gen-spin { to { transform: rotate(360deg); } }
 
 .gen-progress__bar {
-    height: 10px; border-radius: 999px; background: #eef1f8; overflow: hidden; position: relative;
+    height: 10px; border-radius: 999px; background: var(--ag-surface-3); overflow: hidden; position: relative;
 }
 .gen-progress__fill {
     height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--secondary-color), #7b88ff);
+    background: linear-gradient(90deg, var(--secondary-color), var(--ag-brand-text));
     transition: width 0.6s cubic-bezier(.4,0,.2,1);
 }
 /* indeterminate shimmer when we don't have a real number yet */
@@ -413,36 +426,36 @@ footer h5, footer h6 {
 }
 .gen-steps::before {
     content: ""; position: absolute; top: 9px; left: 8%; right: 8%;
-    height: 2px; background: #e6ecf7; z-index: 0;
+    height: 2px; background: var(--ag-line); z-index: 0;
 }
 .gen-steps li {
     position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;
-    gap: 6px; font-size: 0.76rem; color: #9aa6bf; flex: 1; text-align: center;
+    gap: 6px; font-size: 0.76rem; color: var(--ag-subtle); flex: 1; text-align: center;
 }
 .gen-steps li .dot {
-    width: 18px; height: 18px; border-radius: 50%; background: #fff;
-    border: 2px solid #d4dcef; transition: all 0.3s ease;
+    width: 18px; height: 18px; border-radius: 50%; background: var(--ag-surface);
+    border: 2px solid var(--ag-line-strong); transition: all 0.3s ease;
 }
 .gen-steps li.is-active { color: var(--secondary-color); font-weight: 600; }
 .gen-steps li.is-active .dot {
     border-color: var(--secondary-color);
-    box-shadow: 0 0 0 4px rgba(65, 84, 241, 0.15);
+    box-shadow: 0 0 0 4px var(--ag-brand-soft);
 }
 .gen-steps li.is-done { color: var(--success-color); }
 .gen-steps li.is-done .dot { background: var(--success-color); border-color: var(--success-color); }
 
 /* deferred (business-hours) variant */
-.gen-progress--deferred { border-left-color: #f0ad4e; background: linear-gradient(180deg, #fffdf7, #fff8ec); }
+.gen-progress--deferred { border-left-color: var(--ag-warn); background: linear-gradient(180deg, var(--ag-warn-soft), var(--ag-warn-soft)); }
 .gen-progress--deferred .gen-progress__spinner {
-    border: 3px solid #f5e3bf; border-top-color: #e0a100; animation: none;
+    border: 3px solid var(--ag-warn-line); border-top-color: var(--ag-warn); animation: none;
     position: relative;
 }
-.gen-progress--deferred .gen-progress__pct { color: #b6801b; }
-.gen-progress--deferred .gen-progress__fill { background: #e0a100; }
+.gen-progress--deferred .gen-progress__pct { color: var(--ag-warn); }
+.gen-progress--deferred .gen-progress__fill { background: var(--ag-warn); }
 
 /* success / fail variants */
 .gen-progress--done { border-left-color: var(--success-color); }
-.gen-progress--done .gen-progress__spinner { border-color: #cdecd8; border-top-color: var(--success-color); animation: none; }
-.gen-progress--error { border-left-color: var(--accent-color); background: linear-gradient(180deg,#fffafa,#fff2f0); }
-.gen-progress--error .gen-progress__spinner { border-color: #f6d3cc; border-top-color: var(--accent-color); animation: none; }
+.gen-progress--done .gen-progress__spinner { border-color: var(--ag-good-line); border-top-color: var(--success-color); animation: none; }
+.gen-progress--error { border-left-color: var(--accent-color); background: linear-gradient(180deg,var(--ag-bad-soft),var(--ag-bad-soft)); }
+.gen-progress--error .gen-progress__spinner { border-color: var(--ag-bad-line); border-top-color: var(--accent-color); animation: none; }
 .gen-progress__link { margin-top: 14px; }

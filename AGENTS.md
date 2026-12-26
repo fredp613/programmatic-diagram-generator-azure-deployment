@@ -134,7 +134,20 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
 - The standalone report must stay self-contained: D3, the renderer, the graph and every
   icon are inlined so it opens from a disk with no network. Don't swap any of them for a
   CDN link.
-- Design tokens live in `webapp-frontend/public/css/aegis-tokens.css`, following
-  aegis-sa.io. Use the `--ag-*` variables rather than hex values, and keep every token
-  defined on bare `:root` — one declared only inside a media query is the classic
-  unreadable-page bug.
+- Design tokens live in `webapp-frontend/public/css/aegis-tokens.css`, taken from
+  the brand layer at **aegis-id.io** (`styles/brand-layer.css`) — brand `#0F75BC`,
+  Saira/Inter/JetBrains Mono. Use the `--ag-*` variables rather than hex values, and
+  keep every token defined on bare `:root` — one declared only inside a media query
+  is the classic unreadable-page bug. `aegis-app.css` re-points Bootstrap's own
+  `--bs-*` variables at those tokens, which is why components restyle without
+  per-component rules; it must load **after** bootstrap.min.css.
+- **Dark mode is real.** `theme.js` sets `data-theme` *and* `data-bs-theme` together —
+  set one without the other and the page goes half dark. "auto" removes both.
+- **Nothing is loaded from a CDN.** Bootstrap, its icons and the brand fonts are
+  vendored under `public/vendor` and `public/fonts`; the app used to lose all styling
+  whenever jsdelivr was unreachable. Don't reintroduce a CDN link.
+- **Vendor brand colours are not ours to restyle.** `examples.hbs` and `home.hbs`
+  carry literal hexes like `#0078d4` (Azure) and `#ff9900` (AWS) on provider tiles.
+  Those are correct as literals; every *other* literal colour in a view is a bug.
+- The standalone report embeds the brand fonts as base64 and strips the token file's
+  `@import` — a report must open from a disk with no network.

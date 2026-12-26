@@ -96,7 +96,7 @@
 <style>
 .pricing-section {
     padding: 100px 0;
-    background: linear-gradient(180deg, #f6f9ff 0%, #ffffff 100%);
+    background: linear-gradient(180deg, var(--ag-surface-2) 0%, var(--ag-surface) 100%);
     min-height: 100vh;
 }
 
@@ -109,7 +109,7 @@
     display: inline-block;
     padding: 6px 16px;
     background: rgba(65, 84, 241, 0.1);
-    color: #4154f1;
+    color: var(--ag-brand);
     border-radius: 20px;
     font-size: 0.75rem;
     font-weight: 600;
@@ -121,14 +121,14 @@
 .pricing-header h1 {
     font-size: 3rem;
     font-weight: 700;
-    color: #012970;
+    color: var(--ag-text);
     margin-bottom: 15px;
     line-height: 1.2;
 }
 
 .pricing-subtitle {
     font-size: 1.125rem;
-    color: #6c757d;
+    color: var(--ag-muted);
     max-width: 600px;
     margin: 0 auto;
 }
@@ -145,12 +145,12 @@
 .billing-label {
     font-size: 1rem;
     font-weight: 500;
-    color: #6c757d;
+    color: var(--ag-muted);
     transition: color 0.3s;
 }
 
 .billing-label.active {
-    color: #012970;
+    color: var(--ag-text);
     font-weight: 600;
 }
 
@@ -175,7 +175,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: #ccc;
+    background-color: var(--ag-subtle);
     transition: 0.4s;
     border-radius: 30px;
 }
@@ -193,7 +193,7 @@
 }
 
 input:checked + .toggle-slider {
-    background-color: #4154f1;
+    background-color: var(--ag-brand);
 }
 
 input:checked + .toggle-slider:before {
@@ -202,7 +202,7 @@ input:checked + .toggle-slider:before {
 
 .save-badge {
     padding: 4px 12px;
-    background: #10b981;
+    background: var(--ag-good);
     color: white;
     border-radius: 12px;
     font-size: 0.875rem;
@@ -222,7 +222,7 @@ input:checked + .toggle-slider:before {
     background: white;
     border-radius: 16px;
     padding: 40px 30px;
-    border: 2px solid #e9ecef;
+    border: 2px solid var(--ag-line);
     transition: all 0.3s ease;
     position: relative;
 }
@@ -233,7 +233,7 @@ input:checked + .toggle-slider:before {
 }
 
 .pricing-card.featured {
-    border: 3px solid #4154f1;
+    border: 3px solid var(--ag-brand);
     box-shadow: 0 10px 30px rgba(65, 84, 241, 0.15);
     transform: scale(1.05);
 }
@@ -247,7 +247,7 @@ input:checked + .toggle-slider:before {
     top: -15px;
     left: 50%;
     transform: translateX(-50%);
-    background: #4154f1;
+    background: var(--ag-brand);
     color: white;
     padding: 6px 20px;
     border-radius: 20px;
@@ -258,13 +258,13 @@ input:checked + .toggle-slider:before {
 .pricing-card-header h3 {
     font-size: 1.75rem;
     font-weight: 700;
-    color: #012970;
+    color: var(--ag-text);
     margin-bottom: 10px;
 }
 
 .card-subtitle {
     font-size: 0.95rem;
-    color: #6c757d;
+    color: var(--ag-muted);
     margin-bottom: 30px;
 }
 
@@ -276,7 +276,7 @@ input:checked + .toggle-slider:before {
 
 .currency {
     font-size: 1.5rem;
-    color: #012970;
+    color: var(--ag-text);
     font-weight: 600;
     margin-right: 5px;
 }
@@ -284,13 +284,13 @@ input:checked + .toggle-slider:before {
 .price {
     font-size: 3.5rem;
     font-weight: 700;
-    color: #012970;
+    color: var(--ag-text);
     line-height: 1;
 }
 
 .period {
     font-size: 1rem;
-    color: #6c757d;
+    color: var(--ag-muted);
     margin-left: 5px;
 }
 
@@ -302,7 +302,7 @@ input:checked + .toggle-slider:before {
 
 .features-list li {
     padding: 12px 0;
-    color: #495057;
+    color: var(--ag-muted);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -310,7 +310,7 @@ input:checked + .toggle-slider:before {
 }
 
 .features-list i {
-    color: #10b981;
+    color: var(--ag-good);
     font-size: 1.125rem;
     flex-shrink: 0;
 }
@@ -329,26 +329,26 @@ input:checked + .toggle-slider:before {
 }
 
 .btn-primary {
-    background: #4154f1;
+    background: var(--ag-brand);
     color: white;
-    border-color: #4154f1;
+    border-color: var(--ag-brand);
 }
 
 .btn-primary:hover {
-    background: #3244d8;
-    border-color: #3244d8;
+    background: var(--ag-brand-hover);
+    border-color: var(--ag-brand-hover);
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(65, 84, 241, 0.3);
 }
 
 .btn-outline {
     background: white;
-    color: #4154f1;
-    border-color: #4154f1;
+    color: var(--ag-brand);
+    border-color: var(--ag-brand);
 }
 
 .btn-outline:hover {
-    background: #4154f1;
+    background: var(--ag-brand);
     color: white;
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(65, 84, 241, 0.3);
