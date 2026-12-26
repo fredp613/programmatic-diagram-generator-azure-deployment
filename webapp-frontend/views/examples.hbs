@@ -1,8 +1,12 @@
-<section class="examples" style="padding: 80px 0; background: var(--light-bg);">
-    <div class="container">
-        <div class="section-title">
-            <h2>Example Diagrams</h2>
-            <p>Professional architecture diagrams created with AI in seconds</p>
+<section class="ag-band ag-band--grey">
+    <div class="ag-wrap">
+        <div class="ag-sec-head">
+            <span class="ag-eyebrow">Examples</span>
+            <h2 class="ag-h2">What comes back when you describe a system.</h2>
+            <p class="ag-lede">
+                Every one of these started as a sentence. Click a diagram to see
+                it at full size.
+            </p>
         </div>
         
         <div class="row g-4">
@@ -10,7 +14,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #0078d4 0%, #00bcf2 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/azure-landing-zone.png" alt="Azure Landing Zone" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -21,8 +25,8 @@
                         <h4>Azure Landing Zone</h4>
                         <p class="text-muted">Enterprise-grade Azure landing zone with hub-spoke topology, management groups, and comprehensive policy governance framework.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #0078d4;">Azure</span>
-                            <span class="badge-cloud" style="background: var(--secondary-color);">Enterprise</span>
+                            <span class="badge-cloud" style="--chip-dot: #0078d4;">Azure</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Enterprise</span>
                         </div>
                     </div>
                 </div>
@@ -32,7 +36,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #ff9900 0%, #ff6600 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/aws-serverless-api.png" alt="AWS Serverless API" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -43,8 +47,8 @@
                         <h4>AWS Serverless API</h4>
                         <p class="text-muted">Modern serverless architecture with API Gateway, Lambda functions, DynamoDB, and S3 for infinitely scalable applications.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #ff9900;">AWS</span>
-                            <span class="badge-cloud" style="background: var(--secondary-color);">Serverless</span>
+                            <span class="badge-cloud" style="--chip-dot: #ff9900;">AWS</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Serverless</span>
                         </div>
                     </div>
                 </div>
@@ -54,7 +58,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #611f69 0%, #e01e5a 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/saas-stack.png" alt="Modern SaaS Stack" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -65,8 +69,8 @@
                         <h4>Modern SaaS Stack</h4>
                         <p class="text-muted">Microservices with real brand logos: Slack notifications, Auth0 authentication, Datadog monitoring, and Snowflake data warehouse.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #611f69;">SaaS</span>
-                            <span class="badge-cloud" style="background: var(--accent-color);">Modern</span>
+                            <span class="badge-cloud" style="--chip-dot: #611f69;">SaaS</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--accent-color);">Modern</span>
                         </div>
                     </div>
                 </div>
@@ -76,7 +80,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #326ce5 0%, #1a4ba0 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/kubernetes-cluster.png" alt="Kubernetes Cluster" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -87,8 +91,8 @@
                         <h4>Kubernetes Production Cluster</h4>
                         <p class="text-muted">Production-ready K8s setup with ingress controller, microservices, StatefulSets, persistent volumes, and complete config management.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #326ce5;">Kubernetes</span>
-                            <span class="badge-cloud" style="background: var(--secondary-color);">DevOps</span>
+                            <span class="badge-cloud" style="--chip-dot: #326ce5;">Kubernetes</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">DevOps</span>
                         </div>
                     </div>
                 </div>
@@ -98,7 +102,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #ea4335 0%, #fbbc04 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/gcp-data-pipeline.png" alt="GCP Data Pipeline" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -109,8 +113,8 @@
                         <h4>GCP Data Pipeline</h4>
                         <p class="text-muted">Real-time data pipeline with Cloud Pub/Sub, Dataflow streaming, BigQuery analytics, and Cloud Storage for petabyte-scale workloads.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #ea4335;">GCP</span>
-                            <span class="badge-cloud" style="background: var(--secondary-color);">Data</span>
+                            <span class="badge-cloud" style="--chip-dot: #ea4335;">GCP</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Data</span>
                         </div>
                     </div>
                 </div>
@@ -120,7 +124,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #ffca28 0%, #ff6f00 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/firebase-app.png" alt="Firebase Mobile App" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -131,8 +135,8 @@
                         <h4>Firebase Mobile App</h4>
                         <p class="text-muted">Complete mobile backend with Firebase Authentication, Firestore real-time database, Cloud Functions, Storage, and Analytics tracking.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #ffca28;">Firebase</span>
-                            <span class="badge-cloud" style="background: var(--accent-color);">Mobile</span>
+                            <span class="badge-cloud" style="--chip-dot: #ffca28;">Firebase</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--accent-color);">Mobile</span>
                         </div>
                     </div>
                 </div>
@@ -142,7 +146,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #005571 0%, #00bfb3 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/elastic-stack.png" alt="Elastic Stack" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -153,8 +157,8 @@
                         <h4>Elastic Observability Stack</h4>
                         <p class="text-muted">Full Elasticsearch cluster with Kibana dashboards, Logstash data pipelines, APM for application monitoring, and alerting system.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #005571;">Elastic</span>
-                            <span class="badge-cloud" style="background: var(--secondary-color);">Observability</span>
+                            <span class="badge-cloud" style="--chip-dot: #005571;">Elastic</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Observability</span>
                         </div>
                     </div>
                 </div>
@@ -164,7 +168,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #0062ff 0%, #001141 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/ibm-cloud.png" alt="IBM Cloud" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -175,8 +179,8 @@
                         <h4>IBM Cloud Enterprise</h4>
                         <p class="text-muted">Enterprise IBM Cloud architecture with VPC networking, bare metal servers, DB2 database, Object Storage, and KeyProtect security.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #0062ff;">IBM Cloud</span>
-                            <span class="badge-cloud" style="background: var(--secondary-color);">Enterprise</span>
+                            <span class="badge-cloud" style="--chip-dot: #0062ff;">IBM Cloud</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Enterprise</span>
                         </div>
                     </div>
                 </div>
@@ -186,7 +190,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #0078d4 0%, #5e5e5e 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/hybrid-cloud.png" alt="Hybrid Cloud Network" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -197,8 +201,8 @@
                         <h4>Hybrid Cloud Network</h4>
                         <p class="text-muted">Multi-cloud network architecture with ExpressRoute, VPN connections, and seamless integration between Azure, AWS, and on-premises infrastructure.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #5e5e5e;">Hybrid</span>
-                            <span class="badge-cloud" style="background: var(--secondary-color);">Network</span>
+                            <span class="badge-cloud" style="--chip-dot: #5e5e5e;">Hybrid</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Network</span>
                         </div>
                     </div>
                 </div>
@@ -208,7 +212,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #0080ff 0%, #0039a6 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/digital-ocean.png" alt="Digital Ocean" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -219,8 +223,8 @@
                         <h4>Digital Ocean Startup Stack</h4>
                         <p class="text-muted">Developer-friendly Digital Ocean setup with Kubernetes cluster, managed PostgreSQL database, load balancer, and Spaces object storage.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #0080ff;">Digital Ocean</span>
-                            <span class="badge-cloud" style="background: var(--accent-color);">Startup</span>
+                            <span class="badge-cloud" style="--chip-dot: #0080ff;">Digital Ocean</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--accent-color);">Startup</span>
                         </div>
                     </div>
                 </div>
@@ -230,7 +234,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
-                        <div class="example-gradient" style="background: linear-gradient(135deg, #5e5e5e 0%, #000000 100%);">
+                        <div class="example-plate">
                             <img src="/images/examples/zero-trust.png" alt="Zero Trust Architecture" class="example-image">
                         </div>
                         <div class="expand-button">
@@ -241,18 +245,19 @@
                         <h4>Zero Trust Architecture</h4>
                         <p class="text-muted">Modern zero-trust security model with identity-based access control, micro-segmentation, continuous verification, and encrypted data zones.</p>
                         <div class="mt-3">
-                            <span class="badge-cloud" style="background: #000000;">Security</span>
-                            <span class="badge-cloud" style="background: var(--accent-color);">ZeroTrust</span>
+                            <span class="badge-cloud" style="--chip-dot: #000000;">Security</span>
+                            <span class="badge-cloud" style="--chip-dot: var(--accent-color);">ZeroTrust</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
         
-        <div class="text-center mt-5">
-            <p class="text-muted mb-4" style="font-size: 1.1rem;">
-                All diagrams generated by AI in under 30 seconds<br>
-                <strong>12 cloud providers • 50+ SaaS service logos • 17 diagram styles</strong>
+        <div class="ag-card mt-5" style="display:flex;flex-wrap:wrap;gap:18px;
+                    align-items:center;justify-content:space-between;padding:26px">
+            <p class="ag-body" style="margin:0">
+                Twenty-three diagram styles, every major cloud provider's own
+                icons, and fifty-odd SaaS logos. Each of these was one sentence.
             </p>
             <a href="/auth/register" class="btn btn-primary-hero" style="padding: 0.75rem 3rem; font-size: 1.1rem;">
                 <i class="bi bi-magic me-2"></i>Start Creating Diagrams
@@ -264,7 +269,7 @@
 <style>
 .example-card {
     height: 100%;
-    background: white;
+    background: var(--ag-surface);
     border: 2px solid var(--ag-line);
     border-radius: 10px;
     overflow: hidden;
@@ -291,7 +296,10 @@
     max-height: 800px;
 }
 
-.example-gradient {
+.example-plate {
+    /* Flat, so the diagram is what you look at. */
+    background: var(--ag-bg);
+    border-bottom: 1px solid var(--ag-line);
     padding: 20px;
     min-height: 250px;
     display: flex;
@@ -304,7 +312,7 @@
     max-width: 100%;
     height: auto;
     border-radius: 8px;
-    background: white;
+    background: var(--ag-surface);
     padding: 10px;
     transition: transform 0.3s;
 }
@@ -350,7 +358,7 @@
 }
 
 .expand-button:hover {
-    background: white;
+    background: var(--ag-surface);
     transform: scale(1.1);
 }
 
@@ -370,12 +378,25 @@
 }
 
 .badge-cloud {
-    color: white;
-    padding: 5px 12px;
-    border-radius: 4px;
-    font-size: 0.85rem;
-    display: inline-block;
-    margin-right: 5px;
+    /* The vendor's colour rides in a dot, not as a fill behind white text:
+       white on #ff9900 is 2.1:1 and on #ffca28 is 1.5:1, unreadable in either
+       theme. The chip itself follows the theme, so it stays legible. */
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    background: var(--ag-surface-2);
+    border: 1px solid var(--ag-line);
+    border-radius: var(--ag-r-pill);
+    color: var(--ag-text);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.badge-cloud::before {
+    content: "";
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--chip-dot, var(--ag-brand));
+    flex: none;
 }
 
 .section-title {
@@ -400,7 +421,7 @@
         max-height: 200px;
     }
     
-    .example-gradient {
+    .example-plate {
         min-height: 200px;
     }
 }

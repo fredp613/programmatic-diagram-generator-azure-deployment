@@ -1,0 +1,294 @@
+/* aegis-site.css — the page structure of aegis-id.io, not just its colours.
+ *
+ * The earlier pass swapped colour tokens into a generic SaaS template and
+ * left the shapes alone: a navy hero, centred headings, gradient tiles, a
+ * full-bleed blue call-to-action and a navy four-column footer. None of those
+ * exist on aegis-id.io. The numbers below were measured off the live site
+ * rather than guessed:
+ *
+ *   header   white, 64px tall, 1px bottom rule, sticky
+ *   container 1188px, 24px side padding
+ *   h1       Saira 700, 62px, line-height 1.03, letter-spacing -0.028em, LEFT
+ *   eyebrow  Saira 600, 11.5px, letter-spacing 0.13em, uppercase, muted
+ *   h2       Saira 700, 32px, letter-spacing -0.01em, LEFT
+ *   body     Inter 17.6px / 1.6, muted, capped at ~645px
+ *   card     white, 1px #e4e4e7, radius 12, the --ag-raise shadow
+ *   button   radius 6px, 10px 17px, 14px / 550
+ *   footer   white, 1px top rule, one line
+ *   gradients: ZERO on the whole site
+ */
+
+/* ---------------------------------------------------------- the page --- */
+
+.ag-wrap {
+  max-width: 1188px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+.ag-wrap--narrow { max-width: 860px; }
+
+/* A band is a full-width stripe; only its background changes, never the
+ * measure of the text inside it. */
+.ag-band { padding: 72px 0; }
+.ag-band--tight { padding: 48px 0; }
+.ag-band--white { background: var(--ag-surface); }
+.ag-band--grey  { background: var(--ag-bg); }
+.ag-band + .ag-band--white { border-top: 1px solid var(--ag-line); }
+
+/* ------------------------------------------------------- type system --- */
+
+.ag-eyebrow {
+  display: block;
+  font-family: var(--ag-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--ag-muted);
+  margin: 0 0 10px;
+}
+.ag-eyebrow--brand { color: var(--ag-brand-text); }
+
+h1.ag-display, .ag-display-1 {
+  font-family: var(--ag-display);
+  font-size: clamp(2.25rem, 1.2rem + 3.4vw, 3.9rem);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -.028em;
+  color: var(--ag-text);
+  margin: 0 0 18px;
+  text-align: left;
+  max-width: 16ch;
+}
+.ag-display-1--wide { max-width: 22ch; }
+
+.ag-h2 {
+  font-family: var(--ag-display);
+  font-size: clamp(1.45rem, 1.1rem + 1.1vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.18;
+  color: var(--ag-text);
+  margin: 0 0 12px;
+  text-align: left;
+}
+.ag-h3 {
+  font-family: var(--ag-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -.014em;
+  color: var(--ag-text);
+  margin: 0 0 8px;
+}
+.ag-lede {
+  font-size: 17.6px;
+  line-height: 1.6;
+  color: var(--ag-muted);
+  max-width: 645px;
+  margin: 0 0 24px;
+}
+.ag-body { font-size: 16px; line-height: 1.6; color: var(--ag-muted); max-width: 660px; }
+.ag-fine { font-size: 13px; color: var(--ag-subtle); margin: 0; }
+
+/* A section opens with the eyebrow / heading / lede stack, left aligned.
+ * Centring these is the single biggest thing that made the old pages read as
+ * a template rather than as this brand. */
+.ag-sec-head { margin-bottom: 32px; }
+.ag-sec-head .ag-lede { margin-bottom: 0; }
+
+/* --------------------------------------------------------- the badge --- */
+
+.ag-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-line-strong);
+  border-radius: var(--ag-r-pill);
+  padding: 6px 14px;
+  font-size: 13px; font-weight: 500; color: var(--ag-text);
+  margin-bottom: 22px;
+}
+.ag-badge .bi { color: var(--ag-brand-text); font-size: 13px; }
+
+.ag-pill {
+  display: inline-block;
+  background: var(--ag-brand); color: var(--ag-brand-on);
+  border-radius: var(--ag-r-sm);
+  padding: 3px 9px;
+  font-size: 11px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.ag-pill--quiet {
+  background: var(--ag-brand-soft); color: var(--ag-brand-ink);
+}
+
+/* -------------------------------------------------------- the button --- */
+
+.ag-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: var(--ag-r-sm);
+  padding: 10px 17px;
+  font-family: var(--ag-sans);
+  font-size: 14px; font-weight: 550; line-height: 1.25;
+  text-decoration: none; cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.ag-btn--primary {
+  background: var(--ag-brand); border-color: var(--ag-brand); color: var(--ag-brand-on);
+}
+.ag-btn--primary:hover {
+  background: var(--ag-brand-hover); border-color: var(--ag-brand-hover);
+  color: var(--ag-brand-hover-on);
+}
+.ag-btn--ghost {
+  background: var(--ag-surface); border-color: var(--ag-line-strong); color: var(--ag-text);
+}
+.ag-btn--ghost:hover { border-color: var(--ag-brand); color: var(--ag-brand-text); }
+.ag-btn--lg { padding: 12px 22px; font-size: 15px; }
+.ag-btn:focus-visible {
+  outline: none; box-shadow: 0 0 0 3px var(--ag-brand-soft), 0 0 0 1px var(--ag-brand);
+}
+.ag-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+
+/* ---------------------------------------------------------- the card --- */
+
+.ag-card {
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-line);
+  border-radius: var(--ag-r-lg);
+  box-shadow: var(--ag-raise);
+  padding: 22px;
+}
+.ag-card--flat { box-shadow: none; }
+.ag-card--picked { border: 2px solid var(--ag-brand); }
+.ag-card__icon {
+  width: 34px; height: 34px; border-radius: var(--ag-r-sm);
+  display: grid; place-items: center;
+  background: var(--ag-brand-soft); color: var(--ag-brand-ink);
+  font-size: 16px; margin-bottom: 14px;
+}
+.ag-card h3, .ag-card .ag-h3 { margin-bottom: 6px; }
+.ag-card p { font-size: 14.5px; line-height: 1.58; color: var(--ag-muted); margin: 0; }
+
+.ag-grid { display: grid; gap: 16px; }
+.ag-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ag-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ag-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* A row with a brand rule down its left edge — the device used all over
+ * aegis-id.io for lists of capabilities. Measured: #f4f4f5 fill, 1px rule,
+ * radius 0 8px 8px 0. */
+.ag-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.ag-rule {
+  background: var(--ag-bg);
+  border: 1px solid var(--ag-line);
+  border-left: 3px solid var(--ag-brand);
+  border-radius: 0 var(--ag-r) var(--ag-r) 0;
+  padding: 9px 13px;
+  font-size: 14px; color: var(--ag-text);
+}
+.ag-rule strong { display: block; font-weight: 600; }
+.ag-rule span { display: block; font-size: 13px; color: var(--ag-muted); margin-top: 2px; }
+
+/* -------------------------------------------------------- the header --- */
+
+.ag-header {
+  position: sticky; top: 0; z-index: 1030;
+  background: var(--ag-surface);
+  border-bottom: 1px solid var(--ag-line);
+}
+.ag-header__inner {
+  height: 64px; display: flex; align-items: center; gap: 28px;
+  max-width: 1188px; margin-inline: auto; padding-inline: 24px;
+}
+.ag-brandmark {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--ag-display); font-weight: 700; font-size: 17px;
+  letter-spacing: -.02em; color: var(--ag-text); text-decoration: none;
+  white-space: nowrap;
+}
+.ag-brandmark .bi { color: var(--ag-brand); font-size: 18px; }
+.ag-nav-links { display: flex; align-items: center; gap: 22px; margin-left: auto; }
+.ag-nav-links a {
+  font-size: 14px; font-weight: 500; color: var(--ag-muted); text-decoration: none;
+}
+.ag-nav-links a:hover, .ag-nav-links a.is-current { color: var(--ag-text); }
+.ag-nav-actions { display: flex; align-items: center; gap: 10px; }
+
+.ag-theme-toggle {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  background: var(--ag-surface); border: 1px solid var(--ag-line-strong);
+  border-radius: var(--ag-r-pill); color: var(--ag-muted);
+  cursor: pointer; font-size: 13px; padding: 0;
+}
+.ag-theme-toggle:hover { color: var(--ag-text); border-color: var(--ag-brand); }
+
+.ag-burger {
+  display: none; background: none; border: 0; color: var(--ag-text);
+  font-size: 20px; padding: 4px 6px; cursor: pointer;
+}
+
+/* --------------------------------------------------------- the hero --- */
+
+.ag-hero {
+  background: var(--ag-bg);
+  padding: 86px 0 72px;
+  border-bottom: 1px solid var(--ag-line);
+}
+.ag-hero__meta {
+  font-size: 13px; color: var(--ag-subtle); margin: 0;
+  display: flex; flex-wrap: wrap; gap: 6px 16px;
+}
+.ag-hero__meta span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* -------------------------------------------------------- the footer --- */
+
+.ag-footer {
+  background: var(--ag-surface);
+  border-top: 1px solid var(--ag-line);
+  padding: 30px 0;
+  color: var(--ag-muted);
+  font-size: 15px;
+}
+.ag-footer__inner {
+  display: flex; flex-wrap: wrap; gap: 10px 26px;
+  align-items: baseline; justify-content: space-between;
+}
+.ag-footer a { color: var(--ag-muted); text-decoration: underline; }
+.ag-footer a:hover { color: var(--ag-text); }
+.ag-footer__links { display: flex; flex-wrap: wrap; gap: 16px; }
+.ag-footer__note { margin: 0; max-width: 620px; }
+
+/* --------------------------------------------------- page-head (app) --- */
+
+.ag-page-head {
+  background: var(--ag-surface);
+  border-bottom: 1px solid var(--ag-line);
+  padding: 34px 0 30px;
+  margin-bottom: 32px;
+}
+.ag-page-head h1 {
+  font-family: var(--ag-display); font-size: 2rem; font-weight: 700;
+  letter-spacing: -.02em; margin: 0 0 8px; color: var(--ag-text);
+}
+.ag-page-head p { margin: 0; color: var(--ag-muted); max-width: 645px; font-size: 16px; }
+.ag-page-head__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+
+/* ------------------------------------------------------------ small --- */
+
+@media (max-width: 991px) {
+  .ag-grid--3, .ag-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ag-nav-links { display: none; }
+  .ag-burger { display: block; margin-left: auto; }
+  .ag-header__inner.is-open { height: auto; flex-wrap: wrap; padding-bottom: 14px; }
+  .ag-header__inner.is-open .ag-nav-links {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 12px; width: 100%; margin: 10px 0 0; order: 3;
+  }
+  .ag-header__inner.is-open .ag-nav-actions { order: 4; width: 100%; }
+}
+@media (max-width: 640px) {
+  .ag-grid--2, .ag-grid--3, .ag-grid--4 { grid-template-columns: minmax(0, 1fr); }
+  .ag-hero { padding: 54px 0 44px; }
+  .ag-band { padding: 48px 0; }
+}

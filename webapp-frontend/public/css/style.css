@@ -32,7 +32,9 @@ body {
     font-family: var(--ag-sans);
     color: var(--text-color);
     line-height: 1.6;
-    padding-top: 70px;
+    /* No padding-top. The old navbar was position:fixed and needed 70px of
+       clearance; .ag-header is position:sticky and sits in normal flow, so
+       the padding was 70px of empty band above the header on every page. */
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -89,7 +91,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Hero Section */
 .hero {
-    background: linear-gradient(to bottom, var(--light-bg) 0%, var(--white) 100%);
+    background: var(--ag-bg);
     padding: 80px 0;
     position: relative;
     overflow: hidden;
@@ -114,7 +116,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .hero-image-bg {
-    background: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 100%);
+    background: var(--ag-brand-soft);
     border-radius: 15px;
     padding: 3rem;
     box-shadow: var(--ag-sh-lg);
@@ -202,7 +204,7 @@ h1, h2, h3, h4, h5, h6 {
 .feature-icon {
     width: 70px;
     height: 70px;
-    background: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 100%);
+    background: var(--ag-brand-soft);
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -226,7 +228,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .example-card {
-    background: white;
+    background: var(--ag-surface);
     border-radius: 10px;
     overflow: hidden;
     box-shadow: var(--ag-sh);
@@ -266,7 +268,7 @@ h1, h2, h3, h4, h5, h6 {
 /* CTA Section */
 .cta {
     padding: 80px 0;
-    background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+    background: var(--ag-surface);
     color: white;
     text-align: center;
 }
@@ -278,20 +280,16 @@ h1, h2, h3, h4, h5, h6 {
     color: white;
 }
 
-/* Footer */
-footer {
-    /* Chrome, so it matches the nav in both themes. --primary-color is the
-       brand blue, which in dark mode is a bright slab at the foot of the page. */
-    background: var(--ag-nav);
-    color: var(--ag-nav-muted);
-    border-top: 1px solid var(--ag-nav-line);
-    padding: 3rem 0 1.5rem;
-}
+/* Every gradient in this file was flattened: aegis-id.io uses none. A
+   gradient was the clearest tell that the page came from a template rather
+   than from this brand.
 
-footer h5, footer h6 {
-    color: #fff;
-    font-family: var(--ag-display);
-}
+   Footer
+   The site footer is .ag-footer in aegis-site.css: white, one hairline rule,
+   a single line. The dark slab that used to live here was a different design
+   language from aegis-id.io, whose footer is light and quiet. A bare
+   `footer` selector would still paint any page that renders one, so it is
+   removed rather than left to be overridden. */
 
 .footer-links {
     list-style: none;
@@ -333,7 +331,7 @@ footer h5, footer h6 {
 
 /* Dashboard */
 .stat-card {
-    background: white;
+    background: var(--ag-surface);
     border-radius: 10px;
     padding: 1.5rem;
     border: 2px solid var(--ag-line);
@@ -353,9 +351,6 @@ footer h5, footer h6 {
 
 /* Responsive */
 @media (max-width: 768px) {
-    body {
-        padding-top: 60px;
-    }
     
     .hero h1 {
         font-size: 2rem;
@@ -377,7 +372,7 @@ footer h5, footer h6 {
     border: 1px solid var(--ag-line);
     border-left: 4px solid var(--secondary-color);
     border-radius: 14px;
-    background: linear-gradient(180deg, var(--ag-surface), var(--ag-surface-2));
+    background: var(--ag-surface);
     padding: 20px 22px;
     box-shadow: var(--ag-sh);
 }
@@ -409,13 +404,13 @@ footer h5, footer h6 {
 }
 .gen-progress__fill {
     height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--secondary-color), var(--ag-brand-text));
+    background: var(--ag-brand);
     transition: width 0.6s cubic-bezier(.4,0,.2,1);
 }
 /* indeterminate shimmer when we don't have a real number yet */
 .gen-progress__fill--indeterminate {
     width: 35% !important;
-    background: linear-gradient(90deg, transparent, var(--secondary-color), transparent);
+    background: var(--ag-line);
     animation: gen-slide 1.3s ease-in-out infinite;
 }
 @keyframes gen-slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
@@ -445,7 +440,7 @@ footer h5, footer h6 {
 .gen-steps li.is-done .dot { background: var(--success-color); border-color: var(--success-color); }
 
 /* deferred (business-hours) variant */
-.gen-progress--deferred { border-left-color: var(--ag-warn); background: linear-gradient(180deg, var(--ag-warn-soft), var(--ag-warn-soft)); }
+.gen-progress--deferred { border-left-color: var(--ag-warn); background: var(--ag-warn-soft); }
 .gen-progress--deferred .gen-progress__spinner {
     border: 3px solid var(--ag-warn-line); border-top-color: var(--ag-warn); animation: none;
     position: relative;
@@ -456,6 +451,6 @@ footer h5, footer h6 {
 /* success / fail variants */
 .gen-progress--done { border-left-color: var(--success-color); }
 .gen-progress--done .gen-progress__spinner { border-color: var(--ag-good-line); border-top-color: var(--success-color); animation: none; }
-.gen-progress--error { border-left-color: var(--accent-color); background: linear-gradient(180deg,var(--ag-bad-soft),var(--ag-bad-soft)); }
+.gen-progress--error { border-left-color: var(--ag-bad); background: var(--ag-bad-soft); }
 .gen-progress--error .gen-progress__spinner { border-color: var(--ag-bad-line); border-top-color: var(--accent-color); animation: none; }
 .gen-progress__link { margin-top: 14px; }

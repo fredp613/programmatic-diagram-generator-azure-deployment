@@ -1,12 +1,15 @@
-<section style="background: var(--light-bg); padding: 60px 0 80px;">
+<section style="background: var(--ag-bg); padding: 0 0 72px;">
+    <div class="ag-page-head">
+      <div class="ag-wrap">
+        <span class="ag-eyebrow">Dashboard</span>
+        <h1>Welcome back, {{user.name}}.</h1>
+        <p>Your diagrams, your projects and what is left of today's quota.</p>
+      </div>
+    </div>
     <div class="container">
         <!-- Header -->
         <div class="row mb-4">
-            <div class="col-md-8">
-                <h1>Welcome back, {{user.name}}!</h1>
-                <p class="text-muted">Manage your diagrams and account</p>
-            </div>
-            <div class="col-md-4 text-md-end">
+            <div class="col-12 text-md-end">
                 <a href="/diagrams/generator" class="btn btn-primary-hero">
                     <i class="bi bi-plus-circle me-2"></i>New Diagram
                 </a>

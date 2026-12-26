@@ -73,6 +73,8 @@ app.engine('hbs', engine({
     },
     // Equality helper
     eq: (a, b) => a === b,
+    // The footer's year, so it does not go stale in January.
+    currentYear: () => new Date().getFullYear(),
     // Add helper for pagination
     add: (a, b) => a + b,
     // Conditional helper

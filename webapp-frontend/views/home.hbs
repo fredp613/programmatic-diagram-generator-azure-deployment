@@ -1,323 +1,213 @@
-<!-- Hero Section -->
-<section class="hero">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-7 hero-content">
-                <h1>AI-Powered <span>Architecture Diagrams</span> in Seconds</h1>
-                <p>Generate professional cloud architecture diagrams using natural language. Support for AWS, Azure, GCP, Kubernetes, SaaS services, and 12+ cloud platforms with real brand logos.</p>
-                <div class="hero-buttons">
-                    <a href="/auth/register" class="btn btn-primary-hero">Try for Free</a>
-                    <a href="#examples" class="btn btn-outline-hero">View Examples</a>
-                </div>
-                <div class="hero-stats mt-4">
-                    <small>
-                        <i class="bi bi-check-circle-fill me-2"></i>No credit card required
-                        <i class="bi bi-check-circle-fill ms-3 me-2"></i>10 free diagrams/day
-                        <i class="bi bi-check-circle-fill ms-3 me-2"></i>17+ diagram styles
-                    </small>
-                </div>
-            </div>
-            <div class="col-lg-5 text-center mt-5 mt-lg-0 hero-image">
-                <div class="hero-image-bg">
-                    <i class="bi bi-diagram-3-fill" style="font-size: 8rem; color: white;"></i>
-                </div>
-            </div>
-        </div>
+{{!-- The home page, laid out the way aegis-id.io lays one out: a light,
+      left-aligned hero; sections that open with a small uppercase eyebrow
+      and a sentence-case heading; flat white cards with a hairline border;
+      no gradients anywhere; and a quiet closing card instead of a
+      full-bleed coloured band. --}}
+
+<section class="ag-hero">
+  <div class="ag-wrap">
+    <span class="ag-badge">
+      <i class="bi bi-stars"></i> Plain words in, architecture out
+    </span>
+
+    <h1 class="ag-display-1 ag-display-1--wide">
+      Describe the architecture. Get the diagram and the document.
+    </h1>
+
+    <p class="ag-lede">
+      Write what the system does in a sentence. You get a rendered diagram with
+      real provider icons, an interactive version your readers can move around,
+      and a report that explains every component — editable, and exportable to
+      HTML, Word or PDF.
+    </p>
+
+    <div class="ag-btns">
+      <a href="/auth/register" class="ag-btn ag-btn--primary ag-btn--lg">Start free</a>
+      <a href="/examples" class="ag-btn ag-btn--ghost ag-btn--lg">See what it makes</a>
     </div>
+
+    <p class="ag-hero__meta">
+      <span><i class="bi bi-check2"></i> No card for the free tier</span>
+      <span><i class="bi bi-check2"></i> 23 diagram styles</span>
+      <span><i class="bi bi-check2"></i> Export to HTML, Word and PDF</span>
+    </p>
+  </div>
 </section>
 
-<!-- Features Section -->
-<section id="features" class="features">
-    <div class="container">
-        <div class="section-title">
-            <h2>Powerful Features</h2>
-            <p>Everything you need to create professional architecture diagrams</p>
-        </div>
-        
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-lightning-charge"></i>
-                    </div>
-                    <h3>AI-Powered Generation</h3>
-                    <p>Describe your architecture in plain English and let AI create professional diagrams instantly using Claude Sonnet 4.5.</p>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-cloud"></i>
-                    </div>
-                    <h3>12+ Cloud Providers</h3>
-                    <p>Official icons for Azure, AWS, GCP, IBM Cloud, Oracle Cloud, Digital Ocean, Firebase, Elastic Stack, Kubernetes, Alibaba Cloud, and more.</p>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-badge-tm"></i>
-                    </div>
-                    <h3>Real Brand Logos</h3>
-                    <p>Include actual SaaS service logos: Slack, Teams, Auth0, Okta, Datadog, Snowflake, Pagerduty, and 50+ more recognizable brands.</p>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-palette"></i>
-                    </div>
-                    <h3>Multiple Formats</h3>
-                    <p>Cloud architectures with proper icons, flowcharts, state machines, org charts, network diagrams, and sequence diagrams.</p>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-layers"></i>
-                    </div>
-                    <h3>Quality Levels</h3>
-                    <p>Simple (5-8 nodes), Standard (8-15 nodes), or Enterprise (15+ nodes) detail levels for every use case.</p>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-                    <h3>Enterprise Ready</h3>
-                    <p>Rate limiting, usage tracking, JWT authentication, and production-grade security with MongoDB persistence.</p>
-                </div>
-            </div>
-        </div>
+<section class="ag-band ag-band--white" id="features">
+  <div class="ag-wrap">
+    <div class="ag-sec-head">
+      <span class="ag-eyebrow">What it does</span>
+      <h2 class="ag-h2">Four steps, and you never open a drawing tool.</h2>
+      <p class="ag-lede">
+        Each step is something you can redo on its own: regenerate the diagram,
+        rewrite a paragraph, swap the data behind a chart.
+      </p>
     </div>
+
+    <div class="ag-grid ag-grid--4">
+      <article class="ag-card">
+        <div class="ag-card__icon"><i class="bi bi-chat-left-text"></i></div>
+        <h3 class="ag-h3">Say what you want</h3>
+        <p>Describe the system in plain English, or let the assistant pick the
+           style, theme and detail level for you.</p>
+      </article>
+      <article class="ag-card">
+        <div class="ag-card__icon"><i class="bi bi-diagram-3"></i></div>
+        <h3 class="ag-h3">Get a real diagram</h3>
+        <p>Rendered with the provider's own icons — AWS, Azure, GCP, Kubernetes,
+           on-prem and more — not generic boxes.</p>
+      </article>
+      <article class="ag-card">
+        <div class="ag-card__icon"><i class="bi bi-arrows-move"></i></div>
+        <h3 class="ag-h3">Move it around</h3>
+        <p>An interactive version with a legend, drag, zoom and search. Your
+           readers explore it rather than squint at a picture.</p>
+      </article>
+      <article class="ag-card">
+        <div class="ag-card__icon"><i class="bi bi-file-earmark-richtext"></i></div>
+        <h3 class="ag-h3">Hand over a document</h3>
+        <p>A report that explains every component and flow, with a title page and
+           contents. Edit the words, then export.</p>
+      </article>
+    </div>
+  </div>
 </section>
 
-<!-- Platform Support Section -->
-<section class="platforms" style="padding: 60px 0; background: white;">
-    <div class="container">
-        <div class="section-title">
-            <h2>Supported Platforms</h2>
-            <p>Generate diagrams for any cloud provider or technology stack</p>
-        </div>
-        
-        <div class="row g-4 mb-5">
-            <div class="col-md-3 col-sm-6">
-                <div class="platform-card">
-                    <i class="bi bi-microsoft" style="font-size: 3rem; color: #0078d4;"></i>
-                    <h5 class="mt-3">Azure</h5>
-                    <p class="text-muted small">AKS, Functions, SQL, Storage</p>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="platform-card">
-                    <i class="bi bi-amazon" style="font-size: 3rem; color: #ff9900;"></i>
-                    <h5 class="mt-3">AWS</h5>
-                    <p class="text-muted small">Lambda, ECS, RDS, S3</p>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="platform-card">
-                    <i class="bi bi-google" style="font-size: 3rem; color: #ea4335;"></i>
-                    <h5 class="mt-3">GCP</h5>
-                    <p class="text-muted small">Cloud Run, GKE, BigQuery</p>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="platform-card">
-                    <i class="bi bi-diagram-3" style="font-size: 3rem; color: #326ce5;"></i>
-                    <h5 class="mt-3">Kubernetes</h5>
-                    <p class="text-muted small">Deployments, Services, Ingress</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-md-3 col-sm-6">
-                <div class="platform-card">
-                    <i class="bi bi-chat-dots" style="font-size: 3rem; color: #611f69;"></i>
-                    <h5 class="mt-3">SaaS Services</h5>
-                    <p class="text-muted small">Slack, Auth0, Datadog, Snowflake</p>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="platform-card">
-                    <i class="bi bi-fire" style="font-size: 3rem; color: #ffca28;"></i>
-                    <h5 class="mt-3">Firebase</h5>
-                    <p class="text-muted small">Auth, Firestore, Functions</p>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="platform-card">
-                    <i class="bi bi-search" style="font-size: 3rem; color: #005571;"></i>
-                    <h5 class="mt-3">Elastic Stack</h5>
-                    <p class="text-muted small">Elasticsearch, Kibana, APM</p>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="platform-card">
-                    <i class="bi bi-building" style="font-size: 3rem; color: #0062ff;"></i>
-                    <h5 class="mt-3">IBM Cloud</h5>
-                    <p class="text-muted small">Compute, DB2, Object Storage</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="text-center mt-4">
-            <p class="text-muted">+ Oracle Cloud, Digital Ocean, Alibaba Cloud, and more</p>
-        </div>
+<section class="ag-band ag-band--grey">
+  <div class="ag-wrap">
+    <div class="ag-sec-head">
+      <span class="ag-eyebrow">Reports</span>
+      <h2 class="ag-h2">Ten report types out of the box, or build your own.</h2>
+      <p class="ag-lede">
+        Pick a build book, a system design guide or an org-chart report and the
+        words are drafted for you. Or assemble one block by block.
+      </p>
     </div>
+
+    <div class="ag-grid ag-grid--2">
+      <article class="ag-card">
+        <span class="ag-pill ag-pill--quiet">Out of the box</span>
+        <h3 class="ag-h3" style="margin-top:14px">Written for you</h3>
+        <p>Choose the type and the report arrives complete: an overview, every
+           artifact explained, the flows between them, the risks, and a
+           conclusion. Every paragraph stays editable.</p>
+        <ul class="ag-rules" style="margin-top:16px">
+          <li class="ag-rule">Build book</li>
+          <li class="ag-rule">System design guide</li>
+          <li class="ag-rule">Architecture decision record</li>
+          <li class="ag-rule">Org chart report</li>
+        </ul>
+      </article>
+
+      <article class="ag-card">
+        <span class="ag-pill ag-pill--quiet">Build your own</span>
+        <h3 class="ag-h3" style="margin-top:14px">Block by block</h3>
+        <p>Drag title pages, headings, text, callouts, diagrams, charts, tables
+           and images into the order you want, with a live preview of the file
+           you will download.</p>
+        <ul class="ag-rules" style="margin-top:16px">
+          <li class="ag-rule"><strong>Bring your own data</strong>
+            <span>Import a CSV or spreadsheet and chart it</span></li>
+          <li class="ag-rule"><strong>Ask for suggestions</strong>
+            <span>The assistant proposes; you accept or decline</span></li>
+          <li class="ag-rule"><strong>Export anywhere</strong>
+            <span>Self-contained HTML, Word, or print to PDF</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
 </section>
 
-<!-- Examples Section -->
-<section id="examples" class="examples">
-    <div class="container">
-        <div class="section-title">
-            <h2>Example Diagrams</h2>
-            <p>See what you can create in seconds</p>
-        </div>
-        
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-4">
-                <div class="example-card">
-                    <div class="example-image" style="background: linear-gradient(135deg, #0078d4 0%, #00bcf2 100%);">
-                        <i class="bi bi-microsoft"></i>
-                    </div>
-                    <div class="example-content">
-                        <h4>Azure Landing Zone</h4>
-                        <p>Enterprise-grade Azure landing zone with hub-spoke topology, management groups, and policy governance.</p>
-                        <div class="mt-2">
-                            <span class="badge-custom">Azure</span>
-                            <span class="badge-custom">Enterprise</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-4">
-                <div class="example-card">
-                    <div class="example-image" style="background: linear-gradient(135deg, #ff9900 0%, #ff6600 100%);">
-                        <i class="bi bi-clouds"></i>
-                    </div>
-                    <div class="example-content">
-                        <h4>AWS Serverless API</h4>
-                        <p>Serverless architecture with API Gateway, Lambda functions, DynamoDB, and S3 for scalable applications.</p>
-                        <div class="mt-2">
-                            <span class="badge-custom">AWS</span>
-                            <span class="badge-custom">Serverless</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-4">
-                <div class="example-card">
-                    <div class="example-image" style="background: linear-gradient(135deg, #611f69 0%, #e01e5a 100%);">
-                        <i class="bi bi-chat-dots"></i>
-                    </div>
-                    <div class="example-content">
-                        <h4>Modern SaaS Stack</h4>
-                        <p>Microservices with Slack notifications, Auth0 authentication, Datadog monitoring, and Snowflake analytics.</p>
-                        <div class="mt-2">
-                            <span class="badge-custom">SaaS</span>
-                            <span class="badge-custom">Modern</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="example-card">
-                    <div class="example-image" style="background: linear-gradient(135deg, #326ce5 0%, #1a4ba0 100%);">
-                        <i class="bi bi-diagram-3"></i>
-                    </div>
-                    <div class="example-content">
-                        <h4>Kubernetes Cluster</h4>
-                        <p>Production K8s setup with ingress controller, microservices, StatefulSets, and monitoring stack.</p>
-                        <div class="mt-2">
-                            <span class="badge-custom">Kubernetes</span>
-                            <span class="badge-custom">DevOps</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="example-card">
-                    <div class="example-image" style="background: linear-gradient(135deg, #ffca28 0%, #ff6f00 100%);">
-                        <i class="bi bi-fire"></i>
-                    </div>
-                    <div class="example-content">
-                        <h4>Firebase Mobile App</h4>
-                        <p>Mobile app backend with Firebase Authentication, Firestore database, Cloud Functions, and Analytics.</p>
-                        <div class="mt-2">
-                            <span class="badge-custom">Firebase</span>
-                            <span class="badge-custom">Mobile</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="example-card">
-                    <div class="example-image" style="background: linear-gradient(135deg, #005571 0%, #00bfb3 100%);">
-                        <i class="bi bi-search"></i>
-                    </div>
-                    <div class="example-content">
-                        <h4>Elastic Observability</h4>
-                        <p>Elasticsearch cluster with Kibana dashboards, Logstash pipelines, APM monitoring, and alerting.</p>
-                        <div class="mt-2">
-                            <span class="badge-custom">Elastic</span>
-                            <span class="badge-custom">Observability</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="text-center mt-5">
-            <a href="/examples" class="btn btn-primary-hero" style="padding: 0.75rem 3rem;">
-                View All Examples
-            </a>
-        </div>
+<section class="ag-band ag-band--white">
+  <div class="ag-wrap">
+    <div class="ag-sec-head">
+      <span class="ag-eyebrow">Coverage</span>
+      <h2 class="ag-h2">The icon sets your architecture actually uses.</h2>
+      <p class="ag-lede">
+        Twenty-three styles, each with the provider's own symbols, so a diagram
+        reads as the thing it describes.
+      </p>
     </div>
+
+    <div class="ag-grid ag-grid--4">
+      {{!-- A provider's own colour is theirs, not ours to restyle. --}}
+      <article class="ag-card ag-card--flat">
+        <i class="bi bi-microsoft" style="font-size:1.6rem;color:#0078d4"></i>
+        <h3 class="ag-h3" style="margin-top:12px">Azure</h3>
+        <p>AKS, Functions, SQL, Storage, Entra ID</p>
+      </article>
+      <article class="ag-card ag-card--flat">
+        <i class="bi bi-amazon" style="font-size:1.6rem;color:#ff9900"></i>
+        <h3 class="ag-h3" style="margin-top:12px">AWS</h3>
+        <p>Lambda, ECS, RDS, S3, API Gateway</p>
+      </article>
+      <article class="ag-card ag-card--flat">
+        <i class="bi bi-google" style="font-size:1.6rem;color:#4285f4"></i>
+        <h3 class="ag-h3" style="margin-top:12px">Google Cloud</h3>
+        <p>Cloud Run, GKE, BigQuery, Pub/Sub</p>
+      </article>
+      <article class="ag-card ag-card--flat">
+        <i class="bi bi-diagram-3" style="font-size:1.6rem;color:#326ce5"></i>
+        <h3 class="ag-h3" style="margin-top:12px">Kubernetes</h3>
+        <p>Deployments, Services, Ingress</p>
+      </article>
+    </div>
+
+    <p class="ag-fine" style="margin-top:18px">
+      Also on-premise, Elastic, Firebase, IBM Cloud, Oracle Cloud, DigitalOcean,
+      Alibaba Cloud, SaaS logos, flowcharts, state machines, sequence diagrams,
+      network diagrams, mind maps, ERDs and org charts.
+    </p>
+  </div>
 </section>
 
-<!-- CTA Section -->
-<section class="cta">
-    <div class="container">
-        <h2>Ready to Get Started?</h2>
-        <p>Join hundreds of teams creating professional diagrams with AI</p>
-        <div class="hero-buttons">
-            <a href="/auth/register" class="btn btn-primary-hero" style="background: white; color: var(--secondary-color); border-color: white;">Start Free Trial</a>
-            <a href="/pricing" class="btn btn-outline-hero" style="border-color: white; color: white;">View Pricing</a>
-        </div>
+<section class="ag-band ag-band--grey">
+  <div class="ag-wrap">
+    <div class="ag-sec-head">
+      <span class="ag-eyebrow">How it is built</span>
+      <h2 class="ag-h2">Nothing is drawn by hand, and nothing is faked.</h2>
     </div>
+
+    <div class="ag-grid ag-grid--3">
+      <article class="ag-card">
+        <span class="ag-pill">Step 1</span>
+        <h3 class="ag-h3" style="margin-top:14px">The model writes code</h3>
+        <p>Your description goes to Azure AI Foundry, which returns diagram code
+           — not an image. That is why the result can be re-rendered, exported
+           and edited.</p>
+      </article>
+      <article class="ag-card">
+        <span class="ag-pill">Step 2</span>
+        <h3 class="ag-h3" style="margin-top:14px">Graphviz lays it out</h3>
+        <p>The code is rendered by the <code>diagrams</code> library and Graphviz,
+           which also hands back the computed positions of every node.</p>
+      </article>
+      <article class="ag-card">
+        <span class="ag-pill">Step 3</span>
+        <h3 class="ag-h3" style="margin-top:14px">You get both</h3>
+        <p>A PNG for the slide deck, and the same layout as an interactive view
+           and a self-contained report that opens from a disk with no network.</p>
+      </article>
+    </div>
+  </div>
 </section>
 
-<style>
-.platform-card {
-    text-align: center;
-    padding: 30px 20px;
-    border: 2px solid var(--ag-line);
-    border-radius: 10px;
-    transition: all 0.3s;
-    background: white;
-}
-
-.platform-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    border-color: var(--secondary-color);
-}
-
-.platform-card h5 {
-    margin-bottom: 5px;
-    color: var(--heading-color);
-}
-</style>
+<section class="ag-band ag-band--white ag-band--tight">
+  <div class="ag-wrap">
+    <div class="ag-card" style="display:flex;flex-wrap:wrap;gap:20px;
+                                align-items:center;justify-content:space-between;padding:30px">
+      <div>
+        <h2 class="ag-h2" style="margin-bottom:6px">Try it on something real.</h2>
+        <p class="ag-body" style="margin:0">
+          The free tier needs no card. Describe a system you already run and see
+          what comes back.
+        </p>
+      </div>
+      <div class="ag-btns" style="margin:0">
+        <a href="/auth/register" class="ag-btn ag-btn--primary ag-btn--lg">Start free</a>
+        <a href="/pricing" class="ag-btn ag-btn--ghost ag-btn--lg">See pricing</a>
+      </div>
+    </div>
+  </div>
+</section>

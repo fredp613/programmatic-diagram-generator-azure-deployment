@@ -1,15 +1,15 @@
-<section class="hero" style="min-height: 100vh; display: flex; align-items: center; padding: 60px 0;">
+<section style="background: var(--ag-bg); min-height: calc(100vh - 64px);
+                display: flex; align-items: center; padding: 48px 0;">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-6 col-md-8">
-                <div class="card shadow" style="border: 2px solid var(--ag-line); border-radius: 15px;">
-                    <div class="card-body p-5">
-                        <div class="text-center mb-4">
-                            <div class="mb-3">
-                                <i class="bi bi-person-plus-fill" style="font-size: 4rem; color: var(--secondary-color);"></i>
-                            </div>
-                            <h2 class="mb-2">Create Your Account</h2>
-                            <p class="text-muted">Start generating diagrams in seconds</p>
+                <div class="ag-card" style="padding: 34px">
+                        <div class="mb-4">
+                            <span class="ag-eyebrow">Create an account</span>
+                            <h1 class="ag-h2" style="margin-bottom:6px">Start with a sentence.</h1>
+                            <p class="ag-body" style="margin:0">
+                              The free tier needs no card. You can change plan later.
+                            </p>
                         </div>
 
                         {{#if errors}}
@@ -89,7 +89,7 @@
 
                         <hr class="my-4">
 
-                        <div class="text-center">
+                        <div>
                             <p class="text-muted mb-2">
                                 <i class="bi bi-check-circle me-2" style="color: var(--success-color);"></i>
                                 Start with 10 free diagrams/day
@@ -101,10 +101,9 @@
                                 </a>
                             </p>
                         </div>
-                    </div>
                 </div>
 
-                <p class="text-center mt-4 text-muted">
+                <p class="mt-4 ag-fine">
                     <a href="/" style="color: var(--text-color); text-decoration: none;">
                         <i class="bi bi-arrow-left me-2"></i>Back to Home
                     </a>

@@ -1,10 +1,14 @@
 <section class="pricing-section">
     <div class="container">
         <!-- Header -->
-        <div class="pricing-header">
-            <div class="pricing-badge">PRICING</div>
-            <h1>Simple, Transparent Pricing</h1>
-            <p class="pricing-subtitle">Choose the plan that fits your needs. All plans include our core deployment engine.</p>
+        <div class="ag-sec-head pricing-header">
+            <span class="ag-eyebrow">Pricing</span>
+            <h1 class="ag-h2">Choose a plan, then create your account.</h1>
+            <p class="ag-lede">
+                Your plan decides how many diagrams you can generate a day and
+                which exports you get. The free tier needs no card, and you can
+                change your mind later.
+            </p>
         </div>
 
         <!-- Billing Toggle -->
@@ -96,19 +100,20 @@
 <style>
 .pricing-section {
     padding: 100px 0;
-    background: linear-gradient(180deg, var(--ag-surface-2) 0%, var(--ag-surface) 100%);
+    background: var(--ag-bg);          /* flat: aegis-id.io has no gradients */
     min-height: 100vh;
 }
 
 .pricing-header {
-    text-align: center;
-    margin-bottom: 50px;
+    /* Left, like every other section opener on aegis-id.io. */
+    text-align: left;
+    margin-bottom: 40px;
 }
 
 .pricing-badge {
     display: inline-block;
     padding: 6px 16px;
-    background: rgba(65, 84, 241, 0.1);
+    background: var(--ag-brand-soft);
     color: var(--ag-brand);
     border-radius: 20px;
     font-size: 0.75rem;
@@ -201,9 +206,12 @@ input:checked + .toggle-slider:before {
 }
 
 .save-badge {
+    /* White on the green was 1.9:1. The soft fill with the green's own ink
+       is the pair the token set is built for. */
     padding: 4px 12px;
-    background: var(--ag-good);
-    color: white;
+    background: var(--ag-good-soft);
+    border: 1px solid var(--ag-good-line);
+    color: var(--ag-good);
     border-radius: 12px;
     font-size: 0.875rem;
     font-weight: 600;
@@ -219,7 +227,7 @@ input:checked + .toggle-slider:before {
 }
 
 .pricing-card {
-    background: white;
+    background: var(--ag-surface);
     border-radius: 16px;
     padding: 40px 30px;
     border: 2px solid var(--ag-line);
@@ -342,7 +350,7 @@ input:checked + .toggle-slider:before {
 }
 
 .btn-outline {
-    background: white;
+    background: var(--ag-surface);
     color: var(--ag-brand);
     border-color: var(--ag-brand);
 }

@@ -734,7 +734,7 @@
   // window, and when the browser's font size differs from ours. Measuring
   // beats hardcoding a number that is right on one machine.
   function fitBelowNavbar() {
-    var nav = document.querySelector('.navbar');
+    var nav = document.querySelector('.ag-header');
     if (!nav) return;
     var apply = function () {
       document.documentElement.style.setProperty(

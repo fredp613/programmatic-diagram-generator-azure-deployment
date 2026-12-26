@@ -134,6 +134,24 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
 - The standalone report must stay self-contained: D3, the renderer, the graph and every
   icon are inlined so it opens from a disk with no network. Don't swap any of them for a
   CDN link.
+- **The page STRUCTURE is aegis-id.io's too, not just the colours** —
+  `public/css/aegis-site.css`. The first restyle swapped tokens into a generic
+  SaaS template and left the shapes: a navy gradient hero, centred headings,
+  gradient icon tiles, a full-bleed blue call-to-action, a navy four-column
+  footer. None of those exist on aegis-id.io. Measured off the live site:
+  header white / 64px / one hairline rule; container 1188 with 24px padding;
+  h1 Saira 700 62px / line-height 1.03 / letter-spacing -0.028em / **left**;
+  eyebrow Saira 600 11.5px / 0.13em / uppercase / muted; h2 Saira 700 32px
+  left; body Inter 17.6/1.6 muted capped at ~645px; card white / 1px `#e4e4e7`
+  / radius 12 / `--ag-raise`; button radius 6px, 10px 17px, 14px/550; footer
+  white with one hairline. **Gradients on aegis-id.io: zero.** A gradient or a
+  centred heading is the tell that something came from the template.
+- `body` has **no `padding-top`**. The old navbar was `position: fixed` and
+  needed 70px of clearance; `.ag-header` is `position: sticky` and sits in
+  flow, so that padding was an empty band above the header on every page.
+- A **vendor colour belongs in a dot, not behind white text**. White on
+  `#ff9900` is 2.1:1 and on `#ffca28` is 1.5:1 — unreadable in either theme.
+  `.badge-cloud` is a themed pill with the vendor colour as a `--chip-dot`.
 - Design tokens live in `webapp-frontend/public/css/aegis-tokens.css`, taken from
   the brand layer at **aegis-id.io** (`styles/brand-layer.css`) — brand `#0F75BC`,
   Saira/Inter/JetBrains Mono. Use the `--ag-*` variables rather than hex values, and

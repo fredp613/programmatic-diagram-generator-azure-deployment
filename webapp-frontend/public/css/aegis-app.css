@@ -99,6 +99,8 @@ code, kbd, pre, samp, .font-monospace { font-family: var(--ag-mono); }
 }
 
 /* ---- Navigation ------------------------------------------------------- */
+/* Kept for any page still using a Bootstrap navbar; the site's own header is
+ * .ag-header in aegis-site.css - white, 64px, one hairline rule. */
 .navbar,
 .navbar.bg-dark,
 .navbar.navbar-dark,
@@ -308,29 +310,23 @@ code, kbd, pre, samp, .font-monospace { font-family: var(--ag-mono); }
 .spinner-border { color: var(--ag-brand); }
 
 /* ---- The hero / page header ------------------------------------------- */
-.ag-hero {
-  background: linear-gradient(180deg, var(--ag-nav) 0%, var(--ag-nav-2) 100%);
-  color: #fff;
-  border-bottom: 1px solid var(--ag-nav-line);
-  padding: 3.4rem 0 3.2rem;
-}
-.ag-hero h1, .ag-hero h2 { color: #fff; }
-.ag-hero p, .ag-hero .lead { color: var(--ag-nav-muted); }
-.ag-hero .ag-eyebrow { color: var(--ag-brand-text); }
+/* .ag-hero and .ag-page-head are defined in aegis-site.css now. They used to
+ * be a dark gradient slab with white type - which is not what aegis-id.io
+ * does: its hero is LIGHT, left-aligned, and carries no gradient at all. The
+ * rules were removed rather than overridden, because `.ag-hero h1` outranks
+ * a single class and quietly turned the new hero's headline white on
+ * near-white. */
 
-.ag-page-head {
-  border-bottom: 1px solid var(--ag-line);
-  padding-bottom: 1rem;
-  margin-bottom: 1.6rem;
-}
-.ag-page-head h1 { font-size: 1.55rem; margin: 0; }
-.ag-page-head p  { color: var(--ag-muted); margin: 0.3rem 0 0; font-size: 0.92rem; }
-
-/* Bootstrap's gradient/primary hero classes, brought into the palette. */
+/* The template's hero classes. Flat and light, like every surface on
+ * aegis-id.io - these used to be a navy gradient with white type. */
 .bg-gradient-primary, .hero-section, .hero {
-  background: linear-gradient(180deg, var(--ag-nav) 0%, var(--ag-nav-2) 100%) !important;
-  color: #fff;
+  background: var(--ag-bg) !important;
+  color: var(--ag-text);
+  border-bottom: 1px solid var(--ag-line);
 }
+.bg-gradient-primary h1, .hero-section h1, .hero h1,
+.bg-gradient-primary h2, .hero-section h2, .hero h2 { color: var(--ag-text); }
+.bg-gradient-primary p, .hero-section p, .hero p { color: var(--ag-muted); }
 
 /* ---- The theme switch ------------------------------------------------- */
 .ag-theme-toggle {
