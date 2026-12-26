@@ -51,7 +51,10 @@ module.exports = {
   // and runs overnight; an admin override can temporarily re-open it.
   // Ottawa/Ontario => America/Toronto (Eastern; DST handled automatically).
   generation: {
-    enabled: (process.env.GENERATION_WINDOW_ENABLED || 'true') !== 'false',
+    // Off unless asked for: see api/docs/GENERATION-WINDOW.md. Defaulting it
+    // on meant every environment without the env var set — a local dev run,
+    // a fresh deployment — silently queued afternoon work for the evening.
+    enabled: (process.env.GENERATION_WINDOW_ENABLED || 'false') === 'true',
     businessStart: process.env.GENERATION_BUSINESS_START || '07:00',
     businessEnd: process.env.GENERATION_BUSINESS_END || '19:00',
     timezone: process.env.GENERATION_TZ || 'America/Toronto',

@@ -126,7 +126,12 @@
     "emptyTitle": "No diagrams yet",
     "emptyLede": "Create your first diagram to get started",
     "newDiagram": "New Diagram",
-    "generateDiagram": "Generate Diagram"
+    "generateDiagram": "Generate Diagram",
+    "retry": "Try again",
+    "retryWorking": "Starting…",
+    "retryFailed": "Could not start it again.",
+    "retryNotNeeded": "That diagram has already been drawn.",
+    "retryNoPrompt": "That diagram has no prompt saved, so it cannot be drawn again."
   },
   "generator": {
     "eyebrow": "New diagram",

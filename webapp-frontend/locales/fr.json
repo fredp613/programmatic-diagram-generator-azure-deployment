@@ -126,7 +126,12 @@
     "emptyTitle": "Aucun diagramme pour l’instant",
     "emptyLede": "Créez votre premier diagramme pour commencer",
     "newDiagram": "Nouveau diagramme",
-    "generateDiagram": "Générer le diagramme"
+    "generateDiagram": "Générer le diagramme",
+    "retry": "Réessayer",
+    "retryWorking": "Démarrage…",
+    "retryFailed": "Impossible de relancer la génération.",
+    "retryNotNeeded": "Ce diagramme a déjà été dessiné.",
+    "retryNoPrompt": "Aucune consigne n’est enregistrée pour ce diagramme; il ne peut pas être redessiné."
   },
   "generator": {
     "eyebrow": "Nouveau diagramme",

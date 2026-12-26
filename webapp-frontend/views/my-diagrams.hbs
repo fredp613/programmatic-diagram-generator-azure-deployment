@@ -38,7 +38,13 @@
                             {{/if}}
                         </div>
                         <div class="d-flex gap-2">
+                            {{#if (eq this.status 'completed')}}
                             <a href="/diagrams/view/{{this._id}}" class="btn btn-primary btn-sm flex-grow-1">{{t 'diagrams.view'}}</a>
+                            {{else}}
+                            <a href="/diagrams/view/{{this._id}}" class="btn btn-outline-secondary btn-sm">{{t 'diagrams.view'}}</a>
+                            <button type="button" class="btn btn-primary btn-sm flex-grow-1 js-retry"
+                                    data-retry-url="/diagrams/{{this._id}}/retry">{{t 'diagrams.retry'}}</button>
+                            {{/if}}
                             <button type="button" class="btn btn-sm btn-danger-quiet"
                                     title="{{t 'del.deleteDiagram'}}"
                                     aria-label="{{t 'del.deleteDiagram'}}"
@@ -90,3 +96,6 @@
         {{/if}}
     </div>
 </section>
+
+<script type="application/json" id="retry-strings">{{{json retryStrings}}}</script>
+<script src="/js/retry-diagram.js"></script>

@@ -146,7 +146,7 @@ router.post('/generate', async (req, res) => {
 // service key is sent for consistency).
 // Status reconciliation lives in services/diagramStatus.js so the project page
 // can reconcile its own diagrams too; see the note there.
-const { reconcileDiagram } = require('../services/diagramStatus');
+const { reconcileDiagram, reconcileAll } = require('../services/diagramStatus');
 
 
 // Check Diagram Status (API) - FIXED VERSION
@@ -222,10 +222,18 @@ router.get('/my-diagrams', ensureAuthenticated, async (req, res) => {
     const limit = 12;
     const skip = (page - 1) * limit;
 
-    const diagrams = await Diagram.find({ user: req.user._id })
+    const rows = await Diagram.find({ user: req.user._id })
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
+
+    // This is the page people judge a diagram by, so it has to tell the truth.
+    // Generation is async and a webapp record only catches up when something
+    // asks the API; that was the generator's own poll and the project page, so
+    // a diagram whose generator tab was closed kept whatever status it had at
+    // that moment — for ever. Five diagrams the business-hours gate had queued
+    // still read "deferred" here hours after the renders had finished.
+    const diagrams = await reconcileAll(rows);
 
     const total = await Diagram.countDocuments({ user: req.user._id });
     const pages = Math.ceil(total / limit);
@@ -301,6 +309,70 @@ router.delete('/:id', ensureAuthenticated, async (req, res) => {
 });
 
 // Toggle Favorite
+// Try a diagram again.
+//
+// A render can fail for reasons that have nothing to do with the prompt — the
+// model emitting a call that is wrong only at run time, a rate limit, a
+// restart that dropped the API's in-memory queue and left a record waiting on
+// a request id nobody is working on any more. Before this existed the only way
+// to recover was to retype the prompt as a new diagram, which lost the title,
+// the project it belonged to and its place in the list.
+//
+// It re-enqueues the SAME record rather than creating another, so a diagram
+// that has been retried looks like one diagram, and a report pointing at it
+// keeps pointing at it.
+router.post('/:id/retry', ensureAuthenticated, async (req, res) => {
+    try {
+        const diagram = await Diagram.findOne({ _id: req.params.id, user: req.user._id });
+        if (!diagram) {
+            return res.status(404).json({ success: false, message: req.t('errors.notFoundTitle') });
+        }
+        if (diagram.status === 'completed') {
+            return res.status(400).json({ success: false, message: req.t('diagrams.retryNotNeeded') });
+        }
+        if (!diagram.prompt) {
+            return res.status(400).json({ success: false, message: req.t('diagrams.retryNoPrompt') });
+        }
+
+        const requestId = uuidv4();
+        let api;
+        try {
+            api = await callPythonAPI({
+                prompt: diagram.prompt,
+                format: diagram.diagramFormat || diagram.diagramType || 'python',
+                style: diagram.style,
+                theme: diagram.theme,
+                quality: diagram.quality,
+                drawioNative: false,
+                requestId
+            });
+        } catch (error) {
+            console.error('❌ Retry enqueue failed:', error.message);
+            return res.status(502).json({ success: false, message: error.message });
+        }
+
+        const deferred = !!(api.deferred || api.status === 'deferred');
+        await Diagram.findOneAndUpdate(
+            { _id: diagram._id, user: req.user._id },
+            {
+                requestId,
+                apiRequestId: api.requestId || null,
+                status: deferred ? 'deferred' : 'generating',
+                statusMessage: deferred ? (api.message || null) : null,
+                error: null,
+                progress: 0
+            },
+            { new: true }
+        );
+
+        console.log(`🔁 Retrying ${diagram._id} as ${api.requestId}`);
+        res.json({ success: true, status: deferred ? 'deferred' : 'generating' });
+    } catch (error) {
+        console.error('Retry error:', error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
 router.post('/:id/favorite', ensureAuthenticated, async (req, res) => {
   try {
     const diagram = await Diagram.findOne({

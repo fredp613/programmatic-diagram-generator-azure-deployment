@@ -46,10 +46,12 @@ router.get('/dashboard', ensureAuthenticated, async (req, res) => {
   try {
     const Diagram = require('../models/Diagram');
     
-    // Get user's recent diagrams
-    const recentDiagrams = await Diagram.find({ user: req.user._id })
-      .sort({ createdAt: -1 })
-      .limit(6);
+    // Get user's recent diagrams, with their statuses brought up to date:
+    // see the note in routes/diagrams.js on why a list page has to reconcile.
+    const { reconcileAll } = require('../services/diagramStatus');
+    const recentDiagrams = await reconcileAll(
+      await Diagram.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(6)
+    );
 
     // Get statistics
     const totalDiagrams = await Diagram.countDocuments({ user: req.user._id });

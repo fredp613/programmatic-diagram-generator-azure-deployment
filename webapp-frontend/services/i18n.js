@@ -119,6 +119,10 @@ function middleware(req, res, next) {
     thing: translate(locale, 'del.thing'),
     failed: translate(locale, 'del.failed')
   };
+  res.locals.retryStrings = {
+    working: translate(locale, 'diagrams.retryWorking'),
+    failed: translate(locale, 'diagrams.retryFailed')
+  };
   next();
 }
 

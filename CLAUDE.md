@@ -419,3 +419,16 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   noun. The test now accepts any string the French catalogue defines before the
   word heuristic gets a say, so a false positive is never a reason to reword
   the French.
+- **A list page has to reconcile, or it lies.** Generation is async and a webapp
+  record only catches up when something asks the API. That was the generator's
+  own poll and the project page — so `my-diagrams` and the dashboard, the two
+  pages people actually judge a diagram by, showed whatever status the record
+  held when its generator tab was closed, for ever. Five diagrams read
+  "deferred" there hours after their renders had finished. Both call
+  `reconcileAll` now.
+- **A diagram that failed can be retried in place** — `POST /diagrams/:id/retry`
+  with `public/js/retry-diagram.js`. It re-enqueues the SAME record, so a
+  retried diagram stays one diagram and a report pointing at it keeps pointing
+  at it; the alternative was retyping the prompt as a new diagram and losing the
+  title, the project and its place in the list. The button is disabled in
+  flight, because a second click bills for a second render.
