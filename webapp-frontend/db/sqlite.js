@@ -356,10 +356,42 @@ class SqliteDb {
       if (dir && dir !== '.') fs.mkdirSync(dir, { recursive: true });
     }
     this.handle = new Database(file);
-    // WAL gives much better concurrent read/write behaviour on a local disk.
-    // It is NOT safe on an SMB/Azure Files mount — keep the DB on local disk.
-    try { this.handle.pragma('journal_mode = WAL'); } catch { /* best effort */ }
-    this.handle.pragma('busy_timeout = 5000');
+
+    // Journal mode depends on what the file actually sits on. WAL is much
+    // better for concurrent read/write, but it needs a shared-memory mapping
+    // (the -shm file) that SMB does not provide, and the database now lives on
+    // /home, which on App Service is an Azure Files (SMB) mount. Asking for WAL
+    // there either fails or appears to succeed and then errors on write, and
+    // the pragma was wrapped in a bare catch, so the failure was invisible.
+    //
+    // So: ask, then READ BACK what the database is actually in, and fall back
+    // to the rollback journal if WAL did not take. Checked rather than assumed
+    // from the path, because the same code runs on a local disk in development
+    // and the filesystem is what decides, not the prefix.
+    const wanted = (process.env.SQLITE_JOURNAL_MODE || '').toLowerCase();
+    const modes = wanted ? [wanted] : ['wal', 'delete'];
+    let active = null;
+    for (const mode of modes) {
+      try {
+        this.handle.pragma(`journal_mode = ${mode}`);
+        const got = this.handle.pragma('journal_mode', { simple: true });
+        if (String(got).toLowerCase() === mode) { active = mode; break; }
+      } catch { /* try the next one */ }
+    }
+    if (!active) {
+      throw new Error(
+        `Could not put ${file} into any usable journal mode. On an SMB mount ` +
+        'set SQLITE_JOURNAL_MODE=delete; WAL is not supported there.'
+      );
+    }
+    this.journalMode = active;
+
+    // A network mount is slower and likelier to drop a write mid-flight, so a
+    // busier timeout and a full fsync: the point of moving to /home was not
+    // losing data.
+    const networked = active !== 'wal';
+    this.handle.pragma(`busy_timeout = ${networked ? 15000 : 5000}`);
+    this.handle.pragma(`synchronous = ${networked ? 'FULL' : 'NORMAL'}`);
     this.handle.pragma('foreign_keys = ON');
     this._collections = new Map();
   }

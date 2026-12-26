@@ -58,8 +58,16 @@ side: a **CLI** (`cli/`), an **API server** (`api/`), and a **Handlebars webapp*
   adding.
 - **Node >= 22 is required.** `better-sqlite3` v13 declares `engines.node >= 22`; on Node 20 its
   prebuild loads and then *segfaults* (exit 139) when a database is opened.
-- **The deployed data is ephemeral.** SQLite lives on the App Service container filesystem,
-  which is wiped on every restart/redeploy. See [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
+- **The deployed data persists, on `/home`.** The container filesystem is wiped on every
+  restart and redeploy, so the database must not live there:
+  `WEBSITES_ENABLE_APP_SERVICE_STORAGE=true` mounts the app's `/home` share and
+  `SQLITE_PATH` points into it. `/home` is **Azure Files over SMB**, which has no
+  shared-memory mapping, so **WAL does not work there** — `db/sqlite.js` asks for a
+  journal mode and then *reads back* what the database is actually in, falling back to
+  the rollback journal. (The pragma used to sit in a bare `catch`, so a refusal was
+  invisible and writes failed later.) **The plan must stay at one instance**: a SQLite
+  file cannot be shared across instances over SMB. See
+  [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md).
 - **Interactive view and reports need `graphData`.** It is produced by the renderer and
   carried through `queueManager` → the API status payload → the webapp's Diagram record.
   Diagrams generated before it existed have none, and the UI must say so rather than

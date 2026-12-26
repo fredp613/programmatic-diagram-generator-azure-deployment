@@ -12,12 +12,18 @@
 #
 # There is NO database resource: both apps use SQLite inside their own container.
 #
-#   ⚠️  THE DATA IS EPHEMERAL. App Service container filesystems are wiped on every
-#   restart, redeploy and scale event, so user accounts, diagram history, usage
-#   counters and sessions all reset. This is a deliberate choice for this
-#   deployment. To make it durable, mount persistent storage and point
-#   SQLITE_PATH at it (and keep the plan at a single instance, since SQLite
-#   cannot be shared across instances).
+#   THE DATA IS PERSISTENT, on /home. App Service container filesystems are wiped
+#   on every restart, redeploy and scale event, so the database must not live in
+#   the container: WEBSITES_ENABLE_APP_SERVICE_STORAGE mounts the app's /home
+#   share and SQLITE_PATH points into it. Accounts, diagram history, usage
+#   counters and sessions then survive a release.
+#
+#   Two things follow from /home being an Azure Files (SMB) mount:
+#     - SQLite runs in rollback-journal mode there, not WAL, which needs a
+#       shared-memory mapping SMB does not have (db/sqlite.js detects this).
+#     - THE PLAN MUST STAY AT ONE INSTANCE. A SQLite file cannot be shared by
+#       several instances over SMB; scaling out would corrupt it. Scaling up
+#       (a bigger instance) is fine.
 #
 # Every step is an UPSERT: safe to re-run. Generated secrets are persisted to
 # deployment/.deploy-state/<RG>.env so re-runs do NOT rotate the shared
@@ -348,13 +354,13 @@ apply_settings() {
     JWT_SECRET="$JWT_SECRET" \
     SERVICE_ACCOUNT_KEY="$SERVICE_ACCOUNT_KEY" \
     ADMIN_KEY="$ADMIN_KEY" \
-    SQLITE_PATH=/app/data/diagram-generator.db \
+    SQLITE_PATH=/home/data/diagram-generator.db \
     GENERATION_WINDOW_ENABLED="$GENERATION_WINDOW_ENABLED" \
     GENERATION_BUSINESS_START="$GENERATION_BUSINESS_START" \
     GENERATION_BUSINESS_END="$GENERATION_BUSINESS_END" \
     GENERATION_TZ="$GENERATION_TZ" \
     GENERATION_MAX_OVERRIDE_MIN="$GENERATION_MAX_OVERRIDE_MIN" \
-    WEBSITES_ENABLE_APP_SERVICE_STORAGE=false \
+    WEBSITES_ENABLE_APP_SERVICE_STORAGE=true \
     DOCKER_REGISTRY_SERVER_URL="https://$ACR_LOGIN_SERVER" \
     DOCKER_REGISTRY_SERVER_USERNAME="$ACR_USER" \
     DOCKER_REGISTRY_SERVER_PASSWORD="$ACR_PASS"
@@ -369,9 +375,9 @@ apply_settings() {
     SERVICE_ACCOUNT_KEY="$SERVICE_ACCOUNT_KEY" \
     API_JWT_SECRET="$JWT_SECRET" \
     SESSION_SECRET="$SESSION_SECRET" \
-    SQLITE_PATH=/app/data/diagram-generator-web.db \
+    SQLITE_PATH=/home/data/diagram-generator-web.db \
     CLOUDSTRUCC_URL="https://www.cloudstrucc.com" \
-    WEBSITES_ENABLE_APP_SERVICE_STORAGE=false \
+    WEBSITES_ENABLE_APP_SERVICE_STORAGE=true \
     DOCKER_REGISTRY_SERVER_URL="https://$ACR_LOGIN_SERVER" \
     DOCKER_REGISTRY_SERVER_USERNAME="$ACR_USER" \
     DOCKER_REGISTRY_SERVER_PASSWORD="$ACR_PASS"
