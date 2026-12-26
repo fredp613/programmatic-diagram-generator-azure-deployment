@@ -119,8 +119,8 @@
             <li>
               <a href="/reports/{{this.id}}" data-user-content>{{this.title}}</a>
               <span class="rp-tag rp-tag-quiet">{{this.typeName}}</span>
-              {{#if (eq this.scope "project")}}<span class="rp-tag">whole project</span>{{/if}}
-              {{#if (eq this.status "generating")}}<span class="rp-warn">writing…</span>{{/if}}
+              {{#if (eq this.scope "project")}}<span class="rp-tag">{{t 'projects.wholeProject'}}</span>{{/if}}
+              {{#if (eq this.status "generating")}}<span class="rp-warn">{{t 'common.writing'}}</span>{{/if}}
               {{#if (eq this.status "failed")}}<span class="rp-warn">{{t 'common.failed'}}</span>{{/if}}
             </li>
           {{/each}}

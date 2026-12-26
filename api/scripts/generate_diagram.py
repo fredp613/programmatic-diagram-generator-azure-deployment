@@ -740,7 +740,7 @@ def repair_diagram_code(code, error, style, quality, attempts=2):
     return None
 
 
-def themed_primitives(theme):
+def themed_primitives(theme, output_path=None):
     """Return Diagram/Cluster subclasses that carry a theme's attributes.
 
     Subclassing beats rewriting the generated source: the model writes an
@@ -762,6 +762,18 @@ def themed_primitives(theme):
     class ThemedDiagram(_Diagram):
         def __init__(self, *args, **kwargs):
             created.append(self)
+            # Where the drawing is written is OURS to decide, not the model's.
+            # It used to be injected into the source with a regex that needed a
+            # non-empty quoted title — `with Diagram("Checkout", ...)`. The
+            # model also writes `with Diagram("")` and
+            # `with Diagram(graph_attr=...)`, which that pattern does not
+            # match, so no filename was injected, graphviz wrote the drawing
+            # under its own default name, and the run died at the end with
+            # "Image not created" having actually rendered the diagram.
+            # Setting it here cannot be defeated by how the call is written.
+            if output_path:
+                kwargs['filename'] = output_path
+                kwargs.setdefault('show', False)
             for key, kwarg in (('graph', 'graph_attr'), ('node', 'node_attr'), ('edge', 'edge_attr')):
                 merged = dict(kwargs.get(kwarg) or {})
                 merged.update(attrs.get(key, {}))
@@ -785,7 +797,7 @@ def execute_diagram_code(code, output_path, theme='default'):
     exec_globals = {'__builtins__': __builtins__}
     
     try:
-        Diagram, Cluster, Edge, created = themed_primitives(theme)
+        Diagram, Cluster, Edge, created = themed_primitives(theme, output_path)
         exec_globals.update({'Diagram': Diagram, 'Cluster': Cluster, 'Edge': Edge})
 
         # Record each node's Python class as it is built, so the interactive

@@ -29,6 +29,10 @@
                             <span class="badge bg-success">{{t 'common.completed'}}</span>
                             {{else if (eq this.status 'generating')}}
                             <span class="badge bg-warning">{{t 'common.generating'}}</span>
+                            {{else if (eq this.status 'deferred')}}
+                            <span class="badge bg-info">{{t 'common.queued'}}</span>
+                            {{else if (eq this.status 'queued')}}
+                            <span class="badge bg-info">{{t 'common.queued'}}</span>
                             {{else}}
                             <span class="badge bg-danger">{{t 'common.failed'}}</span>
                             {{/if}}

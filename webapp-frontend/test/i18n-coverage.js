@@ -43,7 +43,9 @@ const USER_CONTENT = [
 
 /* English function words with no French homograph. "section", "page", "format",
  * "options", "contact", "message", "simple", "service" and the like are words in
- * both languages and are deliberately absent. */
+ * both languages and are deliberately absent -- as are "file" and "files",
+ * which are French for a queue and flagged the correct translation of
+ * "Queued". */
 const STOPWORDS = [
   'the','your','yours','and','with','from','about','into','that','this','these','those',
   'what','which','when','where','here','there','every','each','both','more','most','very',
@@ -57,7 +59,7 @@ const STOPWORDS = [
   'start','started','starting','choose','chosen','write','written','read','built','build',
   'ready','coming','soon','free','paid','month','monthly','annual','yearly','day','days',
   'week','weeks','year','years','today','yesterday','tomorrow','first','last','next',
-  'previous','sign','login','logout','password','email','name','names','file','files',
+  'previous','sign','login','logout','password','email','name','names',
   'folder','open','close','cancel','submit','continue','learn','view','views','help'
 ];
 const STOP_RE = new RegExp('\\b(' + STOPWORDS.join('|') + ')\\b', 'i');
@@ -93,6 +95,13 @@ async function main() {
   for (const [k, v] of Object.entries(en)) {
     if (fr[k] && fr[k] !== v && v.length > 3) translated.set(v, { key: k, fr: fr[k] });
   }
+  /* Every French string the catalogue defines. A rendered string equal to one
+   * of these IS the French, so no word-level heuristic gets a say over it:
+   * "En file d'attente" is the translation of "Queued" and contains the
+   * English-looking "file", which is also an ordinary French noun. Checking
+   * the catalogue first makes the stopword list's false positives harmless
+   * instead of something to work around by rewording the French. */
+  const french = new Set(Object.values(fr).filter(v => typeof v === 'string'));
 
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
@@ -137,6 +146,8 @@ async function main() {
     for (const { text, where } of strings) {
       const cat = translated.get(text);
       if (cat) { hits.push({ text, where, why: `untranslated (${cat.key})` }); continue; }
+      // a string the French catalogue defines is French by definition
+      if (french.has(text)) continue;
       // accented characters mean it is already French
       if (/[éèêëàâçîïôûùœæÉÈÀÇ]/.test(text)) continue;
       const m = text.match(STOP_RE);

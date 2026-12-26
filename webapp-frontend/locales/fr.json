@@ -58,7 +58,9 @@
     "freeTier": "forfait gratuit",
     "remainingToday": "{n} diagrammes restants aujourd’hui",
     "mostPopular": "Le plus populaire",
-    "freeTierOf": "forfait {plan}"
+    "freeTierOf": "forfait {plan}",
+    "queued": "En file d’attente",
+    "writing": "écriture…"
   },
   "auth": {
     "signInTitle": "Connexion",
@@ -272,7 +274,8 @@
     "emptyBody": "Un projet est un dossier de diagrammes connexes. Dès qu’un projet en compte deux ou plus, vous pouvez générer un rapport unique qui les couvre tous et exporter l’ensemble en un seul fichier.",
     "nDiagrams": "{n} diagrammes",
     "nReports": "{n} rapports",
-    "unassigned": "Vous avez {n} diagrammes qui ne sont dans aucun projet."
+    "unassigned": "Vous avez {n} diagrammes qui ne sont dans aucun projet.",
+    "wholeProject": "projet entier"
   },
   "reports": {
     "eyebrow": "Rapports",

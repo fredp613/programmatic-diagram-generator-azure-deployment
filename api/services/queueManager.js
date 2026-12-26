@@ -402,6 +402,36 @@ class QueueManager extends EventEmitter {
                 stdout: error.stdout,
                 stderr: error.stderr
             });
+
+            // What the renderer SAID, not what node says about the exit code.
+            // execFile rejects on a non-zero exit before its output is read, and
+            // the rejection's message is "Command failed:" plus the whole python
+            // command line — prompt and all. That string is what reached the
+            // person's screen for every failure, while the script's own
+            // explanation sat unread in stdout. Two of five OIDC diagrams showed
+            // "Command failed: python3.11 /app/scripts/generate_diagram.py
+            // --prompt Depict how the Web App..." when what had gone wrong was
+            // "Image not created".
+            if (error.stdout) {
+                let envelope = null;
+                try {
+                    envelope = JSON.parse(String(error.stdout));
+                } catch (parseError) {
+                    envelope = null;
+                }
+                if (envelope && envelope.error) {
+                    throw new Error(`Diagram generation failed: ${envelope.error}`);
+                }
+            }
+            const stderr = String(error.stderr || '').trim();
+            if (stderr) {
+                // The last traceback line names the exception; the command line
+                // names nothing a person can act on.
+                const lastLine = stderr.split('\n').filter(Boolean).pop();
+                if (lastLine && lastLine.length < 300) {
+                    throw new Error(`Diagram generation failed: ${lastLine.trim()}`);
+                }
+            }
             throw new Error(`Diagram generation failed: ${error.message}`);
         }
     }

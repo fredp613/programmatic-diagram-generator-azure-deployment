@@ -399,3 +399,23 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   `DOC_BUDGET` is what the prompt carries, `MAX_KEPT_CHARS` is what a refine
   re-reads; if either of the last two drops below the first, a document is
   accepted and then quietly cut.
+- **Where the drawing is written is ours, not the model's.** The output path
+  used to be injected into the generated source with a regex needing a
+  non-empty quoted title. The model also writes `with Diagram("")` and
+  `with Diagram(graph_attr=...)` — 42 and 21 of those in the production logs —
+  so no filename was injected, graphviz wrote the drawing under its own default
+  name, and the run died at the very end with **"Image not created"** having
+  actually rendered it. It is set in `ThemedDiagram.__init__` now, which every
+  generated `Diagram(...)` goes through whatever its arguments look like;
+  `api/test/output-path.py` pins the five shapes.
+- **`deferred` is not `failed`.** `my-diagrams.hbs` and `dashboard.hbs` badged
+  every status that was not `completed` or `generating` as **Failed**, so five
+  diagrams the business-hours gate had merely queued were reported as failures —
+  with `error: null` and a statusMessage explaining the pause. A status badge
+  needs a branch per status it can actually hold, not an `{{else}}`.
+- **A French string that looks English is still French.** The i18n coverage
+  test's stopword list flagged "En file d'attente" — the correct translation of
+  "Queued" — because `file` is an English word, and also an ordinary French
+  noun. The test now accepts any string the French catalogue defines before the
+  word heuristic gets a say, so a false positive is never a reason to reword
+  the French.

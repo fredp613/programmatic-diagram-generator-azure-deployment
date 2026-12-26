@@ -58,7 +58,9 @@
     "freeTier": "free tier",
     "remainingToday": "{n} diagrams remaining today",
     "mostPopular": "Most Popular",
-    "freeTierOf": "{plan} tier"
+    "freeTierOf": "{plan} tier",
+    "queued": "Queued",
+    "writing": "writing…"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -272,7 +274,8 @@
     "emptyBody": "A project is a folder for related diagrams. Once a project has two or more diagrams you can generate a single report covering all of them, and export the whole thing as one file.",
     "nDiagrams": "{n} diagrams",
     "nReports": "{n} reports",
-    "unassigned": "You have {n} diagrams not in any project yet."
+    "unassigned": "You have {n} diagrams not in any project yet.",
+    "wholeProject": "whole project"
   },
   "reports": {
     "eyebrow": "Reports",
