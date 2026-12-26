@@ -435,4 +435,51 @@ router.post('/:id/favorite', ensureAuthenticated, async (req, res) => {
   }
 });
 
+// Remember which engine drew this diagram, so it reopens — and its report
+// renders — the way it was last drawn. Scoped to the owner like every other
+// write here: the filter carries user, so another account's id finds nothing.
+router.post('/:id/renderer', ensureAuthenticated, async (req, res) => {
+  const RENDERERS = ['d3', 'joint'];
+  const renderer = String((req.body && req.body.renderer) || '');
+  if (!RENDERERS.includes(renderer)) {
+    return res.status(400).json({ success: false, message: 'Unknown renderer' });
+  }
+  try {
+    const diagram = await Diagram.findOne({ _id: req.params.id, user: req.user._id });
+    if (!diagram) {
+      return res.status(404).json({ success: false, message: 'Diagram not found' });
+    }
+
+    // The choice belongs with the graph, because that is what both the report
+    // builder and the standalone report read. graphData is stored as JSON text.
+    let graph;
+    try { graph = JSON.parse(diagram.graphData); } catch (e) { graph = null; }
+    if (!graph || typeof graph !== 'object') {
+      return res.status(409).json({
+        success: false,
+        message: 'This diagram has no interactive graph to render'
+      });
+    }
+    graph.renderer = renderer;
+
+    // findOneAndUpdate, not diagram.save(): save() revalidates the whole
+    // record, so a diagram written before a field became required would 500
+    // on a renderer toggle that has nothing to do with it. The owner stays in
+    // the filter, so this is still scoped to them.
+    const updated = await Diagram.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
+      { graphData: JSON.stringify(graph) },
+      { new: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Diagram not found' });
+    }
+
+    res.json({ success: true, renderer });
+  } catch (err) {
+    console.error('renderer update failed:', err);
+    res.status(500).json({ success: false, message: 'Error saving the renderer' });
+  }
+});
+
 module.exports = router;

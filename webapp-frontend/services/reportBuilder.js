@@ -32,8 +32,9 @@ function readAssetBase64(rel) {
   }
 }
 
-const D3_SOURCE = readAsset('vendor/d3.min.js');
-const VIEW_SOURCE = readAsset('js/diagram-view.js');
+// The renderer sources are picked per report by diagramEngines: a report
+// inlines the engine(s) its own diagrams were drawn with, not both.
+const ENGINES = require('./diagramEngines');
 
 /* The brand type, as data: URIs.
  *
@@ -473,8 +474,7 @@ function buildReport(opts) {
 
 </main>
 
-${graph ? `<script>${D3_SOURCE}</script>
-<script>${VIEW_SOURCE}</script>
+${graph ? `${ENGINES.scriptsFor([graph])}
 <script id="graph-data" type="application/json">${safeJson(graph)}</script>
 <script>
 (function () {
@@ -664,8 +664,7 @@ function buildProjectReport(opts) {
 
 </main>
 
-<script>${D3_SOURCE}</script>
-<script>${VIEW_SOURCE}</script>
+${ENGINES.scriptsFor(graphPayload)}
 <script id="graph-data" type="application/json">${safeJson(graphPayload)}</script>
 <script>
 (function () {

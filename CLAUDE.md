@@ -131,9 +131,31 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   attacker-controlled.
 - `webapp-frontend/public/images/**` is deliberately exempt from the `*.png` ignore
   rule: those are source assets, not generated output.
-- The standalone report must stay self-contained: D3, the renderer, the graph and every
+- The standalone report must stay self-contained: the renderer, the graph and every
   icon are inlined so it opens from a disk with no network. Don't swap any of them for a
   CDN link.
+- **There are two diagram engines**, both taking the same graph from
+  `graph_export.py` and both returning the same controller: `public/js/diagram-view.js`
+  (D3, 274 KB — straight edges, the layout exactly as generated) and
+  `public/js/diagram-view-joint.js` (JointJS, 465 KB — edges that route AROUND
+  the boxes, clusters that are real containers, draggable link waypoints,
+  `addArtifact`). The choice rides on `graph.renderer`, so a diagram reopens and
+  its report renders the way it was drawn. `CSDiagram.render()` dispatches;
+  `options.renderer` wins for a preview.
+- **A report inlines only the engines its own diagrams use** (`services/diagramEngines.js`).
+  Inlining both would add 465 KB of JointJS to every D3 report that never calls it.
+  `diagram-view-joint.js` installs itself as `window.CSDiagram` when the D3 file is
+  absent, which is what makes a JointJS-only report work through the same call.
+- **Never give `joint.dia.Paper` an element you did not create for it.** `paper.remove()`
+  deletes that element, not just its contents — handing it `#diagram-canvas` meant
+  switching back to D3 found no container and drew nothing. The engine appends its own
+  `.csd-joint-host` child and gives the Paper that.
+- `public/vendor/joint/joint.min.js` is **MPL-2.0** and must stay byte-identical to the
+  npm package (`@joint/core@4.3.5`); the licence sits beside it. Patch it only by wrapping
+  it from `diagram-view-joint.js`. v4 is deliberate — v3 drags in jQuery and Backbone.
+- A one-field write on a diagram uses `findOneAndUpdate` with the owner in the filter,
+  not `doc.save()`: `save()` revalidates the whole record, so a diagram written before a
+  field became required would 500 on an unrelated change.
 - **The page STRUCTURE is aegis-id.io's too, not just the colours** —
   `public/css/aegis-site.css`. The first restyle swapped tokens into a generic
   SaaS template and left the shapes: a navy gradient hero, centred headings,

@@ -37,9 +37,12 @@ const FONTS_CSS = [
 
 const TOKENS_CSS  = readAsset('css/aegis-tokens.css').replace(/@import[^;]+;/g, '');
 const CHART_CSS   = readAsset('css/chart-view.css');
-const D3_SOURCE   = readAsset('vendor/d3.min.js');
+// Renderer sources are chosen per report by diagramEngines, from the diagrams
+// the blocks actually reference — a report of D3 diagrams must not carry
+// JointJS, and a report with no diagram block carries neither.
+const ENGINES    = require('./diagramEngines');
 const CHART_JS    = readAsset('js/chart-view.js');
-const DIAGRAM_JS  = readAsset('js/diagram-view.js');
+
 
 /* ------------------------------------------------------------- blocks --- */
 
@@ -371,6 +374,16 @@ figcaption{font-size:13px;color:var(--ag-paper-mute);margin-top:9px;font-style:i
   .data-table tr{page-break-inside:avoid}
 }`;
 
+/* Every graph a diagram block actually resolved to. A block naming a diagram
+ * the owner cannot see resolves to nothing and contributes no engine. */
+function graphsIn(blocks, resolved) {
+  return blocks
+    .filter(b => b && b.type === 'diagram' && b.mode !== 'image')
+    .map(b => resolved.diagrams[b.diagramId])
+    .filter(d => d && d.graph)
+    .map(d => d.graph);
+}
+
 function buildCustomReport(opts) {
   const blocks = Array.isArray(opts.blocks) ? opts.blocks : [];
   const resolved = { diagrams: opts.diagrams || {}, datasets: opts.datasets || {} };
@@ -393,8 +406,7 @@ function buildCustomReport(opts) {
 <main class="doc">
 ${body}
 </main>
-<script>${D3_SOURCE}</script>
-<script>${DIAGRAM_JS}</script>
+${ENGINES.scriptsFor(graphsIn(blocks, resolved))}
 <script>${CHART_JS}</script>
 <script>
 (function () {

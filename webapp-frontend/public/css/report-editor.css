@@ -317,3 +317,45 @@
   font-size: .9rem; font-weight: 650; color: var(--ag-text);
   margin: 1.25rem 1rem .5rem;
 }
+
+/* ---- renderer switch ----------------------------------------------------
+ * A segmented control in the figure toolbar. Tokens only: it has to read in
+ * both themes, and this file is also inlined into the standalone report. */
+.csd-engine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+}
+.csd-engine__label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ag-ink-3, #65656e);
+}
+.csd-engine__btn {
+  appearance: none;
+  border: 1px solid var(--ag-line, #e4e4e7);
+  background: var(--ag-surface, #fff);
+  color: var(--ag-ink-2, #5f5f6a);
+  font: 500 12px/1 var(--ag-sans, system-ui, sans-serif);
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.csd-engine__btn + .csd-engine__btn { margin-left: -1px; }
+.csd-engine__btn:hover { background: var(--ag-bg, #f4f4f5); }
+.csd-engine__btn.is-active {
+  background: var(--ag-brand, #0F75BC);
+  border-color: var(--ag-brand, #0F75BC);
+  color: #fff;
+}
+.csd-engine__btn:focus-visible {
+  outline: 2px solid var(--ag-brand, #0F75BC);
+  outline-offset: 2px;
+}
+
+/* JointJS draws its own handles; keep them from inheriting app button styles. */
+.joint-paper .joint-tool rect,
+.joint-paper .joint-tool circle { cursor: pointer; }

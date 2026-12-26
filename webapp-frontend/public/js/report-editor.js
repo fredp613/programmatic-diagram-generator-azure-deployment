@@ -238,7 +238,9 @@
 
   function mountDiagram() {
     var holder = document.getElementById('report-graph');
-    if (!holder || !global.CSDiagram || !global.d3) return;
+    // Either engine will do; CSDiagram.render dispatches on the graph. Asking
+    // for d3 specifically used to leave a JointJS report with a blank figure.
+    if (!holder || !global.CSDiagram || !(global.d3 || global.joint)) return;
     var graph;
     try {
       graph = JSON.parse(holder.textContent);

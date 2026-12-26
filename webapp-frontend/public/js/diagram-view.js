@@ -26,6 +26,18 @@
 
   function render(container, graph, options) {
     options = options || {};
+
+    /* Two engines take the same graph and return the same controller. The
+     * choice travels on the graph, so a saved diagram reopens the way it was
+     * drawn and a report renders the way its diagram was authored; options wins
+     * when a caller is previewing the other engine. Asking for an engine that
+     * is not on the page falls back rather than failing — a report inlines one
+     * engine, not both. */
+    var want = options.renderer || graph.renderer || 'd3';
+    if (want === 'joint' && global.CSDiagramJoint && global.joint) {
+      return global.CSDiagramJoint.render(container, graph, options);
+    }
+
     var d3lib = global.d3;
     if (!d3lib || !graph || !graph.nodes) return null;
 
@@ -194,6 +206,7 @@
 
     var controller = {
       graph: graph,
+      engine: 'd3',
       highlight: highlight,
       reset: function () {
         original.forEach(function (o) {
@@ -254,5 +267,13 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  global.CSDiagram = { render: render, escapeHtml: escapeHtml };
+  global.CSDiagram = {
+    render: render,
+    escapeHtml: escapeHtml,
+    engines: function () {
+      var out = ['d3'];
+      if (global.CSDiagramJoint && global.joint) out.push('joint');
+      return out;
+    }
+  };
 })(typeof window !== 'undefined' ? window : this);

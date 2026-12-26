@@ -97,6 +97,9 @@
   </div>
 </div>
 
+<!-- d3 is here for chart-view.js only. The builder never renders a diagram in
+     this page: its preview is an iframe of the server's own renderer, which
+     inlines whichever engine the diagram was drawn with. So no JointJS here. -->
 <script src="/vendor/d3.min.js"></script>
 <script src="/js/chart-view.js"></script>
 <script src="/js/ai-chat.js"></script>
