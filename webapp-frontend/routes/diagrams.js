@@ -10,6 +10,23 @@ const fetch = require('node-fetch');
 
 // webapp/routes/diagrams.js - Updated with Service Account Auth
 
+/* The generator page's script rebuilds the style select, so it needs the same
+ * strings the markup has. Keys only - the values come from the catalogue. */
+const GENERATOR_STRING_KEYS = [
+  'sOci', 'sIbm', 'sAlibaba', 'sDigitalOcean', 'sSaas', 'sElastic', 'sFirebase',
+  'sOnPrem', 'sDevOps', 'sC4', 'sProgramming', 'sOrg',
+  'grpMajor', 'grpOther', 'grpSaas', 'grpOnPrem', 'gNonInfra',
+  'lSaas', 'lElastic', 'lFirebase', 'lDataPlatform', 'lObservability',
+  'lGeneric', 'lFlowchart', 'lGis', 'lNetwork', 'lGenericShapes',
+  'helpFormatCloud', 'helpStyleCloud', 'helpFormatDot', 'helpStyleDot'
+];
+
+function generatorStrings(req) {
+  const out = {};
+  for (const key of GENERATOR_STRING_KEYS) out[key] = req.t(`generator.${key}`);
+  return out;
+}
+
 // Enqueueing lives in services/enqueueDiagram.js so the document-import flow
 // uses exactly this path; see the note there.
 const callPythonAPI = require('../services/enqueueDiagram').enqueueDiagram;
@@ -40,13 +57,18 @@ router.get('/generator', ensureAuthenticated, async (req, res) => {
     // }
 
     res.render('generator', {
-      title: 'Generate Diagram - Cloudstrucc',
+      title: `${req.t('generator.eyebrow')} - ${req.t('nav.brand')}`,
       layout: 'main',
       canCreate,
       remaining: limits.diagramsPerDay - req.user.diagramsToday,
       limit: limits.diagramsPerDay,
       templates,
-      styles
+      styles,
+      // Every label the page's own script uses to rebuild the style select.
+      // Sent whole rather than key by key so a new style needs one edit, and
+      // as JSON rather than {{t}} inside the script, which would escape the
+      // apostrophe in nearly every French phrase.
+      generatorStrings: generatorStrings(req)
     });
   } catch (err) {
     console.error(err);

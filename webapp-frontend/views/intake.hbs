@@ -1,8 +1,8 @@
 <section style="background: var(--ag-bg); padding: 0 0 72px;">
   <div class="ag-page-head">
     <div class="ag-wrap">
-      <span class="ag-eyebrow">Start from a document</span>
-      <h1>Hand it the design doc.</h1>
+      <span class="ag-eyebrow">{{t 'intake.eyebrow'}}</span>
+      <h1>{{t 'intake.title'}}</h1>
       <p>Give it an SDD — a link, a file, or pasted text — and it proposes a whole
          project: the diagrams worth drawing and the reports worth writing. Nothing
          is generated until you accept, so a proposal you dismiss costs one call,
@@ -14,13 +14,13 @@
 
     <div class="ag-card sdd-intake" id="intake-card" style="padding: 28px">
       <div class="sdd-tabs" role="tablist">
-        <button type="button" class="sdd-tab is-active" data-src="url"   role="tab" aria-selected="true">Link</button>
-        <button type="button" class="sdd-tab"          data-src="file"  role="tab" aria-selected="false">Upload</button>
-        <button type="button" class="sdd-tab"          data-src="paste" role="tab" aria-selected="false">Paste</button>
+        <button type="button" class="sdd-tab is-active" data-src="url"   role="tab" aria-selected="true">{{t 'intake.tabLink'}}</button>
+        <button type="button" class="sdd-tab"          data-src="file"  role="tab" aria-selected="false">{{t 'intake.tabUpload'}}</button>
+        <button type="button" class="sdd-tab"          data-src="paste" role="tab" aria-selected="false">{{t 'intake.tabPaste'}}</button>
       </div>
 
       <div class="sdd-pane" data-pane="url">
-        <label class="sdd-label" for="sdd-url">Address of the document</label>
+        <label class="sdd-label" for="sdd-url">{{t 'intake.urlLabel'}}</label>
         <input type="url" id="sdd-url" class="form-control" spellcheck="false"
                placeholder="https://example.com/design/orderflow-sdd.html">
         <p class="ag-fine sdd-hint">
@@ -30,7 +30,7 @@
       </div>
 
       <div class="sdd-pane" data-pane="file" hidden>
-        <label class="sdd-label" for="sdd-file">Upload a document</label>
+        <label class="sdd-label" for="sdd-file">{{t 'intake.fileLabel'}}</label>
         <input type="file" id="sdd-file" class="form-control"
                accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm">
         <p class="ag-fine sdd-hint">
@@ -40,13 +40,13 @@
       </div>
 
       <div class="sdd-pane" data-pane="paste" hidden>
-        <label class="sdd-label" for="sdd-text">Paste the document</label>
+        <label class="sdd-label" for="sdd-text">{{t 'intake.pasteLabel'}}</label>
         <textarea id="sdd-text" class="form-control" rows="9"
-                  placeholder="Paste the design document here."></textarea>
+                  placeholder="{{t 'intake.pastePlaceholder'}}"></textarea>
       </div>
 
       <div class="sdd-actions">
-        <button type="button" class="ag-btn ag-btn--primary" id="sdd-go">Read it and propose</button>
+        <button type="button" class="ag-btn ag-btn--primary" id="sdd-go">{{t 'intake.goButton'}}</button>
         <span class="ag-fine" id="sdd-status" role="status" aria-live="polite"></span>
       </div>
     </div>
@@ -56,8 +56,8 @@
     <!-- the proposal -->
     <div id="sdd-plan" hidden>
       <div class="ag-sec-head" style="margin-top: 44px">
-        <span class="ag-eyebrow">Proposed</span>
-        <h2 class="ag-h2" id="sdd-name">A project</h2>
+        <span class="ag-eyebrow">{{t 'intake.proposed'}}</span>
+        <h2 class="ag-h2" id="sdd-name">{{t 'intake.defaultName'}}</h2>
         <p class="ag-lede" id="sdd-summary"></p>
         <p class="ag-fine" id="sdd-docnote"></p>
       </div>
@@ -65,7 +65,7 @@
       <div class="sdd-grid" id="sdd-diagrams"></div>
 
       <div class="ag-card sdd-reports" id="sdd-reports-card" style="padding: 22px">
-        <h3 class="ag-h3" style="margin-top:0">Reports</h3>
+        <h3 class="ag-h3" style="margin-top:0">{{t 'intake.reportsHeading'}}</h3>
         <ul class="sdd-report-list" id="sdd-reports"></ul>
         <p class="ag-fine" style="margin:10px 0 0">
           Written from the project once its diagrams have finished, so they
@@ -76,17 +76,17 @@
       <div class="ag-card sdd-decide" style="padding: 22px; margin-top: 18px">
         <div class="sdd-decide__row">
           <button type="button" class="ag-btn ag-btn--primary ag-btn--lg" id="sdd-accept">
-            Create the project
+            {{t 'intake.accept'}}
           </button>
-          <button type="button" class="ag-btn" id="sdd-dismiss">Dismiss</button>
+          <button type="button" class="ag-btn" id="sdd-dismiss">{{t 'intake.dismiss'}}</button>
           <span class="ag-fine" id="sdd-cost"></span>
         </div>
         <div class="sdd-refine">
-          <label class="sdd-label" for="sdd-instruction">Or say what to change</label>
+          <label class="sdd-label" for="sdd-instruction">{{t 'intake.refineLabel'}}</label>
           <div class="sdd-refine__row">
             <input type="text" id="sdd-instruction" class="form-control"
-                   placeholder="Drop the deployment one and add the auth path.">
-            <button type="button" class="ag-btn" id="sdd-refine">Refine</button>
+                   placeholder="{{t 'intake.refinePlaceholder'}}">
+            <button type="button" class="ag-btn" id="sdd-refine">{{t 'intake.refine'}}</button>
           </div>
         </div>
       </div>
@@ -96,4 +96,8 @@
 </section>
 
 <link rel="stylesheet" href="/css/intake.css">
+<!-- The strings intake.js shows. A data island, not an inline script: the
+     values are translations, and a </script> inside one would end the block.
+     Handlebars escapes them, and JSON.parse turns them back into text. -->
+<script type="application/json" id="intake-strings">{{{json intakeStrings}}}</script>
 <script src="/js/intake.js"></script>

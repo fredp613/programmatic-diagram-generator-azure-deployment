@@ -21,11 +21,11 @@
 /* ---------------------------------------------------------- the page --- */
 
 .ag-wrap {
-  max-width: 1188px;
+  max-width: var(--ag-measure);
   margin-inline: auto;
-  padding-inline: 24px;
+  padding-inline: var(--ag-gutter);
 }
-.ag-wrap--narrow { max-width: 860px; }
+.ag-wrap--narrow { max-width: var(--ag-measure-narrow); }
 
 /* A band is a full-width stripe; only its background changes, never the
  * measure of the text inside it. */
@@ -199,7 +199,7 @@ h1.ag-display, .ag-display-1 {
 }
 .ag-header__inner {
   height: 64px; display: flex; align-items: center; gap: 28px;
-  max-width: 1188px; margin-inline: auto; padding-inline: 24px;
+  max-width: var(--ag-measure); margin-inline: auto; padding-inline: var(--ag-gutter);
 }
 .ag-brandmark {
   display: inline-flex; align-items: center; gap: 9px;
@@ -292,3 +292,23 @@ h1.ag-display, .ag-display-1 {
   .ag-hero { padding: 54px 0 44px; }
   .ag-band { padding: 48px 0; }
 }
+
+/* ---- Language switcher ------------------------------------------------ */
+.ag-lang {
+  display: inline-flex;
+  border: 1px solid var(--ag-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.ag-lang__btn {
+  padding: 6px 10px;
+  font: 600 12px/1 var(--ag-sans);
+  letter-spacing: .04em;
+  color: var(--ag-muted);
+  text-decoration: none;
+  background: var(--ag-surface);
+}
+.ag-lang__btn + .ag-lang__btn { border-left: 1px solid var(--ag-line); }
+.ag-lang__btn:hover { color: var(--ag-text); }
+.ag-lang__btn.is-active { background: var(--ag-brand); color: #fff; }
+.ag-lang__btn:focus-visible { outline: 2px solid var(--ag-brand); outline-offset: -2px; }

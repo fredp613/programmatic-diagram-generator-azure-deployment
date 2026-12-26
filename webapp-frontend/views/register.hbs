@@ -1,12 +1,12 @@
 <section style="background: var(--ag-bg); min-height: calc(100vh - 64px);
                 display: flex; align-items: center; padding: 48px 0;">
     <div class="container">
-        <div class="row justify-content-center">
+        <div class="row">
             <div class="col-lg-6 col-md-8">
                 <div class="ag-card" style="padding: 34px">
                         <div class="mb-4">
-                            <span class="ag-eyebrow">Create an account</span>
-                            <h1 class="ag-h2" style="margin-bottom:6px">Start with a sentence.</h1>
+                            <span class="ag-eyebrow">{{t 'auth.registerTitle'}}</span>
+                            <h1 class="ag-h2" style="margin-bottom:6px">{{t 'auth.registerLedeReal'}}</h1>
                             <p class="ag-body" style="margin:0">
                               The free tier needs no card. You can change plan later.
                             </p>
@@ -24,52 +24,52 @@
 
                         <form action="/auth/register" method="POST">
                             <div class="mb-3">
-                                <label for="name" class="form-label">Full Name</label>
+                                <label for="name" class="form-label">{{t 'auth.name'}}</label>
                                 <input 
                                     type="text" 
                                     class="form-control form-control-lg" 
                                     id="name" 
                                     name="name" 
-                                    placeholder="John Doe"
+                                    placeholder="{{t 'auth.namePlaceholder'}}"
                                     value="{{name}}"
                                     required
                                 >
                             </div>
 
                             <div class="mb-3">
-                                <label for="email" class="form-label">Email Address</label>
+                                <label for="email" class="form-label">{{t 'auth.email'}}</label>
                                 <input 
                                     type="email" 
                                     class="form-control form-control-lg" 
                                     id="email" 
                                     name="email" 
-                                    placeholder="john@example.com"
+                                    placeholder="{{t 'auth.emailPlaceholder'}}"
                                     value="{{email}}"
                                     required
                                 >
                             </div>
 
                             <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
+                                <label for="password" class="form-label">{{t 'auth.password'}}</label>
                                 <input 
                                     type="password" 
                                     class="form-control form-control-lg" 
                                     id="password" 
                                     name="password" 
-                                    placeholder="Minimum 6 characters"
+                                    placeholder="{{t 'auth.newPasswordPlaceholder'}}"
                                     required
                                 >
-                                <small class="text-muted">Must be at least 6 characters</small>
+                                <small class="text-muted">{{t 'auth.passwordHint'}}</small>
                             </div>
 
                             <div class="mb-3">
-                                <label for="password2" class="form-label">Confirm Password</label>
+                                <label for="password2" class="form-label">{{t 'auth.confirmPassword'}}</label>
                                 <input 
                                     type="password" 
                                     class="form-control form-control-lg" 
                                     id="password2" 
                                     name="password2" 
-                                    placeholder="Re-enter your password"
+                                    placeholder="{{t 'auth.confirmPlaceholder'}}"
                                     required
                                 >
                             </div>
@@ -77,8 +77,8 @@
                             <div class="mb-4 form-check">
                                 <input type="checkbox" class="form-check-input" id="terms" required>
                                 <label class="form-check-label" for="terms">
-                                    I agree to the <a href="/terms" style="color: var(--secondary-color);">Terms of Service</a> 
-                                    and <a href="/privacy" style="color: var(--secondary-color);">Privacy Policy</a>
+                                    I agree to the <a href="/terms" style="color: var(--secondary-color);">{{t 'auth.terms'}}</a> 
+                                    and <a href="/privacy" style="color: var(--secondary-color);">{{t 'auth.privacy'}}</a>
                                 </label>
                             </div>
 

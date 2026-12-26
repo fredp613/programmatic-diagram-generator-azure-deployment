@@ -188,7 +188,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .feature-card {
     background: var(--white);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 2rem;
     height: 100%;
     transition: all 0.3s;
@@ -229,7 +229,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .example-card {
     background: var(--ag-surface);
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
     box-shadow: var(--ag-sh);
     transition: all 0.3s;
@@ -259,7 +259,7 @@ h1, h2, h3, h4, h5, h6 {
     background: var(--ag-brand-soft);
     color: var(--secondary-color);
     padding: 0.25rem 0.75rem;
-    border-radius: 20px;
+    border-radius: 999px;
     font-size: 0.85rem;
     font-weight: 500;
     margin-right: 0.5rem;
@@ -332,7 +332,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Dashboard */
 .stat-card {
     background: var(--ag-surface);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 1.5rem;
     border: 2px solid var(--ag-line);
     transition: all 0.3s;

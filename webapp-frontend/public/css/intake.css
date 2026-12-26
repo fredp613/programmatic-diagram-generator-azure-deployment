@@ -12,12 +12,12 @@
   background: none;
   padding: 10px 16px;
   font: 550 14px/1 var(--ag-sans);
-  color: var(--ag-ink-2);
+  color: var(--ag-muted);
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   cursor: pointer;
 }
-.sdd-tab:hover { color: var(--ag-ink); }
+.sdd-tab:hover { color: var(--ag-text); }
 .sdd-tab.is-active { color: var(--ag-brand); border-bottom-color: var(--ag-brand); }
 .sdd-tab:focus-visible { outline: 2px solid var(--ag-brand); outline-offset: -2px; }
 
@@ -26,7 +26,7 @@
   font: 600 11.5px/1 var(--ag-display, var(--ag-sans));
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--ag-ink-3);
+  color: var(--ag-muted);
   margin-bottom: 8px;
 }
 .sdd-hint { margin: 8px 0 0; }
@@ -69,9 +69,9 @@
 .sdd-item__title {
   margin: 0;
   font: 700 17px/1.25 var(--ag-display, var(--ag-sans));
-  color: var(--ag-ink);
+  color: var(--ag-text);
 }
-.sdd-item__why { margin: 0; font: 400 14px/1.55 var(--ag-sans); color: var(--ag-ink-2); }
+.sdd-item__why { margin: 0; font: 400 14px/1.55 var(--ag-sans); color: var(--ag-muted); }
 
 .sdd-chip {
   align-self: flex-start;
@@ -80,14 +80,14 @@
   border: 1px solid var(--ag-line);
   border-radius: 999px;
   font: 500 12px/1.4 var(--ag-mono, var(--ag-sans));
-  color: var(--ag-ink-2);
+  color: var(--ag-muted);
   background: var(--ag-bg);
 }
 
 .sdd-item__prompt summary {
   cursor: pointer;
   font: 500 13px/1.4 var(--ag-sans);
-  color: var(--ag-ink-3);
+  color: var(--ag-muted);
 }
 .sdd-item__prompt summary:hover { color: var(--ag-brand); }
 .sdd-item__prompt p {
@@ -97,7 +97,7 @@
   border: 1px solid var(--ag-line);
   border-radius: 8px;
   font: 400 13px/1.6 var(--ag-sans);
-  color: var(--ag-ink-2);
+  color: var(--ag-muted);
   white-space: pre-wrap;
 }
 
@@ -107,7 +107,7 @@
   appearance: none;
   border: 1px solid var(--ag-line);
   background: var(--ag-surface);
-  color: var(--ag-ink-3);
+  color: var(--ag-muted);
   border-radius: 6px;
   padding: 6px 11px;
   font: 500 13px/1 var(--ag-sans);
@@ -124,7 +124,7 @@
   padding: 10px 0;
   border-bottom: 1px solid var(--ag-line);
   font: 400 15px/1.4 var(--ag-sans);
-  color: var(--ag-ink);
+  color: var(--ag-text);
 }
 .sdd-report-list li:last-child { border-bottom: 0; }
 

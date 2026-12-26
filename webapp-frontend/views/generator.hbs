@@ -1,18 +1,18 @@
 <section style="background: var(--ag-bg); padding: 0 0 72px;">
     <div class="ag-page-head">
       <div class="ag-wrap">
-        <span class="ag-eyebrow">New diagram</span>
-        <h1>Describe it, and it gets drawn.</h1>
+        <span class="ag-eyebrow">{{t 'generator.eyebrow'}}</span>
+        <h1>{{t 'generator.title'}}</h1>
         <p>A sentence is enough. Say what the system does and the assistant can
            pick the style, theme and detail level for you.</p>
         <p class="ag-fine" style="margin-top:12px">
-          Have a design document? <a href="/intake">Start from that instead</a> —
+          {{t 'generator.fromDoc'}} <a href="/intake">{{t 'generator.fromDocLink'}}</a> —
           it proposes a whole project of diagrams and reports from an SDD.
         </p>
       </div>
     </div>
     <div class="container">
-        <div class="row justify-content-center">
+        <div class="row">
             <div class="col-lg-8">
                 <div class="mb-5">
                     <div class="mt-3">
@@ -29,7 +29,7 @@
                 </div>
                 {{/unless}}
 
-                <div class="card shadow" style="border: 2px solid var(--ag-line); border-radius: 15px;">
+                <div class="card">
                     <div class="card-body p-5">
                         <!-- Describe it in plain English and let the assistant
                              fill the form in. Everything it picks stays visible
@@ -38,12 +38,12 @@
                         <div class="ai-fill mb-4" id="ai-fill">
                           <div class="ai-fill-head">
                             <strong>Not sure which options to pick?</strong>
-                            <span>Describe what you want and I'll fill the form in.</span>
+                            <span>{{t 'generator.aiHint'}}</span>
                           </div>
                           <div class="ai-fill-row">
                             <textarea id="ai-describe" rows="2"
                               placeholder="e.g. who reports to who in my engineering department, or our checkout running on AWS with Lambda and DynamoDB"></textarea>
-                            <button type="button" class="btn btn-primary" id="ai-fill-btn">Fill the form</button>
+                            <button type="button" class="btn btn-primary" id="ai-fill-btn">{{t 'generator.fillForm'}}</button>
                           </div>
                           <div class="ai-fill-out" id="ai-fill-out" hidden></div>
                         </div>
@@ -53,7 +53,7 @@
                             <input type="hidden" id="diagramType" name="diagramType" value="python">
                             
                             <div class="mb-4">
-                                <label for="title" class="form-label fw-bold">Diagram Title</label>
+                                <label for="title" class="form-label fw-bold">{{t 'generator.diagramTitle'}}</label>
                                 <input 
                                     type="text" 
                                     class="form-control form-control-lg" 
@@ -66,7 +66,7 @@
                             </div>
 
                             <div class="mb-4">
-                                <label for="prompt" class="form-label fw-bold">Description</label>
+                                <label for="prompt" class="form-label fw-bold">{{t 'generator.description'}}</label>
                                 <textarea 
                                     class="form-control" 
                                     id="prompt" 
@@ -85,8 +85,8 @@
                                     <i class="bi bi-diagram-3 me-2"></i>Diagram Format
                                 </label>
                                 <select class="form-select form-select-lg" id="diagramFormat" name="diagramFormat" {{#unless canCreate}}disabled{{/unless}}>
-                                    <option value="graphviz">Cloud Architecture (Icons & Logos)</option>
-                                    <option value="graphviz-dot">Traditional Diagrams (Flowcharts/States)</option>
+                                    <option value="graphviz">{{t 'generator.groupCloud'}}</option>
+                                    <option value="graphviz-dot">{{t 'generator.groupTraditional'}}</option>
                                 </select>
                                 <small class="text-muted d-block mt-2" id="format-help">
                                     Best for cloud infrastructure diagrams with proper icons
@@ -99,36 +99,36 @@
                                     <i class="bi bi-palette me-2"></i>Style
                                 </label>
                                 <select class="form-select form-select-lg" id="style" name="style" {{#unless canCreate}}disabled{{/unless}}>
-                                    <optgroup label="Major Cloud Providers">
+                                    <optgroup label="{{t 'generator.gMajor'}}">
                                         <option value="azure">Azure</option>
                                         <option value="aws">AWS</option>
                                         <option value="gcp">GCP</option>
-                                        <option value="oracle">Oracle Cloud (OCI)</option>
-                                        <option value="ibm">IBM Cloud</option>
-                                        <option value="alibabacloud">Alibaba Cloud</option>
+                                        <option value="oracle">{{t 'generator.sOci'}}</option>
+                                        <option value="ibm">{{t 'generator.sIbm'}}</option>
+                                        <option value="alibabacloud">{{t 'generator.sAlibaba'}}</option>
                                     </optgroup>
-                                    <optgroup label="Other Platforms">
+                                    <optgroup label="{{t 'generator.gOther'}}">
                                         <option value="k8s">Kubernetes</option>
-                                        <option value="digitalocean">Digital Ocean</option>
+                                        <option value="digitalocean">{{t 'generator.sDigitalOcean'}}</option>
                                         <option value="openstack">OpenStack</option>
                                         <option value="outscale">Outscale</option>
                                     </optgroup>
-                                    <optgroup label="Modern SaaS &amp; Services">
-                                        <option value="saas">SaaS Services (Slack, Auth0, Datadog, Snowflake)</option>
-                                        <option value="elastic">Elastic Stack (ELK, Kibana)</option>
-                                        <option value="firebase">Firebase (Mobile/Web Apps)</option>
+                                    <optgroup label="{{t 'generator.gSaas'}}">
+                                        <option value="saas">{{t 'generator.sSaas'}}</option>
+                                        <option value="elastic">{{t 'generator.sElastic'}}</option>
+                                        <option value="firebase">{{t 'generator.sFirebase'}}</option>
                                     </optgroup>
-                                    <optgroup label="On-Premise &amp; Open Source">
-                                        <option value="onprem">On-Premise Infrastructure</option>
-                                        <option value="devops">DevOps / CI-CD Toolchain</option>
-                                        <option value="dataplatform">Data Platform (Spark, Airflow, Kafka)</option>
-                                        <option value="observability">Observability (Prometheus, Grafana)</option>
+                                    <optgroup label="{{t 'generator.gOnPrem'}}">
+                                        <option value="onprem">{{t 'generator.sOnPrem'}}</option>
+                                        <option value="devops">{{t 'generator.sDevOps'}}</option>
+                                        <option value="dataplatform">{{t 'generator.sData'}}</option>
+                                        <option value="observability">{{t 'generator.sObs'}}</option>
                                     </optgroup>
-                                    <optgroup label="Non-Infrastructure">
-                                        <option value="flowchart">Business Flowchart (process shapes)</option>
-                                        <option value="c4">C4 Model (context &amp; containers)</option>
-                                        <option value="programming">Languages &amp; Frameworks</option>
-                                        <option value="orgchart">Org Chart (people &amp; teams)</option>
+                                    <optgroup label="{{t 'generator.gNonInfra'}}">
+                                        <option value="flowchart">{{t 'generator.sFlowchart'}}</option>
+                                        <option value="c4">{{t 'generator.sC4'}}</option>
+                                        <option value="programming">{{t 'generator.sProgramming'}}</option>
+                                        <option value="orgchart">{{t 'generator.sOrg'}}</option>
                                         <option value="gis">Geospatial / GIS</option>
                                         <option value="generic">Generic / On-Premise</option>
                                     </optgroup>
@@ -144,20 +144,20 @@
                                     <i class="bi bi-brush me-2"></i>Theme
                                 </label>
                                 <select class="form-select form-select-lg" id="theme" name="theme" {{#unless canCreate}}disabled{{/unless}}>
-                                    <optgroup label="Neutral">
+                                    <optgroup label="{{t 'generator.gNeutral'}}">
                                         <option value="default" selected>Default</option>
                                         <option value="light">Light</option>
                                         <option value="mono">Monochrome</option>
                                         <option value="minimal">Minimal</option>
                                         <option value="contrast">High Contrast (accessible)</option>
                                     </optgroup>
-                                    <optgroup label="Dark">
+                                    <optgroup label="{{t 'generator.gDark'}}">
                                         <option value="dark">Dark</option>
                                         <option value="midnight">Midnight</option>
                                         <option value="neon">Neon</option>
                                         <option value="blueprint">Blueprint</option>
                                     </optgroup>
-                                    <optgroup label="Colour">
+                                    <optgroup label="{{t 'generator.gColour'}}">
                                         <option value="corporate">Corporate Blue</option>
                                         <option value="ocean">Ocean</option>
                                         <option value="forest">Forest</option>
@@ -173,7 +173,7 @@
 
                             <!-- NEW: Draw.io Native Format Checkbox -->
                             <div class="mb-4">
-                                <div class="card" style="border: 2px solid var(--ag-brand-line); background-color: var(--ag-surface-2); border-radius: 10px;">
+                                <div class="card card--accent">
                                     <div class="card-body p-3">
                                         <div class="form-check">
                                             <input 
@@ -223,7 +223,7 @@
                                         <div id="examplesCollapse" class="accordion-collapse collapse" data-bs-parent="#examplesAccordion">
                                             <div class="accordion-body">
                                                 <div id="cloud-examples">
-                                                    <h6 class="fw-bold">Cloud Architecture Examples:</h6>
+                                                    <h6 class="fw-bold">{{t 'generator.gCloudExamples'}}</h6>
                                                     <ul class="small">
                                                         <li><code>Azure AKS cluster with load balancer, KeyVault, and SQL Database</code></li>
                                                         <li><code>AWS 3-tier web app with ELB, EC2, and RDS</code></li>
@@ -281,7 +281,8 @@
     </div>
 </section>
 
-<script>
+<script type="application/json" id="generator-strings">{{{json generatorStrings}}}</script>
+    <script>
 // Dynamic format/style switching
 document.addEventListener('DOMContentLoaded', function() {
     const formatSelect = document.getElementById('diagramFormat');
@@ -388,48 +389,56 @@ document.addEventListener('DOMContentLoaded', function() {
       };
     })();
 
+    /* Translated labels for the select that this script rebuilds. A data
+       island, not {{t}} inside the JS: Handlebars escapes an apostrophe to
+       &#x27; in a string literal, and French has one in nearly every phrase. */
+    const G = (function () {
+      var n = document.getElementById('generator-strings');
+      try { return n ? JSON.parse(n.textContent) : {}; } catch (e) { return {}; }
+    })();
+
     const styleOptions = {
         'graphviz': {
             // Every value here must exist in VALID_CLASSES in generate_diagram.py,
             // otherwise argparse rejects the request and the generation fails.
             styles: [
-                { value: 'azure', label: 'Azure', group: 'Major Cloud' },
-                { value: 'aws', label: 'AWS', group: 'Major Cloud' },
-                { value: 'gcp', label: 'GCP', group: 'Major Cloud' },
-                { value: 'oracle', label: 'Oracle Cloud (OCI)', group: 'Major Cloud' },
-                { value: 'ibm', label: 'IBM Cloud', group: 'Major Cloud' },
-                { value: 'alibabacloud', label: 'Alibaba Cloud', group: 'Major Cloud' },
-                { value: 'k8s', label: 'Kubernetes', group: 'Other Platforms' },
-                { value: 'digitalocean', label: 'Digital Ocean', group: 'Other Platforms' },
-                { value: 'openstack', label: 'OpenStack', group: 'Other Platforms' },
-                { value: 'outscale', label: 'Outscale', group: 'Other Platforms' },
-                { value: 'saas', label: 'SaaS Services', group: 'SaaS' },
-                { value: 'elastic', label: 'Elastic Stack', group: 'SaaS' },
-                { value: 'firebase', label: 'Firebase', group: 'SaaS' },
-                { value: 'onprem', label: 'On-Premise Infrastructure', group: 'On-Prem & OSS' },
-                { value: 'devops', label: 'DevOps / CI-CD Toolchain', group: 'On-Prem & OSS' },
-                { value: 'dataplatform', label: 'Data Platform', group: 'On-Prem & OSS' },
-                { value: 'observability', label: 'Observability', group: 'On-Prem & OSS' },
-                { value: 'generic', label: 'Generic', group: 'On-Prem & OSS' }
+                { value: 'azure', label: 'Azure', group: G.grpMajor },
+                { value: 'aws', label: 'AWS', group: G.grpMajor },
+                { value: 'gcp', label: 'GCP', group: G.grpMajor },
+                { value: 'oracle', label: G.sOci, group: G.grpMajor },
+                { value: 'ibm', label: G.sIbm, group: G.grpMajor },
+                { value: 'alibabacloud', label: G.sAlibaba, group: G.grpMajor },
+                { value: 'k8s', label: 'Kubernetes', group: G.grpOther },
+                { value: 'digitalocean', label: G.sDigitalOcean, group: G.grpOther },
+                { value: 'openstack', label: 'OpenStack', group: G.grpOther },
+                { value: 'outscale', label: 'Outscale', group: G.grpOther },
+                { value: 'saas', label: G.lSaas, group: G.grpSaas },
+                { value: 'elastic', label: G.lElastic, group: G.grpSaas },
+                { value: 'firebase', label: G.lFirebase, group: G.grpSaas },
+                { value: 'onprem', label: G.sOnPrem, group: G.grpOnPrem },
+                { value: 'devops', label: G.sDevOps, group: G.grpOnPrem },
+                { value: 'dataplatform', label: G.lDataPlatform, group: G.grpOnPrem },
+                { value: 'observability', label: G.lObservability, group: G.grpOnPrem },
+                { value: 'generic', label: G.lGeneric, group: G.grpOnPrem }
             ],
-            formatHelp: 'Best for cloud infrastructure with proper icons and logos',
-            styleHelp: 'Choose your cloud provider or platform'
+            formatHelp: G.helpFormatCloud,
+            styleHelp: G.helpStyleCloud
         },
         'graphviz-dot': {
             // 'state', 'orgchart', 'network' and 'sequence' were listed here but are
             // not styles the renderer knows, so picking any of them failed. These are
             // the real non-infrastructure palettes.
             styles: [
-                { value: 'flowchart', label: 'Flowchart / Process Diagram' },
-                { value: 'c4', label: 'C4 Model (context & containers)' },
-                { value: 'programming', label: 'Languages & Frameworks' },
-                { value: 'orgchart', label: 'Org Chart (people & teams)', group: 'Non-Infrastructure' },
-                { value: 'gis', label: 'Geospatial / GIS' },
-                { value: 'onprem', label: 'Network Topology (on-prem)' },
-                { value: 'generic', label: 'Generic shapes' }
+                { value: 'flowchart', label: G.lFlowchart },
+                { value: 'c4', label: G.sC4 },
+                { value: 'programming', label: G.sProgramming },
+                { value: 'orgchart', label: G.sOrg, group: G.gNonInfra },
+                { value: 'gis', label: G.lGis },
+                { value: 'onprem', label: G.lNetwork },
+                { value: 'generic', label: G.lGenericShapes }
             ],
-            formatHelp: 'Best for process flows, business logic and application diagrams',
-            styleHelp: 'Choose your diagram type'
+            formatHelp: G.helpFormatDot,
+            styleHelp: G.helpStyleDot
         }
     };
 

@@ -3,12 +3,12 @@
 <section style="background: var(--ag-bg); min-height: calc(100vh - 64px);
                 display: flex; align-items: center; padding: 48px 0;">
     <div class="container">
-        <div class="row justify-content-center">
+        <div class="row">
             <div class="col-lg-5 col-md-7">
                 <div class="ag-card" style="padding: 34px">
                         <div class="mb-4">
-                            <span class="ag-eyebrow">Sign in</span>
-                            <h1 class="ag-h2" style="margin-bottom:6px">Welcome back.</h1>
+                            <span class="ag-eyebrow">{{t 'auth.signInTitle'}}</span>
+                            <h1 class="ag-h2" style="margin-bottom:6px">{{t 'auth.signInLedeReal'}}</h1>
                             <p class="ag-body" style="margin:0">
                               Pick up where you left off.
                             </p>
@@ -16,25 +16,25 @@
 
                         <form action="/auth/login" method="POST">
                             <div class="mb-3">
-                                <label for="email" class="form-label">Email Address</label>
+                                <label for="email" class="form-label">{{t 'auth.email'}}</label>
                                 <input 
                                     type="email" 
                                     class="form-control form-control-lg" 
                                     id="email" 
                                     name="email" 
-                                    placeholder="your@email.com"
+                                    placeholder="{{t 'auth.emailPlaceholder'}}"
                                     required
                                 >
                             </div>
 
                             <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
+                                <label for="password" class="form-label">{{t 'auth.password'}}</label>
                                 <input 
                                     type="password" 
                                     class="form-control form-control-lg" 
                                     id="password" 
                                     name="password" 
-                                    placeholder="Enter your password"
+                                    placeholder="{{t 'auth.passwordPlaceholder'}}"
                                     required
                                 >
                             </div>

@@ -1,9 +1,9 @@
 <section style="background: var(--ag-bg); padding: 0 0 72px;">
     <div class="ag-page-head">
       <div class="ag-wrap">
-        <span class="ag-eyebrow">Dashboard</span>
-        <h1>Welcome back, {{user.name}}.</h1>
-        <p>Your diagrams, your projects and what is left of today's quota.</p>
+        <span class="ag-eyebrow">{{t 'dashboard.eyebrow'}}</span>
+        <h1>{{t 'dashboard.welcome' name=user.name}}</h1>
+        <p>{{t 'dashboard.lede'}}</p>
       </div>
     </div>
     <div class="container">
@@ -11,7 +11,7 @@
         <div class="row mb-4">
             <div class="col-12 text-md-end">
                 <a href="/diagrams/generator" class="btn btn-primary-hero">
-                    <i class="bi bi-plus-circle me-2"></i>New Diagram
+                    <i class="bi bi-plus-circle me-2"></i>{{t 'dashboard.newDiagram'}}
                 </a>
             </div>
         </div>
@@ -24,7 +24,7 @@
                         <i class="bi bi-diagram-3 me-3" style="font-size: 2.5rem; color: var(--secondary-color);"></i>
                         <div>
                             <div class="stat-value">{{stats.total}}</div>
-                            <div class="text-muted">Total Diagrams</div>
+                            <div class="text-muted">{{t 'dashboard.totalDiagrams'}}</div>
                         </div>
                     </div>
                 </div>
@@ -36,7 +36,7 @@
                         <i class="bi bi-check-circle me-3" style="font-size: 2.5rem; color: var(--success-color);"></i>
                         <div>
                             <div class="stat-value">{{stats.today}}</div>
-                            <div class="text-muted">Today</div>
+                            <div class="text-muted">{{t 'dashboard.today'}}</div>
                         </div>
                     </div>
                 </div>
@@ -48,7 +48,7 @@
                         <i class="bi bi-hourglass-split me-3" style="font-size: 2.5rem; color: var(--accent-color);"></i>
                         <div>
                             <div class="stat-value">{{stats.remaining}}</div>
-                            <div class="text-muted">Remaining</div>
+                            <div class="text-muted">{{t 'dashboard.remaining'}}</div>
                         </div>
                     </div>
                 </div>
@@ -60,7 +60,7 @@
                         <i class="bi bi-award me-3" style="font-size: 2.5rem; color: var(--secondary-color);"></i>
                         <div>
                             <div class="stat-value text-capitalize">{{user.tier}}</div>
-                            <div class="text-muted">Current Tier</div>
+                            <div class="text-muted">{{t 'dashboard.currentTier'}}</div>
                         </div>
                     </div>
                 </div>
@@ -71,15 +71,15 @@
         <div class="row">
             <div class="col-12">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h3>Recent Diagrams</h3>
-                    <a href="/diagrams/my-diagrams" class="btn btn-outline-primary">View All</a>
+                    <h3>{{t 'dashboard.recent'}}</h3>
+                    <a href="/diagrams/my-diagrams" class="btn btn-outline-primary">{{t 'common.viewAll'}}</a>
                 </div>
 
                 {{#if recentDiagrams.length}}
                 <div class="row g-4">
                     {{#each recentDiagrams}}
                     <div class="col-md-4">
-                        <div class="card h-100" style="border: 2px solid var(--ag-line); border-radius: 10px;">
+                        <div class="card h-100">
                             <div class="card-body">
                                 <h5 class="card-title">{{this.title}}</h5>
                                 <p class="card-text text-muted">{{truncate this.prompt 100}}</p>
@@ -87,15 +87,15 @@
                                     <span class="badge bg-primary">{{this.diagramType}}</span>
                                     <span class="badge bg-secondary">{{this.quality}}</span>
                                     {{#if (eq this.status 'completed')}}
-                                    <span class="badge bg-success">Completed</span>
+                                    <span class="badge bg-success">{{t 'common.completed'}}</span>
                                     {{else if (eq this.status 'generating')}}
-                                    <span class="badge bg-warning">Generating...</span>
+                                    <span class="badge bg-warning">{{t 'common.generating'}}</span>
                                     {{else}}
-                                    <span class="badge bg-danger">Failed</span>
+                                    <span class="badge bg-danger">{{t 'common.failed'}}</span>
                                     {{/if}}
                                 </div>
                                 <div class="d-grid">
-                                    <a href="/diagrams/view/{{this._id}}" class="btn btn-outline-primary btn-sm">View Diagram</a>
+                                    <a href="/diagrams/view/{{this._id}}" class="btn btn-outline-primary btn-sm">{{t 'dashboard.viewDiagram'}}</a>
                                 </div>
                             </div>
                             <div class="card-footer text-muted small">

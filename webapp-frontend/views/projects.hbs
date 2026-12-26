@@ -1,36 +1,36 @@
 <div class="rp-page">
   <header class="rp-head">
     <div>
-      <h1>Projects</h1>
+      <h1>{{t 'projects.title'}}</h1>
       <p class="rp-sub">Group related diagrams, report on each, and produce one
         document that covers them all.</p>
     </div>
     <div class="rp-head-actions">
-      <button class="rp-btn" id="btn-import">Import a project file</button>
+      <button class="rp-btn" id="btn-import">{{t 'projects.importFile'}}</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
     </div>
   </header>
 
   <section class="rp-card rp-new">
-    <h2>New project</h2>
+    <h2>{{t 'projects.newHeading'}}</h2>
     <form method="POST" action="/projects">
       <div class="rp-grid">
         <label class="rp-field">
           <span>Name</span>
           <input type="text" name="name" required maxlength="200"
-                 placeholder="Payments platform">
+                 placeholder="{{t 'projects.namePlaceholder'}}">
         </label>
         <label class="rp-field">
-          <span>Client or team <em>(optional)</em></span>
-          <input type="text" name="client" maxlength="200" placeholder="Retail Banking">
+          <span>{{t 'projects.client'}} <em>{{t 'projects.optional'}}</em></span>
+          <input type="text" name="client" maxlength="200" placeholder="{{t 'projects.clientPlaceholder'}}">
         </label>
       </div>
       <label class="rp-field">
-        <span>What it covers <em>(optional)</em></span>
+        <span>{{t 'projects.covers'}} <em>{{t 'projects.optional'}}</em></span>
         <textarea name="description" rows="2" maxlength="2000"
-                  placeholder="The target architecture for the 2027 payments rebuild."></textarea>
+                  placeholder="{{t 'projects.coversPlaceholder'}}"></textarea>
       </label>
-      <button class="rp-btn rp-btn-primary" type="submit">Create project</button>
+      <button class="rp-btn rp-btn-primary" type="submit">{{t 'projects.createButton'}}</button>
     </form>
   </section>
 
@@ -52,7 +52,7 @@
     </div>
   {{else}}
     <div class="rp-card rp-empty">
-      <h3>No projects yet</h3>
+      <h3>{{t 'projects.emptyTitle'}}</h3>
       <p>A project is a folder for related diagrams. Once a project has two or
          more diagrams you can generate a single report covering all of them,
          and export the whole thing as one file.</p>

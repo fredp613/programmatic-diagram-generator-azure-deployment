@@ -23,23 +23,23 @@
               <a href="/diagrams/view/{{this.id}}">{{this.title}}</a>
               <span class="rp-tag rp-tag-quiet">{{this.style}}</span>
               {{#if this.pending}}
-                <span class="rp-tag rp-tag-work" title="{{this.statusMessage}}">rendering&hellip;</span>
+                <span class="rp-tag rp-tag-work" title="{{this.statusMessage}}">{{t 'common.rendering'}}</span>
               {{else if this.failed}}
-                <span class="rp-warn" title="{{this.statusMessage}}">failed</span>
+                <span class="rp-warn" title="{{this.statusMessage}}">{{t 'common.failed'}}</span>
               {{else unless this.hasGraph}}
-                <span class="rp-warn" title="Generated before interactive diagrams existed">no graph</span>
+                <span class="rp-warn" title="Generated before interactive diagrams existed">{{t 'common.noGraph'}}</span>
               {{/if}}
-              <button class="rp-link-btn" data-remove="{{this.id}}">Remove</button>
+              <button class="rp-link-btn" data-remove="{{this.id}}">{{t 'common.remove'}}</button>
             </li>
           {{/each}}
         </ul>
       {{else}}
-        <p class="rp-muted">No diagrams yet. Add one below.</p>
+        <p class="rp-muted">{{t 'projects.noDiagrams'}}</p>
       {{/if}}
 
       {{#if project.plannedReports.length}}
         <div class="rp-planned">
-          <h3 class="rp-planned__h">Proposed when this was imported</h3>
+          <h3 class="rp-planned__h">{{t 'projects.plannedHeading'}}</h3>
           <ul class="rp-planned__list">
             {{#each project.plannedReports}}
               <li>
@@ -50,9 +50,9 @@
           </ul>
           <p class="rp-muted rp-planned__note">
             {{#if anyPending}}
-              Produce these from the report form below once the diagrams have finished rendering.
+              {{t 'projects.plannedNoteWaiting'}}
             {{else}}
-              Produce these from the report form below.
+              {{t 'projects.plannedNote'}}
             {{/if}}
           </p>
         </div>
@@ -61,7 +61,7 @@
       {{#if available.length}}
         <form id="add-form" class="rp-add">
           <label class="rp-field">
-            <span>Add a diagram</span>
+            <span>{{t 'projects.addDiagram'}}</span>
             <select id="add-select">
               {{#each available}}
                 <option value="{{this.id}}" {{#unless this.hasGraph}}disabled{{/unless}}>
@@ -117,7 +117,7 @@
               <span class="rp-tag rp-tag-quiet">{{this.typeName}}</span>
               {{#if (eq this.scope "project")}}<span class="rp-tag">whole project</span>{{/if}}
               {{#if (eq this.status "generating")}}<span class="rp-warn">writing…</span>{{/if}}
-              {{#if (eq this.status "failed")}}<span class="rp-warn">failed</span>{{/if}}
+              {{#if (eq this.status "failed")}}<span class="rp-warn">{{t 'common.failed'}}</span>{{/if}}
             </li>
           {{/each}}
         </ul>

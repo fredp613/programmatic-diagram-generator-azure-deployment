@@ -51,9 +51,26 @@ app.engine('hbs', engine({
     allowProtoMethodsByDefault: true
   },
   helpers: {
-    // Format date helper
-    formatDate: (date) => {
-      return new Date(date).toLocaleDateString('en-US', {
+    /* {{t 'nav.dashboard'}} — the interface string for this request's locale.
+     * The locale rides on the render context (res.locals.locale), set by the
+     * i18n middleware, so a helper needs no request of its own. Returns a plain
+     * string, never a SafeString: an interpolated value is escaped by
+     * Handlebars like any other, so a name carrying markup stays text. */
+    t: function (key, options) {
+      const i18n = require('./services/i18n');
+      const root = (options && options.data && options.data.root) || {};
+      const vars = (options && options.hash && Object.keys(options.hash).length)
+        ? options.hash : null;
+      return i18n.translate(root.locale || i18n.DEFAULT, key, vars);
+    },
+    // Format date helper. The locale decides the month name and the order:
+    // "26 décembre 2026", not "December 26, 2026", for a French reader.
+    formatDate: function (date, options) {
+      const root = (options && options.data && options.data.root) || {};
+      const tag = root.locale === 'fr' ? 'fr-CA' : 'en-US';
+      const d = new Date(date);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString(tag, {
         year: 'numeric',
         month: 'long',
         day: 'numeric'
@@ -152,6 +169,10 @@ console.log('Session config:', {
 require('./config/passport')(passport);
 app.use(passport.initialize());
 app.use(passport.session());
+
+// Language for the interface. After the session, because the choice is kept
+// there; before the routes, so every render has `locale` and `t`.
+app.use(require('./services/i18n').middleware);
 
 // Flash Messages
 app.use(flash());

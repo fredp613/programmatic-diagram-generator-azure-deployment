@@ -87,10 +87,24 @@ function cleanPlan(raw) {
 
 // ---------------------------------------------------------------- the page ---
 
+/* The strings intake.js needs in the browser, already translated. Sending the
+ * catalogue rather than letting the script hold English means one place to
+ * change a wording, and a French user never sees a hard-coded English toast. */
+const CLIENT_KEYS = [
+  'reading', 'readingFile', 'rethinking', 'creating', 'cost', 'costOne',
+  'nothing', 'readAs', 'chars', 'partial', 'defaultName', 'promptSummary',
+  'errNoFile', 'errTooBig', 'errNoUrl', 'errNoText', 'errNoChange',
+  'errRead', 'errCreate', 'errGeneric', 'someFailed'
+];
+
 router.get('/', ensureAuthenticated, (req, res) => {
+  const strings = {};
+  for (const key of CLIENT_KEYS) strings[key] = req.t(`intake.${key}`);
+  strings.remove = req.t('common.remove');
   res.render('intake', {
-    title: 'Start from a document - Cloudstrucc Diagrams',
-    layout: 'main'
+    title: `${req.t('intake.eyebrow')} - ${req.t('nav.brand')}`,
+    layout: 'main',
+    intakeStrings: strings
   });
 });
 

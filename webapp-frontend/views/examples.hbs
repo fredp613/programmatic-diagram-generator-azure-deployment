@@ -270,15 +270,18 @@
 .example-card {
     height: 100%;
     background: var(--ag-surface);
-    border: 2px solid var(--ag-line);
-    border-radius: 10px;
+    /* The system's card: 1px hairline, radius 12, --ag-raise. This was a 2px
+       border at radius 10 — a third card shape in an app that should have one. */
+    border: 1px solid var(--ag-line);
+    border-radius: 12px;
+    box-shadow: var(--ag-raise);
     overflow: hidden;
-    transition: transform 0.3s, box-shadow 0.3s;
+    transition: box-shadow .2s ease, border-color .2s ease;
 }
 
 .example-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    box-shadow: var(--ag-raise-lift);
+    border-color: var(--ag-brand);
 }
 
 .example-image-wrapper {

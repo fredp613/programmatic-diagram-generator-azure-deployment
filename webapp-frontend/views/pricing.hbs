@@ -2,8 +2,8 @@
     <div class="container">
         <!-- Header -->
         <div class="ag-sec-head pricing-header">
-            <span class="ag-eyebrow">Pricing</span>
-            <h1 class="ag-h2">Choose a plan, then create your account.</h1>
+            <span class="ag-eyebrow">{{t 'pricing.eyebrow'}}</span>
+            <h1 class="ag-h2">{{t 'pricing.lede'}}</h1>
             <p class="ag-lede">
                 Your plan decides how many diagrams you can generate a day and
                 which exports you get. The free tier needs no card, and you can
@@ -13,13 +13,13 @@
 
         <!-- Billing Toggle -->
         <div class="billing-toggle-wrapper">
-            <span class="billing-label" id="monthly-label">Monthly</span>
+            <span class="billing-label" id="monthly-label">{{t 'pricing.monthly'}}</span>
             <label class="toggle-switch">
                 <input type="checkbox" id="billing-toggle">
                 <span class="toggle-slider"></span>
             </label>
-            <span class="billing-label active" id="annual-label">Annual</span>
-            <span class="save-badge">Save 20%</span>
+            <span class="billing-label active" id="annual-label">{{t 'pricing.annual'}}</span>
+            <span class="save-badge">{{t 'pricing.save'}}</span>
         </div>
 
         <!-- Pricing Cards -->
@@ -27,13 +27,13 @@
             <!-- Free Tier -->
             <div class="pricing-card">
                 <div class="pricing-card-header">
-                    <h3>Free</h3>
-                    <p class="card-subtitle">Perfect for trying out our platform</p>
+                    <h3>{{t 'pricing.free'}}</h3>
+                    <p class="card-subtitle">{{t 'pricing.freeFor'}}</p>
                 </div>
                 <div class="pricing-amount">
                     <span class="currency">$</span>
                     <span class="price">0</span>
-                    <span class="period">/month</span>
+                    <span class="period">{{t 'pricing.perMonth'}}</span>
                 </div>
                 <ul class="features-list">
                     <li><i class="bi bi-check-circle-fill"></i> 10 diagrams/day</li>
@@ -42,20 +42,20 @@
                     <li><i class="bi bi-check-circle-fill"></i> Standard quality</li>
                     <li><i class="bi bi-check-circle-fill"></i> Community support</li>
                 </ul>
-                <a href="/auth/register" class="btn-pricing btn-outline">Get Started</a>
+                <a href="/auth/register" class="btn-pricing btn-outline">{{t 'pricing.getStarted'}}</a>
             </div>
 
             <!-- Standard Tier (Most Popular) -->
             <div class="pricing-card featured">
                 <div class="popular-badge">Most Popular</div>
                 <div class="pricing-card-header">
-                    <h3>Standard</h3>
-                    <p class="card-subtitle">For professional developers and small teams</p>
+                    <h3>{{t 'pricing.standard'}}</h3>
+                    <p class="card-subtitle">{{t 'pricing.standardFor'}}</p>
                 </div>
                 <div class="pricing-amount">
                     <span class="currency">$</span>
                     <span class="price" data-monthly="29" data-annual="23">29</span>
-                    <span class="period">/month</span>
+                    <span class="period">{{t 'pricing.perMonth'}}</span>
                 </div>
                 <ul class="features-list">
                     <li><i class="bi bi-check-circle-fill"></i> 100 diagrams/day</li>
@@ -66,19 +66,19 @@
                     <li><i class="bi bi-check-circle-fill"></i> API access</li>
                     <li><i class="bi bi-check-circle-fill"></i> Custom templates</li>
                 </ul>
-                <a href="/auth/register" class="btn-pricing btn-primary">Get Started</a>
+                <a href="/auth/register" class="btn-pricing btn-primary">{{t 'pricing.getStarted'}}</a>
             </div>
 
             <!-- Pro Tier -->
             <div class="pricing-card">
                 <div class="pricing-card-header">
-                    <h3>Pro</h3>
-                    <p class="card-subtitle">For teams and growing businesses</p>
+                    <h3>{{t 'pricing.pro'}}</h3>
+                    <p class="card-subtitle">{{t 'pricing.proFor'}}</p>
                 </div>
                 <div class="pricing-amount">
                     <span class="currency">$</span>
                     <span class="price" data-monthly="99" data-annual="79">99</span>
-                    <span class="period">/month</span>
+                    <span class="period">{{t 'pricing.perMonth'}}</span>
                 </div>
                 <ul class="features-list">
                     <li><i class="bi bi-check-circle-fill"></i> 500 diagrams/day</li>
@@ -91,7 +91,7 @@
                     <li><i class="bi bi-check-circle-fill"></i> Team collaboration</li>
                     <li><i class="bi bi-check-circle-fill"></i> SLA guarantee</li>
                 </ul>
-                <a href="/auth/register" class="btn-pricing btn-outline">Contact Sales</a>
+                <a href="/auth/register" class="btn-pricing btn-outline">{{t 'pricing.contactSales'}}</a>
             </div>
         </div>
     </div>
@@ -115,7 +115,7 @@
     padding: 6px 16px;
     background: var(--ag-brand-soft);
     color: var(--ag-brand);
-    border-radius: 20px;
+    border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 1px;
@@ -228,16 +228,18 @@ input:checked + .toggle-slider:before {
 
 .pricing-card {
     background: var(--ag-surface);
-    border-radius: 16px;
+    /* Was radius 16 with a 2px border: the fourth card shape. */
+    border-radius: 12px;
     padding: 40px 30px;
-    border: 2px solid var(--ag-line);
-    transition: all 0.3s ease;
+    border: 1px solid var(--ag-line);
+    box-shadow: var(--ag-raise);
+    transition: box-shadow .2s ease, border-color .2s ease;
     position: relative;
 }
 
 .pricing-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--ag-raise-lift);
+    border-color: var(--ag-brand);
 }
 
 .pricing-card.featured {
@@ -258,7 +260,7 @@ input:checked + .toggle-slider:before {
     background: var(--ag-brand);
     color: white;
     padding: 6px 20px;
-    border-radius: 20px;
+    border-radius: 999px;
     font-size: 0.875rem;
     font-weight: 600;
 }

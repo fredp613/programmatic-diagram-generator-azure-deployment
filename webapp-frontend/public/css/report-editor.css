@@ -2,9 +2,12 @@
  * beside the app's Bootstrap styles without fighting them. */
 
 .report-shell {
-  max-width: 1120px;
+  /* The app's one measure. This was 1120 and .rp-page below was 1100, against
+   * 1188 everywhere else — three widths meant a heading on the projects page
+   * started 40px right of the same heading on every other page. */
+  max-width: var(--ag-measure);
   margin: 0 auto;
-  padding: 0 20px 140px;
+  padding: 0 var(--ag-gutter) 140px;
   font-family: var(--ag-sans);
   color: var(--ag-text);
 }
@@ -163,7 +166,11 @@
 /* Projects                                                            */
 /* ------------------------------------------------------------------ */
 
-.rp-page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.rp-page {
+  max-width: var(--ag-measure);
+  margin: 0 auto;
+  padding: 2rem var(--ag-gutter) 4rem;
+}
 
 .rp-crumbs {
   font-size: .85rem; color: var(--ag-muted); margin-bottom: 1rem;
@@ -379,7 +386,7 @@
   font: 600 11.5px/1 var(--ag-display, var(--ag-sans));
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--ag-ink-3);
+  color: var(--ag-muted);
 }
 .rp-planned__list { list-style: none; margin: 0; padding: 0; }
 .rp-planned__list li {
@@ -388,6 +395,6 @@
   gap: 10px;
   padding: 5px 0;
   font: 400 15px/1.4 var(--ag-sans);
-  color: var(--ag-ink);
+  color: var(--ag-text);
 }
 .rp-planned__note { margin: 10px 0 0; }

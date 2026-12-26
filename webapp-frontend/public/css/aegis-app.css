@@ -358,3 +358,71 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible,
   outline: 2px solid var(--ag-brand);
   outline-offset: 2px;
 }
+
+/* ---- One measure, everywhere ------------------------------------------
+ *
+ * Bootstrap's `.container` steps 540 / 720 / 960 / 1140 / 1320 by breakpoint,
+ * and `.ag-wrap` is a flat 1188. Pages use both — dashboard.hbs puts its page
+ * head in an `.ag-wrap` and the content under it in a `.container` — so the
+ * heading started 66px to the right of the cards beneath it at 1440, and the
+ * offset changed with the viewport. Re-pointing the container at the same
+ * tokens fixes every page at once and leaves the markup alone.
+ *
+ * max-width caps, it does not set: below the measure a container is still the
+ * full width of its parent, so this is responsive in the way `.ag-wrap` is,
+ * not a fixed 1188 at every size. */
+.container,
+.container-sm,
+.container-md,
+.container-lg,
+.container-xl,
+.container-xxl {
+  max-width: var(--ag-measure);
+  padding-left: var(--ag-gutter);
+  padding-right: var(--ag-gutter);
+}
+
+/* Bootstrap's grid cancels the container's padding with negative row margins
+ * and re-adds it as per-column gutters. Left alone, a `.row` inside a
+ * container sits 12px wider than a plain block in the same container, which is
+ * the other half of the ragged left edge. Make the gutter the same figure the
+ * container pads by, so a column's content edge lands on the measure. */
+.container > .row,
+.container-fluid > .row,
+.ag-wrap > .row {
+  --bs-gutter-x: calc(var(--ag-gutter) * 2);
+}
+
+/* ---- Cards ------------------------------------------------------------
+ *
+ * Seven cards carried an inline `border: 2px solid; border-radius: 10px|15px`,
+ * so the app had three card shapes and none of them matched aegis-id.io's
+ * (1px hairline, radius 12). Those inline styles are gone; the shape is here. */
+.card {
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-line);
+  border-radius: 12px;
+  box-shadow: var(--ag-raise, none);
+}
+.card--accent {
+  border-color: var(--ag-brand-line, var(--ag-brand));
+  background: var(--ag-surface-2, var(--ag-surface));
+}
+.card-footer {
+  background: transparent;
+  border-top: 1px solid var(--ag-line);
+}
+
+/* In an equal-height row (`.card.h-100`), Bootstrap stretches the card but
+ * stacks the body from the top, so a card with a one-line description put its
+ * action button 70px above the one beside it. Pinning the last child to the
+ * bottom makes every action in a row land on the same line. */
+.card.h-100 > .card-body,
+.ag-card.h-100 {
+  display: flex;
+  flex-direction: column;
+}
+.card.h-100 > .card-body > :last-child,
+.ag-card.h-100 > :last-child {
+  margin-top: auto;
+}

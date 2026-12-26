@@ -262,4 +262,34 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   with no null check, so *every scroll event on every page* threw. `showToast()`
   likewise appended to a `#toast-container` that no view has ever had. A
   `querySelector(...).foo` with no guard is the shape to watch for.
+- **One measure, app-wide**: `--ag-measure` (1188) and `--ag-gutter` (24) in
+  `aegis-tokens.css`. The app had FOUR — `.ag-wrap` 1188, Bootstrap `.container`
+  1320 at xl, `.report-shell` 1120, `.rp-page` 1100 — and pages mixed them, so a
+  page head sat 66px right of the cards under it and the offset changed with the
+  viewport. `aegis-app.css` re-points every Bootstrap container at those tokens;
+  don't reintroduce a bespoke `max-width` on a page container.
+- `justify-content-center` on a form column centres it inside the measure, which
+  puts it 198px right of the page head. aegis is left-aligned: don't centre a
+  column.
+- **A card's shape is in CSS, never inline.** Seven cards carried
+  `style="border: 2px solid; border-radius: 10px|15px"`, giving three card
+  shapes, none of them aegis's (1px hairline, radius 12). `.card` is defined once
+  in `aegis-app.css`; `.card--accent` is the deliberately-highlighted one.
+- **In an equal-height row, `.card.h-100 > .card-body` is a flex column and its
+  last child gets `margin-top: auto`**, so the action buttons across a row land
+  on one line instead of floating at whatever height the description ends.
+- **There is no `--ag-ink`.** The text tokens are `--ag-text` and `--ag-muted`,
+  two levels, not three. A `var()` with no fallback and no definition silently
+  renders as inherited colour, which looks right in light mode and fails in dark.
+- **French and English**: `services/i18n.js` + `locales/{en,fr}.json`, reached as
+  `{{t 'nav.dashboard'}}` and `req.t(...)`. The locale comes from `?lang=`, then
+  the session, then `Accept-Language`, then English; `formatDate` follows it, so
+  a French reader gets "26 décembre 2026". Keep the two files at key parity — a
+  missing key falls back to English rather than printing the key, so a gap is
+  silent unless you check.
+- **Client-side strings go through a `<script type="application/json">` island**
+  (`#intake-strings`, `#generator-strings`), never `{{t}}` inside a JS string
+  literal: Handlebars escapes an apostrophe to `&#x27;`, and French has one in
+  nearly every phrase. `generator.hbs` rebuilds its style select from JS, so its
+  labels must come from the island or the select reverts to English.
 

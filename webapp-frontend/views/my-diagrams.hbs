@@ -1,8 +1,8 @@
 <section style="background: var(--ag-bg); padding: 0 0 72px;">
     <div class="ag-page-head">
       <div class="ag-wrap">
-        <span class="ag-eyebrow">Your work</span>
-        <h1>My diagrams</h1>
+        <span class="ag-eyebrow">{{t 'diagrams.eyebrowReal'}}</span>
+        <h1>{{t 'diagrams.titleReal'}}</h1>
         <p>Everything you have generated. Open one to see it move, or turn it
            into a report.</p>
       </div>
@@ -20,7 +20,7 @@
         <div class="row g-4">
             {{#each diagrams}}
             <div class="col-md-4">
-                <div class="card h-100" style="border: 2px solid var(--ag-line); border-radius: 10px;">
+                <div class="card h-100">
                     <div class="card-body">
                         <h5 class="card-title">{{this.title}}</h5>
                         <p class="card-text text-muted">{{truncate this.prompt 100}}</p>
@@ -28,15 +28,15 @@
                             <span class="badge bg-primary">{{this.diagramType}}</span>
                             <span class="badge bg-secondary">{{this.quality}}</span>
                             {{#if (eq this.status 'completed')}}
-                            <span class="badge bg-success">Completed</span>
+                            <span class="badge bg-success">{{t 'common.completed'}}</span>
                             {{else if (eq this.status 'generating')}}
-                            <span class="badge bg-warning">Generating...</span>
+                            <span class="badge bg-warning">{{t 'common.generating'}}</span>
                             {{else}}
-                            <span class="badge bg-danger">Failed</span>
+                            <span class="badge bg-danger">{{t 'common.failed'}}</span>
                             {{/if}}
                         </div>
                         <div class="d-grid gap-2">
-                            <a href="/diagrams/view/{{this._id}}" class="btn btn-primary btn-sm">View</a>
+                            <a href="/diagrams/view/{{this._id}}" class="btn btn-primary btn-sm">{{t 'diagrams.view'}}</a>
                         </div>
                     </div>
                     <div class="card-footer text-muted small">
@@ -52,7 +52,7 @@
             <ul class="pagination justify-content-center">
                 {{#if pagination.hasPrev}}
                 <li class="page-item">
-                    <a class="page-link" href="?page={{pagination.page - 1}}">Previous</a>
+                    <a class="page-link" href="?page={{pagination.page - 1}}">{{t 'diagrams.previous'}}</a>
                 </li>
                 {{/if}}
                 
@@ -62,7 +62,7 @@
                 
                 {{#if pagination.hasNext}}
                 <li class="page-item">
-                    <a class="page-link" href="?page={{add pagination.page 1}}">Next</a>
+                    <a class="page-link" href="?page={{add pagination.page 1}}">{{t 'diagrams.next'}}</a>
                 </li>
                 {{/if}}
             </ul>
@@ -71,8 +71,8 @@
         {{else}}
         <div class="text-center py-5">
             <i class="bi bi-inbox" style="font-size: 5rem; color: var(--ag-subtle);"></i>
-            <h3 class="mt-4">No diagrams yet</h3>
-            <p class="text-muted">Create your first diagram to get started</p>
+            <h3 class="mt-4">{{t 'diagrams.emptyTitle'}}</h3>
+            <p class="text-muted">{{t 'diagrams.emptyLede'}}</p>
             <a href="/diagrams/generator" class="btn btn-primary-hero mt-3">
                 <i class="bi bi-plus-circle me-2"></i>Generate Diagram
             </a>
