@@ -23,7 +23,7 @@ try {
 const server = app.listen(PORT, () => {
   console.log(`
 ╔════════════════════════════════════════════════════════════╗
-║ CloudStrucc Diagram Generator - Web Application           ║
+║ Cloudstrucc Diagram Generator - Web Application           ║
 ╚════════════════════════════════════════════════════════════╝
 
 ✓ Server running on http://localhost:${PORT}

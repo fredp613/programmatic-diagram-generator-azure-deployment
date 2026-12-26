@@ -1,7 +1,7 @@
 {
   "name": "cloudstrucc-diagram-generator-web",
   "version": "1.0.0",
-  "description": "CloudStrucc AI-Powered Diagram Generator Web Application",
+  "description": "Cloudstrucc AI-Powered Diagram Generator Web Application",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -15,7 +15,7 @@
     "AI",
     "cloudstrucc"
   ],
-  "author": "CloudStrucc Inc.",
+  "author": "Cloudstrucc Inc.",
   "license": "MIT",
   "dependencies": {
     "axios": "^1.6.2",

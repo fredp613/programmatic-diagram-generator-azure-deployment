@@ -11,7 +11,7 @@ router.get('/', (req, res) => {
   }
 
   res.render('home', {
-    title: 'AI-Powered Architecture Diagrams - CloudStrucc',
+    title: 'AI-Powered Architecture Diagrams - Cloudstrucc',
     layout: 'main',
     hideNavAuth: true // Show "Get Started" instead of user menu
   });
@@ -20,7 +20,7 @@ router.get('/', (req, res) => {
 // Features Page
 router.get('/features', (req, res) => {
   res.render('features', {
-    title: 'Features - CloudStrucc Diagrams',
+    title: 'Features - Cloudstrucc Diagrams',
     layout: 'main'
   });
 });
@@ -28,7 +28,7 @@ router.get('/features', (req, res) => {
 // Examples Page
 router.get('/examples', (req, res) => {
   res.render('examples', {
-    title: 'Examples - CloudStrucc Diagrams',
+    title: 'Examples - Cloudstrucc Diagrams',
     layout: 'main'
   });
 });
@@ -36,7 +36,7 @@ router.get('/examples', (req, res) => {
 // Pricing Page
 router.get('/pricing', (req, res) => {
   res.render('pricing', {
-    title: 'Pricing - CloudStrucc Diagrams',
+    title: 'Pricing - Cloudstrucc Diagrams',
     layout: 'main'
   });
 });
@@ -65,7 +65,7 @@ router.get('/dashboard', ensureAuthenticated, async (req, res) => {
     const limits = req.user.getTierLimits();
 
     res.render('dashboard', {
-      title: 'Dashboard - CloudStrucc Diagrams',
+      title: 'Dashboard - Cloudstrucc Diagrams',
       layout: 'main',
       user: req.user,
       recentDiagrams,
@@ -87,7 +87,7 @@ router.get('/dashboard', ensureAuthenticated, async (req, res) => {
 // Documentation
 router.get('/docs', (req, res) => {
   res.render('docs', {
-    title: 'Documentation - CloudStrucc Diagrams',
+    title: 'Documentation - Cloudstrucc Diagrams',
     layout: 'main'
   });
 });

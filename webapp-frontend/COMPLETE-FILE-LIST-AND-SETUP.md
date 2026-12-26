@@ -281,9 +281,9 @@ webapp-public-js-diagram-generator.js → public/js/diagram-generator.js
    - Click "Generate Diagram"
    - Wait for completion
 
-## 🎨 CloudStrucc Colors Applied
+## 🎨 Cloudstrucc Colors Applied
 
-All views use exact CloudStrucc branding:
+All views use exact Cloudstrucc branding:
 - Primary: #012970 (navy)
 - Secondary: #4154f1 (bright blue)
 - Accent: #f85a40 (coral)

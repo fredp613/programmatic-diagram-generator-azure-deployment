@@ -1,6 +1,6 @@
-# CloudStrucc Diagram Generator - Azure Deployment Guide
+# Cloudstrucc Diagram Generator - Azure Deployment Guide
 
-Complete guide for deploying CloudStrucc to Azure using Docker containers with custom domains and SSL.
+Complete guide for deploying Cloudstrucc to Azure using Docker containers with custom domains and SSL.
 
 ## 📋 Table of Contents
 
@@ -995,4 +995,4 @@ az group delete --name cloudstrucc-rg --yes --no-wait
 
 **Last Updated:** January 27, 2026  
 **Version:** 2.0 (Docker Deployment)  
-**Maintained by:** CloudStrucc Inc.
+**Maintained by:** Cloudstrucc Inc.

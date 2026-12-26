@@ -1,6 +1,6 @@
-# CloudStrucc Diagram Generator - Web Frontend
+# Cloudstrucc Diagram Generator - Web Frontend
 
-Professional web application for AI-powered architecture diagram generation with CloudStrucc branding.
+Professional web application for AI-powered architecture diagram generation with Cloudstrucc branding.
 
 [![Node.js](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Express-4.18.2-blue)](https://expressjs.com)
@@ -8,7 +8,7 @@ Professional web application for AI-powered architecture diagram generation with
 
 ## 🎨 Features
 
-- **CloudStrucc Branding** - Exact colors and styling from cloudstrucc.com
+- **Cloudstrucc Branding** - Exact colors and styling from cloudstrucc.com
 - **User Authentication** - Passport.js with local strategy (username/password)
 - **Tier System** - Free (10/day), Standard (100/day), Pro (500/day)
 - **API Integration** - Full connection to diagram generation API
@@ -79,7 +79,7 @@ npm start
 ```
 ✓ MongoDB connected
 ╔════════════════════════════════════════════════════════════╗
-║  CloudStrucc Diagram Generator - Web Application          ║
+║  Cloudstrucc Diagram Generator - Web Application          ║
 ╚════════════════════════════════════════════════════════════╝
 
 ✓ Server running on http://localhost:3001
@@ -147,7 +147,7 @@ webapp-frontend/
 │
 └── public/
     ├── css/
-    │   └── style.css         # CloudStrucc styling
+    │   └── style.css         # Cloudstrucc styling
     ├── js/
     │   ├── main.js           # Main JavaScript
     │   └── diagram-generator.js  # Generator page logic
@@ -172,7 +172,7 @@ webapp-frontend/
 5. JWT token generated for API calls
 6. Tier-based rate limiting enforced
 
-## 🎨 CloudStrucc Brand Colors
+## 🎨 Cloudstrucc Brand Colors
 
 ```css
 --primary-color: #012970;    /* Deep navy blue */
@@ -381,4 +381,4 @@ MIT License - see [LICENSE](../LICENSE) file
 
 ---
 
-**Built with ❤️ by CloudStrucc Inc.**
+**Built with ❤️ by Cloudstrucc Inc.**

@@ -1,6 +1,6 @@
 #!/bin/bash
 ###############################################################################
-# CloudStrucc Diagram Generator - Azure Deployment Script (Docker Version)
+# Cloudstrucc Diagram Generator - Azure Deployment Script (Docker Version)
 # Usage: ./deploy.sh [init|update|logs|restart|build]
 ###############################################################################
 
@@ -549,7 +549,7 @@ restart_apps() {
 main() {
     echo ""
     echo "======================================================================"
-    echo "  CloudStrucc Diagram Generator - Azure Deployment (Docker)"
+    echo "  Cloudstrucc Diagram Generator - Azure Deployment (Docker)"
     echo "======================================================================"
     echo ""
     

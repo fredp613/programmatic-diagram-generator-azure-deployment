@@ -335,7 +335,7 @@ router.get('/my-diagrams', ensureAuthenticated, async (req, res) => {
     const pages = Math.ceil(total / limit);
 
     res.render('my-diagrams', {
-      title: 'My Diagrams - CloudStrucc',
+      title: 'My Diagrams - Cloudstrucc',
       layout: 'main',
       diagrams,
       pagination: {
@@ -366,7 +366,7 @@ router.get('/view/:id', ensureAuthenticated, async (req, res) => {
     }
 
     res.render('view-diagram', {
-      title: `${diagram.title} - CloudStrucc`,
+      title: `${diagram.title} - Cloudstrucc`,
       layout: 'main',
       diagram
     });

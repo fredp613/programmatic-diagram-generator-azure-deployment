@@ -179,7 +179,7 @@ router.get('/', ensureAuthenticated, async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.render('reports', {
-      title: 'Reports - CloudStrucc Diagrams',
+      title: 'Reports - Cloudstrucc Diagrams',
       layout: 'main',
       reports: reports.map(r => ({
         _id: r._id,
@@ -465,7 +465,7 @@ router.get('/:id', ensureAuthenticated, async (req, res) => {
       : await assemble(report);
 
     res.render('report-view', {
-      title: `${report.title} - CloudStrucc Diagrams`,
+      title: `${report.title} - Cloudstrucc Diagrams`,
       layout: 'main',
       report: {
         _id: report._id,

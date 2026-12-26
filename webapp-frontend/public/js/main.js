@@ -1,4 +1,4 @@
-// main.js - Main JavaScript for CloudStrucc Diagram Generator
+// main.js - Main JavaScript for Cloudstrucc Diagram Generator
 
 // Navbar scroll effect
 window.addEventListener('scroll', function() {
@@ -104,7 +104,7 @@ function showToast(message, type = 'info') {
 }
 
 // Export functions for use in other scripts
-window.CloudStruccApp = {
+window.CloudstruccApp = {
     validateForm,
     confirmDelete,
     copyToClipboard,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CloudStrucc Diagram Generator - Multi-Cloud Support with Valid Classes
+Cloudstrucc Diagram Generator - Multi-Cloud Support with Valid Classes
 
 Model backend: Azure AI Foundry (Azure OpenAI) via Entra ID. No API keys.
 """

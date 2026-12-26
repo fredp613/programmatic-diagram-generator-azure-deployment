@@ -9,7 +9,7 @@ const User = require('../models/User');
 // Login Page
 router.get('/login', ensureGuest, (req, res) => {
   res.render('login', {
-    title: 'Login - CloudStrucc Diagrams',
+    title: 'Login - Cloudstrucc Diagrams',
     layout: 'main'
   });
 });
@@ -17,7 +17,7 @@ router.get('/login', ensureGuest, (req, res) => {
 // Register Page
 router.get('/register', ensureGuest, (req, res) => {
   res.render('register', {
-    title: 'Register - CloudStrucc Diagrams',
+    title: 'Register - Cloudstrucc Diagrams',
     layout: 'main'
   });
 });
@@ -42,7 +42,7 @@ router.post('/register', ensureGuest, async (req, res) => {
 
   if (errors.length > 0) {
     return res.render('register', {
-      title: 'Register - CloudStrucc Diagrams',
+      title: 'Register - Cloudstrucc Diagrams',
       layout: 'main',
       errors,
       name,
@@ -57,7 +57,7 @@ router.post('/register', ensureGuest, async (req, res) => {
     if (existingUser) {
       errors.push({ msg: 'Email is already registered' });
       return res.render('register', {
-        title: 'Register - CloudStrucc Diagrams',
+        title: 'Register - Cloudstrucc Diagrams',
         layout: 'main',
         errors,
         name,

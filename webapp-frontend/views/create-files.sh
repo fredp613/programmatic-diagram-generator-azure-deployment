@@ -459,7 +459,7 @@ cat > docs.hbs << 'EOFDOCS'
         <div class="row">
             <div class="col-lg-8">
                 <h1 class="mb-4">Documentation</h1>
-                <p class="lead">Learn how to use CloudStrucc Diagram Generator</p>
+                <p class="lead">Learn how to use Cloudstrucc Diagram Generator</p>
                 
                 <div class="mt-5">
                     <h3>Getting Started</h3>

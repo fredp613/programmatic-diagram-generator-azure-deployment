@@ -403,7 +403,7 @@ function buildReport(opts) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-<meta name="generator" content="CloudStrucc Diagram Generator">
+<meta name="generator" content="Cloudstrucc Diagram Generator">
 <style>${TOKENS_CSS}</style>
 <style>${REPORT_CSS}</style>
 </head>
@@ -606,7 +606,7 @@ function buildProjectReport(opts) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-<meta name="generator" content="CloudStrucc Diagram Generator">
+<meta name="generator" content="Cloudstrucc Diagram Generator">
 <style>${TOKENS_CSS}</style>
 <style>${REPORT_CSS}</style>
 <style>

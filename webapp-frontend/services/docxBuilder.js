@@ -211,7 +211,7 @@ async function buildDocx(opts) {
   }
 
   const doc = new Document({
-    creator: author || 'CloudStrucc Diagram Generator',
+    creator: author || 'Cloudstrucc Diagram Generator',
     title,
     description: text(report.subtitle),
     styles: {
@@ -425,7 +425,7 @@ async function buildProjectDocx(opts) {
   }
 
   const doc = new Document({
-    creator: author || 'CloudStrucc Diagram Generator',
+    creator: author || 'Cloudstrucc Diagram Generator',
     title,
     description: text(report.subtitle),
     styles: {
