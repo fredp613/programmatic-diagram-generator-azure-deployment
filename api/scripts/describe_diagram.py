@@ -152,7 +152,27 @@ def extract_json(text):
         raise
 
 
-def describe(graph, report_type='architecture', extra_instructions=''):
+# The interface is bilingual, so the prose is too. A French reader given a French
+# UI and an English report has a half-translated product; the model writes the
+# whole document in their language instead. Component and service names stay as
+# they are - "Azure Key Vault" is a product name, not a phrase to translate.
+LANGUAGE_RULE = {
+    'fr': (
+        "\n\nWrite EVERY string in the JSON in French (Canadian French), including "
+        "headings, summaries and body prose. Keep product, service and component "
+        "names exactly as they appear in the data - 'Amazon S3', 'Azure Key Vault' "
+        "and the node labels are names, not phrases to translate. Use French "
+        "typography: a non-breaking space before : ; ! and ?, and « » for quotes."
+    ),
+}
+
+
+def system_prompt(locale):
+    """The system prompt for this reader's language."""
+    return SYSTEM_PROMPT + LANGUAGE_RULE.get((locale or 'en')[:2], '')
+
+
+def describe(graph, report_type='architecture', extra_instructions='', locale='en'):
     spec = REPORT_TYPES.get(report_type, REPORT_TYPES['architecture'])
     compact = compact_graph(graph)
 
@@ -173,7 +193,7 @@ def describe(graph, report_type='architecture', extra_instructions=''):
         reasoning_effort=REASONING_EFFORT,
         response_format={'type': 'json_object'},
         messages=[
-            {'role': 'system', 'content': SYSTEM_PROMPT},
+            {'role': 'system', 'content': system_prompt(locale)},
             {'role': 'user', 'content': user_prompt},
         ],
     )
@@ -256,7 +276,8 @@ There must be one entry in "chapters" for EVERY diagram given to you, using its 
 title."""
 
 
-def describe_project(project, diagrams, report_type='architecture', extra_instructions=''):
+def describe_project(project, diagrams, report_type='architecture',
+                     extra_instructions='', locale='en'):
     """The cross-cutting part of a multi-diagram report.
 
     The per-diagram chapters come from describe() (or from reports already
@@ -292,7 +313,7 @@ def describe_project(project, diagrams, report_type='architecture', extra_instru
         reasoning_effort=REASONING_EFFORT,
         response_format={'type': 'json_object'},
         messages=[
-            {'role': 'system', 'content': OVERVIEW_PROMPT},
+            {'role': 'system', 'content': OVERVIEW_PROMPT + LANGUAGE_RULE.get((locale or 'en')[:2], '')},
             {'role': 'user', 'content': user_prompt},
         ],
     )
@@ -324,6 +345,8 @@ def main():
     parser.add_argument('--report-type', default='architecture',
                         choices=sorted(REPORT_TYPES.keys()))
     parser.add_argument('--instructions', default='', help='Extra user instructions')
+    parser.add_argument('--locale', default='en',
+                        help="Reader's language: 'en' or 'fr'")
     parser.add_argument('--mode', default='diagram', choices=['diagram', 'project'],
                         help="'project' writes only the cross-cutting overview for a "
                              "multi-diagram report; the input file then holds "
@@ -336,9 +359,10 @@ def main():
         if args.mode == 'project':
             result = describe_project(
                 payload.get('project', {}), payload.get('diagrams', []),
-                args.report_type, args.instructions)
+                args.report_type, args.instructions, args.locale)
         else:
-            result = describe(payload, args.report_type, args.instructions)
+            result = describe(payload, args.report_type, args.instructions,
+                              args.locale)
         print(json.dumps({'success': True, 'report': result}))
     except Exception as exc:
         print(f"DEBUG: describe failed: {exc}", file=sys.stderr)

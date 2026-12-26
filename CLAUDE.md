@@ -293,3 +293,10 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   nearly every phrase. `generator.hbs` rebuilds its style select from JS, so its
   labels must come from the island or the select reverts to English.
 
+- **Reports follow the reader's language too.** `req.locale` rides the narrate
+  request to `describe_diagram.py --locale`, which appends `LANGUAGE_RULE` to the
+  system prompt; component and product names stay untranslated, because they are
+  names. The API validates the tag against the languages the narrator knows
+  rather than forwarding it, so an unknown one falls back to English instead of
+  leaving the model to choose. A French UI wrapped around English prose is a
+  half-translated product.

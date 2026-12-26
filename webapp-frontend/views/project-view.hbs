@@ -1,5 +1,5 @@
 <div class="rp-page" data-project="{{project.id}}">
-  <nav class="rp-crumbs"><a href="/projects">Projects</a> <span>/</span> {{project.name}}</nav>
+  <nav class="rp-crumbs"><a href="/projects">{{t 'projectView.crumb'}}</a> <span>/</span> {{project.name}}</nav>
 
   <header class="rp-head">
     <div>
@@ -8,14 +8,14 @@
       {{#if project.description}}<p class="rp-sub">{{project.description}}</p>{{/if}}
     </div>
     <div class="rp-head-actions">
-      <a class="rp-btn" href="/projects/{{project.id}}/export">Export project file</a>
-      <button class="rp-btn rp-btn-danger" id="btn-delete-project">Delete</button>
+      <a class="rp-btn" href="/projects/{{project.id}}/export">{{t 'projectView.exportFile'}}</a>
+      <button class="rp-btn rp-btn-danger" id="btn-delete-project">{{t 'projectView.delete'}}</button>
     </div>
   </header>
 
   <div class="rp-cols">
     <section class="rp-card">
-      <h2>Diagrams in this project</h2>
+      <h2>{{t 'projectView.diagramsIn'}}</h2>
       {{#if diagrams.length}}
         <ul class="rp-diagrams">
           {{#each diagrams}}
@@ -74,12 +74,12 @@
         </form>
       {{else}}
         <p class="rp-muted rp-small">Every diagram you have is already in a project.
-          <a href="/generator">Generate another</a>.</p>
+          <a href="/generator">{{t 'projectView.generateAnother'}}</a>.</p>
       {{/if}}
     </section>
 
     <section class="rp-card">
-      <h2>One report for the whole project</h2>
+      <h2>{{t 'projectView.wholeProject'}}</h2>
       {{#if readyCount}}
         <p class="rp-muted">Covers all {{readyCount}} diagram{{#unless (eq readyCount 1)}}s{{/unless}}
           with a structured graph: a chapter each, plus an overview of how they fit together.</p>
@@ -94,11 +94,11 @@
             </select>
           </label>
           <label class="rp-field">
-            <span>Anything specific to cover? <em>(optional)</em></span>
+            <span>{{t 'projectView.anythingSpecific'}} <em>(optional)</em></span>
             <textarea name="instructions" rows="2" maxlength="4000"
                       placeholder="Call out where the two platforms overlap."></textarea>
           </label>
-          <button class="rp-btn rp-btn-primary" type="submit">Generate project report</button>
+          <button class="rp-btn rp-btn-primary" type="submit">{{t 'projectView.generateReport'}}</button>
         </form>
         <p class="rp-small rp-muted">One model call per diagram plus one for the
           overview, so this takes longer than a single-diagram report. Reports

@@ -75,7 +75,8 @@
     "passwordHint": "Must be at least 6 characters",
     "confirmPlaceholder": "Re-enter your password",
     "terms": "Terms of Service",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "rememberMe": "Remember me"
   },
   "dashboard": {
     "eyebrow": "Dashboard",
@@ -89,7 +90,8 @@
     "recent": "Recent Diagrams",
     "viewDiagram": "View Diagram",
     "empty": "No diagrams yet. Make your first one.",
-    "emptyAction": "Create a diagram"
+    "emptyAction": "Create a diagram",
+    "emptyReal": "No diagrams yet. Create your first one!"
   },
   "diagrams": {
     "eyebrow": "My diagrams",
@@ -324,5 +326,15 @@
     "proFor": "For teams and growing businesses",
     "getStarted": "Get Started",
     "contactSales": "Contact Sales"
+  },
+  "projectView": {
+    "crumb": "Projects",
+    "diagramsIn": "Diagrams in this project",
+    "delete": "Delete",
+    "exportFile": "Export project file",
+    "generateReport": "Generate project report",
+    "wholeProject": "One report for the whole project",
+    "anythingSpecific": "Anything specific to cover?",
+    "generateAnother": "Generate another"
   }
 }

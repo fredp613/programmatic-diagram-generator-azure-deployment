@@ -22,6 +22,16 @@ const { authenticateServiceAccount } = require('../middleware/auth');
 
 const router = express.Router();
 
+/* The reader's language, from the webapp. Validated against what the narrator
+ * knows rather than forwarded blindly: an unknown tag would silently produce a
+ * report in whatever language the model felt like. */
+const REPORT_LOCALES = ['en', 'fr'];
+function localeArg(body) {
+  const asked = String((body && body.locale) || 'en').slice(0, 5).toLowerCase();
+  const base = asked.split('-')[0];
+  return REPORT_LOCALES.includes(base) ? base : 'en';
+}
+
 // One source of truth, shared with describe_diagram.py and (over /types) the webapp.
 const REPORT_TYPE_DEFS = require('../config/report-types.json').types;
 const REPORT_TYPES = REPORT_TYPE_DEFS.map(t => t.id);
@@ -106,7 +116,7 @@ router.post('/narrate', authenticateServiceAccount, async (req, res) => {
   }
 
   const lean = leanGraph(graph);
-  const args = ['--report-type', reportType];
+  const args = ['--report-type', reportType, '--locale', localeArg(req.body)];
   if (instructions.trim()) args.push('--instructions', instructions.trim());
 
   try {
@@ -172,7 +182,8 @@ router.post('/narrate-project', authenticateServiceAccount, async (req, res) => 
     });
   }
 
-  const args = ['--mode', 'project', '--report-type', reportType];
+  const args = ['--mode', 'project', '--report-type', reportType,
+                '--locale', localeArg(req.body)];
   if (instructions.trim()) args.push('--instructions', instructions.trim());
 
   try {

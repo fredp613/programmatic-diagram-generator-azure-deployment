@@ -247,7 +247,7 @@ router.post('/generate', ensureAuthenticated, async (req, res) => {
 
     // Narration is a model call measured in tens of seconds, so it runs
     // detached and the page polls, exactly as diagram generation does.
-    narrate(report._id, graph, reportType, instructions).catch(err => {
+    narrate(report._id, graph, reportType, instructions, req.locale).catch(err => {
       console.error('Narration failed:', err.message);
     });
 
@@ -259,13 +259,17 @@ router.post('/generate', ensureAuthenticated, async (req, res) => {
   }
 });
 
-async function narrate(reportId, graph, reportType, instructions) {
+/* The reader's language travels with the request: a French user gets a French
+ * report, not a French interface wrapped around English prose. The narrator
+ * validates it, so an unknown tag falls back to English rather than leaving the
+ * model to choose. */
+async function narrate(reportId, graph, reportType, instructions, locale) {
   try {
     const { apiUrl, serviceKey } = apiConfig();
     const response = await fetch(`${apiUrl}/api/report/narrate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Service-Key': serviceKey },
-      body: JSON.stringify({ graph, reportType, instructions }),
+      body: JSON.stringify({ graph, reportType, instructions, locale }),
       timeout: 300000
     });
     const payload = await response.json();
@@ -354,7 +358,7 @@ async function narrateProject(reportId, project, members, reportType, instructio
         const response = await fetch(`${apiUrl}/api/report/narrate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Service-Key': serviceKey },
-          body: JSON.stringify({ graph, reportType, instructions }),
+          body: JSON.stringify({ graph, reportType, instructions, locale: req.locale }),
           timeout: 300000
         });
         const payload = await response.json();
@@ -382,7 +386,8 @@ async function narrateProject(reportId, project, members, reportType, instructio
         },
         diagrams: chapters.map(c => ({ title: c.title, graph: c.graph })),
         reportType,
-        instructions
+        instructions,
+        locale: req.locale
       }),
       timeout: 300000
     });
