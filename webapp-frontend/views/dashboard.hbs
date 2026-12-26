@@ -59,7 +59,7 @@
                     <div class="d-flex align-items-center">
                         <i class="bi bi-award me-3" style="font-size: 2.5rem; color: var(--secondary-color);"></i>
                         <div>
-                            <div class="stat-value text-capitalize">{{user.tier}}</div>
+                            <div class="stat-value text-capitalize">{{tier user.tier}}</div>
                             <div class="text-muted">{{t 'dashboard.currentTier'}}</div>
                         </div>
                     </div>
@@ -81,8 +81,8 @@
                     <div class="col-md-4">
                         <div class="card h-100">
                             <div class="card-body">
-                                <h5 class="card-title">{{this.title}}</h5>
-                                <p class="card-text text-muted">{{truncate this.prompt 100}}</p>
+                                <h5 class="card-title" data-user-content>{{this.title}}</h5>
+                                <p class="card-text text-muted" data-user-content>{{truncate this.prompt 100}}</p>
                                 <div class="mb-3">
                                     <span class="badge bg-primary">{{this.diagramType}}</span>
                                     <span class="badge bg-secondary">{{this.quality}}</span>

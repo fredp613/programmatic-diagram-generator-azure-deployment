@@ -7,9 +7,7 @@
                         <div class="mb-4">
                             <span class="ag-eyebrow">{{t 'auth.registerTitle'}}</span>
                             <h1 class="ag-h2" style="margin-bottom:6px">{{t 'auth.registerLedeReal'}}</h1>
-                            <p class="ag-body" style="margin:0">
-                              The free tier needs no card. You can change plan later.
-                            </p>
+                            <p class="ag-body" style="margin:0">{{t 'auth.registerLede'}}</p>
                         </div>
 
                         {{#if errors}}
@@ -76,29 +74,20 @@
 
                             <div class="mb-4 form-check">
                                 <input type="checkbox" class="form-check-input" id="terms" required>
-                                <label class="form-check-label" for="terms">
-                                    I agree to the <a href="/terms" style="color: var(--secondary-color);">{{t 'auth.terms'}}</a> 
+                                <label class="form-check-label" for="terms">{{t 'auth.agreeTo'}}<a href="/terms" style="color: var(--secondary-color);">{{t 'auth.terms'}}</a> 
                                     and <a href="/privacy" style="color: var(--secondary-color);">{{t 'auth.privacy'}}</a>
                                 </label>
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 btn-lg" style="background: var(--secondary-color); border: none; border-radius: 4px;">
-                                Create Account
-                            </button>
+                            <button type="submit" class="btn btn-primary w-100 btn-lg" style="background: var(--secondary-color); border: none; border-radius: 4px;">{{t 'auth.createAccount'}}</button>
                         </form>
 
                         <hr class="my-4">
 
                         <div>
                             <p class="text-muted mb-2">
-                                <i class="bi bi-check-circle me-2" style="color: var(--success-color);"></i>
-                                Start with 10 free diagrams/day
-                            </p>
-                            <p class="text-muted mb-0">
-                                Already have an account? 
-                                <a href="/auth/login" style="color: var(--secondary-color); text-decoration: none; font-weight: 600;">
-                                    Sign In
-                                </a>
+                                <i class="bi bi-check-circle me-2" style="color: var(--success-color);"></i>{{t 'auth.tenFree'}}</p>
+                            <p class="text-muted mb-0">{{t 'auth.haveAccount'}}<a href="/auth/login" style="color: var(--secondary-color); text-decoration: none; font-weight: 600;">{{t 'auth.signInBtn'}}</a>
                             </p>
                         </div>
                 </div>

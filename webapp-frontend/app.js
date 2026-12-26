@@ -56,6 +56,19 @@ app.engine('hbs', engine({
      * i18n middleware, so a helper needs no request of its own. Returns a plain
      * string, never a SafeString: an interpolated value is escaped by
      * Handlebars like any other, so a name carrying markup stays text. */
+    /* {{tier user.tier}} — a plan name ('free', 'standard', 'pro') as a word
+     * in the reader's language. It is a stored value, not an interface string,
+     * so it cannot be a plain {{t}} call with a literal key; an unknown plan
+     * renders as it is stored rather than disappearing. */
+    tier: function (value, options) {
+      const raw = String(value == null ? '' : value);
+      if (!raw) return '';
+      const locale = (options && options.data && options.data.root && options.data.root.locale) || 'en';
+      const key = 'common.plan' + raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+      const out = require('./services/i18n').translate(locale, key);
+      return out === key ? raw : out;
+    },
+
     t: function (key, options) {
       const i18n = require('./services/i18n');
       const root = (options && options.data && options.data.root) || {};
@@ -199,7 +212,7 @@ app.use('/intake', require('./routes/intake'));
 // 404 Handler
 app.use((req, res) => {
   res.status(404).render('404', {
-    title: 'Page Not Found',
+    title: `${req.t('errors.notFoundTitle')} - ${req.t('nav.brand')}`,
     layout: 'main'
   });
 });

@@ -684,6 +684,62 @@ def generate_valid_diagram_code(prompt, style, quality, attempts=3):
                     f"(last: {last_error})")
 
 
+def repair_diagram_code(code, error, style, quality, attempts=2):
+    """Ask the model to FIX code that ran and failed, quoting the real error.
+
+    The static checks catch code that will not parse, imports that do not
+    resolve and nodes built outside the `with Diagram(...)` block. They cannot
+    catch a call that is wrong only at run time, and those are what actually
+    reached users:
+
+        TypeError: SystemBoundary() takes 1 positional argument but 2 were given
+        NameError: name 'diagram' is not defined
+        OSError: Global diagrams context not set up
+
+    Until now a run-time failure threw the code away and regenerated from the
+    prompt in the generic style, without telling the model anything about what
+    had gone wrong — so a model inclined to make that mistake made it again, and
+    the generation failed outright. Handing back the exact traceback and the
+    code that produced it fixes the common cases in one round-trip, and the
+    regenerate-as-generic path stays as the last resort.
+    """
+    last = error
+    for attempt in range(1, attempts + 1):
+        instruction = (
+            "The Python below uses the `diagrams` library and FAILED when it ran.\n\n"
+            "--- the code ---\n" + code + "\n--- the error it raised ---\n" + str(last) +
+            "\n\nReturn the same diagram as corrected, complete Python. Fix the cause of "
+            "that error specifically. Keep every component and connection that is already "
+            "there; do not simplify the diagram to make the error go away. Remember that "
+            "`Diagram` and `Cluster` are capitalised, that every node must be created "
+            "inside the `with Diagram(...)` block, and that a class takes only the "
+            "arguments it actually declares."
+        )
+        try:
+            fixed = generate_diagram_code(instruction, style, quality)
+        except Exception as e:
+            print("DEBUG: repair attempt %d could not generate -> %s" % (attempt, e),
+                  file=sys.stderr)
+            return None
+        try:
+            tree = ast.parse(fixed)
+        except SyntaxError as e:
+            last = "SyntaxError: %s (line %s)" % (e.msg, e.lineno)
+            print("DEBUG: repair attempt %d still will not parse -> %s" % (attempt, last),
+                  file=sys.stderr)
+            continue
+        complaint = (check_imports(tree, style) or check_diagram_structure(tree)
+                     or check_node_kwargs(tree))
+        if complaint:
+            last = complaint
+            print("DEBUG: repair attempt %d still bad -> %s" % (attempt, complaint),
+                  file=sys.stderr)
+            continue
+        print("DEBUG: repair produced usable code on attempt %d" % attempt, file=sys.stderr)
+        return fixed
+    return None
+
+
 def themed_primitives(theme):
     """Return Diagram/Cluster subclasses that carry a theme's attributes.
 
@@ -813,16 +869,38 @@ def generate_diagram(prompt, style, diagram_type, quality, request_id, theme='de
             print("Executing code...", file=sys.stderr)
             rendered = execute_diagram_code(code, str(output_path), theme)
         except Exception as exec_error:
-            # Fallback to generic on execution failure
-            print(f"Cloud-specific failed: {exec_error}, retrying with generic...", file=sys.stderr)
-            code = generate_valid_diagram_code(prompt, 'generic', quality)
-            code = re.sub(
-                r'with\s+Diagram\s*\(\s*(["\'][^"\']+["\'])',
-                rf'with Diagram(\1, filename="{output_path}"',
-                code,
-                count=1
-            )
-            rendered = execute_diagram_code(code, str(output_path), theme)
+            # The code ran and failed. Show the model its own code and the real
+            # error before giving up on this style: regenerating from the prompt
+            # alone taught it nothing, so a model that got SystemBoundary's
+            # signature wrong got it wrong again and the diagram failed outright.
+            print(f"Execution failed: {exec_error}; asking the model to repair it...",
+                  file=sys.stderr)
+            repaired = repair_diagram_code(code, exec_error, style, quality)
+            if repaired:
+                repaired = re.sub(
+                    r'with\s+Diagram\s*\(\s*(["\'][^"\']+["\'])',
+                    rf'with Diagram(\1, filename="{output_path}"',
+                    repaired,
+                    count=1
+                )
+                try:
+                    rendered = execute_diagram_code(repaired, str(output_path), theme)
+                    code = repaired
+                except Exception as repair_error:
+                    print(f"Repaired code failed too: {repair_error}", file=sys.stderr)
+
+            if rendered is None:
+                # Last resort: the style itself may be the problem, so redraw it
+                # with the generic palette, which has the smallest class surface.
+                print("Falling back to the generic style...", file=sys.stderr)
+                code = generate_valid_diagram_code(prompt, 'generic', quality)
+                code = re.sub(
+                    r'with\s+Diagram\s*\(\s*(["\'][^"\']+["\'])',
+                    rf'with Diagram(\1, filename="{output_path}"',
+                    code,
+                    count=1
+                )
+                rendered = execute_diagram_code(code, str(output_path), theme)
         
         # Read generated image
         image_file = f"{output_path}.png"

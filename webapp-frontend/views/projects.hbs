@@ -2,8 +2,7 @@
   <header class="rp-head">
     <div>
       <h1>{{t 'projects.title'}}</h1>
-      <p class="rp-sub">Group related diagrams, report on each, and produce one
-        document that covers them all.</p>
+      <p class="rp-sub">{{t 'projects.lede'}}</p>
     </div>
     <div class="rp-head-actions">
       <button class="rp-btn" id="btn-import">{{t 'projects.importFile'}}</button>
@@ -39,9 +38,9 @@
       {{#each projects}}
         <a class="rp-card rp-row" href="/projects/{{this.id}}">
           <div class="rp-row-main">
-            <h3>{{this.name}}</h3>
-            {{#if this.client}}<span class="rp-tag">{{this.client}}</span>{{/if}}
-            {{#if this.description}}<p class="rp-muted">{{this.description}}</p>{{/if}}
+            <h3 data-user-content>{{this.name}}</h3>
+            {{#if this.client}}<span class="rp-tag" data-user-content>{{this.client}}</span>{{/if}}
+            {{#if this.description}}<p class="rp-muted" data-user-content>{{this.description}}</p>{{/if}}
           </div>
           <div class="rp-row-meta">
             <span>{{this.diagramCount}} diagram{{#unless (eq this.diagramCount 1)}}s{{/unless}}</span>
@@ -53,9 +52,7 @@
   {{else}}
     <div class="rp-card rp-empty">
       <h3>{{t 'projects.emptyTitle'}}</h3>
-      <p>A project is a folder for related diagrams. Once a project has two or
-         more diagrams you can generate a single report covering all of them,
-         and export the whole thing as one file.</p>
+      <p>{{t 'projects.emptyBody'}}</p>
       {{#if unassignedCount}}
         <p class="rp-muted">You have {{unassignedCount}} diagram{{#unless (eq unassignedCount 1)}}s{{/unless}}
            not in any project yet.</p>

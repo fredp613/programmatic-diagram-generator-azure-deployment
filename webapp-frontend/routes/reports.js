@@ -179,13 +179,18 @@ router.get('/', ensureAuthenticated, async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.render('reports', {
-      title: 'Reports - Cloudstrucc Diagrams',
+      title: `${req.t('nav.reports')} - ${req.t('nav.brand')}`,
       layout: 'main',
       reports: reports.map(r => ({
         _id: r._id,
         title: r.title,
         reportType: r.reportType,
-        typeName: (types.find(t => t.id === r.reportType) || {}).name || r.reportType,
+        // Same translation-by-id as the menu: a report already written in
+        // English still shows its TYPE in the reader's language, because
+        // the type is an interface label, not part of the report's text.
+        typeName: req.t(`reportTypes.${r.reportType}`) === `reportTypes.${r.reportType}`
+          ? ((types.find(t => t.id === r.reportType) || {}).name || r.reportType)
+          : req.t(`reportTypes.${r.reportType}`),
         status: r.status,
         error: r.error,
         createdAt: r.createdAt,
@@ -197,7 +202,17 @@ router.get('/', ensureAuthenticated, async (req, res) => {
       diagrams: diagrams.map(d => ({
         _id: d._id, title: d.title, style: d.style, hasGraph: !!d.graphData
       })),
-      reportTypes: types,
+      // The API owns the list; the names and blurbs are translated here by id.
+      // Localising them in the API would mean teaching the renderer about the
+      // reader's language for text it only passes through. A type with no key
+      // keeps the API's English rather than vanishing from the menu.
+      reportTypes: types.map(t => ({
+        ...t,
+        name: req.t(`reportTypes.${t.id}`) === `reportTypes.${t.id}` ? t.name
+              : req.t(`reportTypes.${t.id}`),
+        blurb: req.t(`reportTypes.${t.id}__desc`) === `reportTypes.${t.id}__desc` ? t.blurb
+               : req.t(`reportTypes.${t.id}__desc`)
+      })),
       hasEligible: diagrams.some(d => !!d.graphData)
     });
   } catch (error) {

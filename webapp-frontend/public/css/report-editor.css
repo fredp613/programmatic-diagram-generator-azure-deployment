@@ -398,3 +398,69 @@
   color: var(--ag-text);
 }
 .rp-planned__note { margin: 10px 0 0; }
+
+/* ── Report builder: the list page ───────────────────────────────────────────
+   This page used nine classes that were never defined anywhere — rp-f, rp-item,
+   rp-item-main/-sub/-meta, rp-ds-list, rp-input, rp-hint, rp-err — so its form
+   fields, inputs, list rows and error text had NO styling at all and fell back
+   to bare browser defaults. It now uses the classes that exist (.rp-field,
+   .rp-row, .rp-empty) plus the few defined here. */
+
+.rp-text {
+  width: 100%;
+  padding: .55rem .75rem;
+  font: inherit;
+  color: var(--ag-text);
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-line);
+  border-radius: var(--ag-r, 8px);
+  transition: border-color .12s, box-shadow .12s;
+}
+.rp-text:focus {
+  outline: none;
+  border-color: var(--ag-brand);
+  box-shadow: 0 0 0 3px var(--ag-brand-soft);
+}
+.rp-text::placeholder { color: var(--ag-muted); }
+
+.rp-optional { font-style: italic; font-weight: 400; color: var(--ag-muted); }
+
+/* The create row: the button used to sit flush under the first input with no
+   space, so it read as part of that field rather than as the form's action. */
+.bl-actions {
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+  margin-top: 1.25rem; padding-top: 1.25rem;
+  border-top: 1px solid var(--ag-line);
+}
+.rp-error { color: var(--ag-bad); font-size: .875rem; }
+
+.bl-form .rp-field { margin-bottom: 0; }
+
+/* A list row is a card: the anchor had no border, so rows ran together.
+   .rp-row zeroes the card's bottom margin so .rp-list's gap controls the
+   spacing between rows — which means the LIST needs the margin that would
+   otherwise separate it from whatever card follows. */
+.rp-list { margin-bottom: 1.25rem; }
+.rp-row { color: inherit; }
+.rp-row h3 { font-size: 1rem; font-weight: 650; margin: 0 0 .2rem; color: var(--ag-text); }
+.rp-row-sub { font-size: .875rem; color: var(--ag-muted); margin: 0; }
+.rp-row-meta { font-size: .875rem; color: var(--ag-muted); white-space: nowrap; }
+
+/* The empty state was a bare centred sentence floating in whitespace. It is a
+   card now, and carries the action it is telling the reader to take. */
+.rp-empty { display: flex; flex-direction: column; align-items: center; }
+.rp-empty-icon { font-size: 2rem; color: var(--ag-muted); margin-bottom: .75rem; display: block; }
+.rp-empty .btn { margin-top: 1.25rem; }
+
+.rp-note { color: var(--ag-muted); font-size: .9rem; margin: -.5rem 0 1rem; max-width: 62ch; }
+
+.bl-datasets { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.bl-datasets li {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 1rem; flex-wrap: wrap;
+  padding: .7rem .9rem;
+  border: 1px solid var(--ag-line);
+  border-radius: var(--ag-r, 8px);
+  background: var(--ag-surface);
+}
+.bl-datasets li span { font-size: .85rem; color: var(--ag-muted); }

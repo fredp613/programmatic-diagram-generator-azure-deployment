@@ -3,12 +3,9 @@
       <div class="ag-wrap">
         <span class="ag-eyebrow">{{t 'generator.eyebrow'}}</span>
         <h1>{{t 'generator.title'}}</h1>
-        <p>A sentence is enough. Say what the system does and the assistant can
-           pick the style, theme and detail level for you.</p>
+        <p>{{t 'generator.lede'}}</p>
         <p class="ag-fine" style="margin-top:12px">
-          {{t 'generator.fromDoc'}} <a href="/intake">{{t 'generator.fromDocLink'}}</a> —
-          it proposes a whole project of diagrams and reports from an SDD.
-        </p>
+          {{t 'generator.fromDoc'}} <a href="/intake">{{t 'generator.fromDocLink'}}</a>{{t 'generator.sddPitch'}}</p>
       </div>
     </div>
     <div class="container">
@@ -16,8 +13,8 @@
             <div class="col-lg-8">
                 <div class="mb-5">
                     <div class="mt-3">
-                        <span class="badge bg-success">{{remaining}} diagrams remaining today</span>
-                        <span class="badge bg-secondary">{{user.tier}} tier</span>
+                        <span class="badge bg-success">{{t 'common.remainingToday' n=remaining}}</span>
+                        <span class="badge bg-secondary">{{t 'common.freeTierOf' plan=(tier user.tier)}}</span>
                     </div>
                 </div>
 
@@ -25,8 +22,7 @@
                 <div class="alert alert-warning">
                     <i class="bi bi-exclamation-triangle me-2"></i>
                     You've reached your daily limit of {{limit}} diagrams. 
-                    <a href="/pricing" class="alert-link">Upgrade your plan</a> for more diagrams.
-                </div>
+                    <a href="/pricing" class="alert-link">{{t 'generator.upgrade'}}</a>{{t 'generator.forMore'}}</div>
                 {{/unless}}
 
                 <div class="card">
@@ -37,12 +33,12 @@
                              bypass it. -->
                         <div class="ai-fill mb-4" id="ai-fill">
                           <div class="ai-fill-head">
-                            <strong>Not sure which options to pick?</strong>
+                            <strong>{{t 'generator.notSure'}}</strong>
                             <span>{{t 'generator.aiHint'}}</span>
                           </div>
                           <div class="ai-fill-row">
                             <textarea id="ai-describe" rows="2"
-                              placeholder="e.g. who reports to who in my engineering department, or our checkout running on AWS with Lambda and DynamoDB"></textarea>
+                              placeholder="{{t 'generator.aiPlaceholder'}}"></textarea>
                             <button type="button" class="btn btn-primary" id="ai-fill-btn">{{t 'generator.fillForm'}}</button>
                           </div>
                           <div class="ai-fill-out" id="ai-fill-out" hidden></div>
@@ -59,7 +55,7 @@
                                     class="form-control form-control-lg" 
                                     id="title" 
                                     name="title" 
-                                    placeholder="e.g., Azure AKS Production Setup"
+                                    placeholder="{{t 'generator.titlePlaceholder2'}}"
                                     required
                                     {{#unless canCreate}}disabled{{/unless}}
                                 >
@@ -72,32 +68,28 @@
                                     id="prompt" 
                                     name="prompt" 
                                     rows="4" 
-                                    placeholder="Describe your diagram... e.g., 'Azure AKS cluster with load balancer' or 'User login process with validation steps'"
+                                    placeholder="{{t 'generator.descPlaceholder'}}"
                                     required
                                     {{#unless canCreate}}disabled{{/unless}}
                                 ></textarea>
-                                <small class="text-muted">Be specific for better results</small>
+                                <small class="text-muted">{{t 'generator.beSpecific'}}</small>
                             </div>
 
                             <!-- Format Selection -->
                             <div class="mb-4">
                                 <label for="diagramFormat" class="form-label fw-bold">
-                                    <i class="bi bi-diagram-3 me-2"></i>Diagram Format
-                                </label>
+                                    <i class="bi bi-diagram-3 me-2"></i>{{t 'generator.format'}}</label>
                                 <select class="form-select form-select-lg" id="diagramFormat" name="diagramFormat" {{#unless canCreate}}disabled{{/unless}}>
                                     <option value="graphviz">{{t 'generator.groupCloud'}}</option>
                                     <option value="graphviz-dot">{{t 'generator.groupTraditional'}}</option>
                                 </select>
-                                <small class="text-muted d-block mt-2" id="format-help">
-                                    Best for cloud infrastructure diagrams with proper icons
-                                </small>
+                                <small class="text-muted d-block mt-2" id="format-help">{{t 'generator.helpFormatCloud2'}}</small>
                             </div>
 
                             <!-- Style Selection -->
                             <div class="mb-4">
                                 <label for="style" class="form-label fw-bold">
-                                    <i class="bi bi-palette me-2"></i>Style
-                                </label>
+                                    <i class="bi bi-palette me-2"></i>{{t 'generator.style'}}</label>
                                 <select class="form-select form-select-lg" id="style" name="style" {{#unless canCreate}}disabled{{/unless}}>
                                     <optgroup label="{{t 'generator.gMajor'}}">
                                         <option value="azure">Azure</option>
@@ -129,46 +121,43 @@
                                         <option value="c4">{{t 'generator.sC4'}}</option>
                                         <option value="programming">{{t 'generator.sProgramming'}}</option>
                                         <option value="orgchart">{{t 'generator.sOrg'}}</option>
-                                        <option value="gis">Geospatial / GIS</option>
-                                        <option value="generic">Generic / On-Premise</option>
+                                        <option value="gis">{{t 'generator.lGis'}}</option>
+                                        <option value="generic">{{t 'generator.sGeneric'}}</option>
                                     </optgroup>
                                 </select>
                                 <small class="text-muted d-block mt-2" id="style-help">
-                                    Choose your cloud provider or platform
+                                    {{t 'generator.helpStyleCloud'}}
                                 </small>
                             </div>
 
                             <!-- Theme: colours the whole drawing (canvas, nodes, edges, groups) -->
                             <div class="mb-4">
                                 <label for="theme" class="form-label fw-bold">
-                                    <i class="bi bi-brush me-2"></i>Theme
-                                </label>
+                                    <i class="bi bi-brush me-2"></i>{{t 'generator.theme'}}</label>
                                 <select class="form-select form-select-lg" id="theme" name="theme" {{#unless canCreate}}disabled{{/unless}}>
                                     <optgroup label="{{t 'generator.gNeutral'}}">
-                                        <option value="default" selected>Default</option>
-                                        <option value="light">Light</option>
-                                        <option value="mono">Monochrome</option>
-                                        <option value="minimal">Minimal</option>
-                                        <option value="contrast">High Contrast (accessible)</option>
+                                        <option value="default" selected>{{t 'generator.tDefault'}}</option>
+                                        <option value="light">{{t 'generator.tLight'}}</option>
+                                        <option value="mono">{{t 'generator.tMono'}}</option>
+                                        <option value="minimal">{{t 'generator.tMinimal'}}</option>
+                                        <option value="contrast">{{t 'generator.tContrast'}}</option>
                                     </optgroup>
                                     <optgroup label="{{t 'generator.gDark'}}">
-                                        <option value="dark">Dark</option>
-                                        <option value="midnight">Midnight</option>
-                                        <option value="neon">Neon</option>
-                                        <option value="blueprint">Blueprint</option>
+                                        <option value="dark">{{t 'generator.gDark'}}</option>
+                                        <option value="midnight">{{t 'generator.tMidnight'}}</option>
+                                        <option value="neon">{{t 'generator.tNeon'}}</option>
+                                        <option value="blueprint">{{t 'generator.tBlueprint'}}</option>
                                     </optgroup>
                                     <optgroup label="{{t 'generator.gColour'}}">
-                                        <option value="corporate">Corporate Blue</option>
-                                        <option value="ocean">Ocean</option>
-                                        <option value="forest">Forest</option>
-                                        <option value="sunset">Sunset</option>
-                                        <option value="pastel">Pastel</option>
-                                        <option value="solarized">Solarized</option>
+                                        <option value="corporate">{{t 'generator.tCorporate'}}</option>
+                                        <option value="ocean">{{t 'generator.tOcean'}}</option>
+                                        <option value="forest">{{t 'generator.tForest'}}</option>
+                                        <option value="sunset">{{t 'generator.tSunset'}}</option>
+                                        <option value="pastel">{{t 'generator.tPastel'}}</option>
+                                        <option value="solarized">{{t 'generator.tSolarized'}}</option>
                                     </optgroup>
                                 </select>
-                                <small class="text-muted d-block mt-2">
-                                    Colours the canvas, labels, connectors and groups. Provider icons keep their own brand colours.
-                                </small>
+                                <small class="text-muted d-block mt-2">{{t 'generator.themeHint'}}</small>
                             </div>
 
                             <!-- NEW: Draw.io Native Format Checkbox -->
@@ -184,30 +173,25 @@
                                                 {{#unless canCreate}}disabled{{/unless}}
                                             >
                                             <label class="form-check-label fw-bold" for="drawioNative">
-                                                <i class="bi bi-diagram-3-fill me-2 text-primary"></i>
-                                                Generate Draw.io Native Format
-                                            </label>
+                                                <i class="bi bi-diagram-3-fill me-2 text-primary"></i>{{t 'generator.drawioNative'}}</label>
                                         </div>
                                         <small class="text-muted d-block mt-2" id="drawio-help">
-                                            <strong>When checked:</strong> Creates fully editable Draw.io XML with shapes you can click, move, and edit text in Draw.io<br>
-                                            <strong>When unchecked:</strong> Creates beautiful diagrams with provider icons (PNG/SVG export only)
-                                        </small>
+                                            <strong>{{t 'generator.whenChecked'}}</strong>{{t 'generator.whenCheckedBody'}}<br>
+                                            <strong>{{t 'generator.whenUnchecked'}}</strong>{{t 'generator.whenUncheckedBody'}}</small>
                                         <div class="alert alert-info mt-2 mb-0" style="padding: 8px 12px; font-size: 0.9em;" id="drawio-info">
                                             <i class="bi bi-info-circle me-1"></i>
-                                            <strong>Draw.io Native:</strong> Uses Draw.io's built-in shapes and icon libraries. Text and shapes are fully editable. Best for diagrams you'll modify later.
-                                        </div>
+                                            <strong>{{t 'generator.drawioLabel'}}</strong>{{t 'generator.drawioBody'}}</div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="mb-4">
                                 <label for="quality" class="form-label fw-bold">
-                                    <i class="bi bi-sliders me-2"></i>Complexity Level
-                                </label>
+                                    <i class="bi bi-sliders me-2"></i>{{t 'generator.complexity'}}</label>
                                 <select class="form-select form-select-lg" id="quality" name="quality" {{#unless canCreate}}disabled{{/unless}}>
-                                    <option value="simple">Simple (5-8 components)</option>
-                                    <option value="standard" selected>Standard (8-15 components)</option>
-                                    <option value="enterprise">Enterprise (15+ components)</option>
+                                    <option value="simple">{{t 'generator.cSimple'}}</option>
+                                    <option value="standard" selected>{{t 'generator.cStandard'}}</option>
+                                    <option value="enterprise">{{t 'generator.cEnterprise'}}</option>
                                 </select>
                             </div>
 
@@ -217,8 +201,7 @@
                                     <div class="accordion-item">
                                         <h2 class="accordion-header">
                                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#examplesCollapse">
-                                                <i class="bi bi-lightbulb me-2"></i>Example Prompts
-                                            </button>
+                                                <i class="bi bi-lightbulb me-2"></i>{{t 'generator.examplePrompts'}}</button>
                                         </h2>
                                         <div id="examplesCollapse" class="accordion-collapse collapse" data-bs-parent="#examplesAccordion">
                                             <div class="accordion-body">
@@ -232,7 +215,7 @@
                                                     </ul>
                                                 </div>
                                                 <div id="traditional-examples" style="display: none;">
-                                                    <h6 class="fw-bold">Flowchart Examples:</h6>
+                                                    <h6 class="fw-bold">{{t 'generator.flowchartExamples'}}</h6>
                                                     <ul class="small">
                                                         <li><code>User login process with email verification and 2FA</code></li>
                                                         <li><code>Order processing workflow from cart to delivery</code></li>
@@ -257,8 +240,8 @@
                                 <div class="gen-progress__head">
                                     <span class="gen-progress__spinner" id="gen-spinner"></span>
                                     <div class="gen-progress__headtext">
-                                        <strong id="gen-title">Generating your diagram…</strong>
-                                        <span class="gen-progress__sub" id="status-text">Submitting request…</span>
+                                        <strong id="gen-title">{{t 'generator.generating'}}</strong>
+                                        <span class="gen-progress__sub" id="status-text">{{t 'generator.submitting'}}</span>
                                     </div>
                                     <span class="gen-progress__pct" id="gen-pct">0%</span>
                                 </div>
@@ -266,10 +249,10 @@
                                     <div class="gen-progress__fill gen-progress__fill--indeterminate" id="gen-fill"></div>
                                 </div>
                                 <ol class="gen-steps" id="gen-steps">
-                                    <li data-step="queued"><span class="dot"></span>Queued</li>
-                                    <li data-step="generating"><span class="dot"></span>Generating</li>
-                                    <li data-step="rendering"><span class="dot"></span>Rendering</li>
-                                    <li data-step="done"><span class="dot"></span>Done</li>
+                                    <li data-step="queued"><span class="dot"></span>{{t 'generator.queued'}}</li>
+                                    <li data-step="generating"><span class="dot"></span>{{t 'generator.generatingShort'}}</li>
+                                    <li data-step="rendering"><span class="dot"></span>{{t 'generator.rendering'}}</li>
+                                    <li data-step="done"><span class="dot"></span>{{t 'generator.done'}}</li>
                                 </ol>
                                 <div id="gen-extra" class="gen-progress__link" style="display:none;"></div>
                             </div>

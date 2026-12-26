@@ -7,8 +7,7 @@
             </div>
             <div class="col-md-4 text-md-end">
                 <a href="/diagrams/my-diagrams" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left me-2"></i>Back to My Diagrams
-                </a>
+                    <i class="bi bi-arrow-left me-2"></i>{{t 'view.backToMine'}}</a>
             </div>
         </div>
 
@@ -19,23 +18,19 @@
                 <div class="btn-group" role="group">
                     {{#if diagram.imageData}}
                     <button class="btn btn-primary" onclick="downloadPNG()">
-                        <i class="bi bi-download me-2"></i>Download PNG
-                    </button>
+                        <i class="bi bi-download me-2"></i>{{t 'view.downloadPng'}}</button>
                     <button class="btn btn-outline-primary" onclick="convertToSVG()">
-                        <i class="bi bi-download me-2"></i>Download SVG
-                    </button>
+                        <i class="bi bi-download me-2"></i>{{t 'view.downloadSvg'}}</button>
                     {{/if}}
                     
                     {{!-- Draw.io buttons - Show if drawioXml exists --}}
                     {{#if diagram.drawioXml}}
                         <button class="btn btn-success" onclick="openInDrawio()" 
                                 title="Open directly in Draw.io - no download needed!">
-                            <i class="bi bi-box-arrow-up-right me-2"></i>Open in Draw.io
-                        </button>
+                            <i class="bi bi-box-arrow-up-right me-2"></i>{{t 'view.openDrawio'}}</button>
                         <button class="btn btn-outline-success" onclick="downloadDrawIOFile()"
                                 title="Download .drawio file to save locally">
-                            <i class="bi bi-download me-2"></i>Download .drawio
-                        </button>
+                            <i class="bi bi-download me-2"></i>{{t 'view.downloadDrawio'}}</button>
                     {{else}}
                         <!-- DEBUG: Show why buttons aren't appearing -->
                         <button class="btn btn-secondary" disabled>
@@ -70,46 +65,41 @@
                             <ul class="nav nav-tabs mb-3" id="view-tabs">
                               <li class="nav-item">
                                 <button class="nav-link active" data-pane="pane-interactive" type="button">
-                                  <i class="bi bi-arrows-move me-1"></i>Interactive
-                                </button>
+                                  <i class="bi bi-arrows-move me-1"></i>{{t 'view.interactive'}}</button>
                               </li>
                               <li class="nav-item">
                                 <button class="nav-link" data-pane="pane-assistant" type="button">
-                                  <i class="bi bi-chat-dots me-1"></i>Change it
-                                </button>
+                                  <i class="bi bi-chat-dots me-1"></i>{{t 'view.changeIt'}}</button>
                               </li>
                               <li class="nav-item">
                                 <button class="nav-link" data-pane="pane-image" type="button">
-                                  <i class="bi bi-image me-1"></i>Image
-                                </button>
+                                  <i class="bi bi-image me-1"></i>{{t 'view.image'}}</button>
                               </li>
                             </ul>
                             <div id="pane-interactive">
                               <div class="figure-shell">
                                 <div class="figure-toolbar">
-                                  <button class="btn-ag btn-ag-sm" type="button" id="z-in">Zoom in</button>
-                                  <button class="btn-ag btn-ag-sm" type="button" id="z-out">Zoom out</button>
-                                  <button class="btn-ag btn-ag-sm" type="button" id="z-reset">Reset layout</button>
+                                  <button class="btn-ag btn-ag-sm" type="button" id="z-in">{{t 'view.zoomIn'}}</button>
+                                  <button class="btn-ag btn-ag-sm" type="button" id="z-out">{{t 'view.zoomOut'}}</button>
+                                  <button class="btn-ag btn-ag-sm" type="button" id="z-reset">{{t 'view.resetLayout'}}</button>
                                   <button class="btn-ag btn-ag-sm" type="button" id="add-artifact" hidden>
-                                    <i class="bi bi-plus-square"></i> Add artifact
-                                  </button>
+                                    <i class="bi bi-plus-square"></i>{{t 'view.addArtifact'}}</button>
                                   <div class="csd-engine" role="group" aria-label="Diagram renderer">
-                                    <span class="csd-engine__label">Renderer</span>
+                                    <span class="csd-engine__label">{{t 'view.renderer'}}</span>
                                     <button class="csd-engine__btn is-active" type="button"
                                             data-engine="d3" aria-pressed="true"
-                                            title="Straight edges, free dragging, the layout exactly as generated. Lighter.">D3</button>
+                                            title="{{t 'view.d3Hint'}}">D3</button>
                                     <button class="csd-engine__btn" type="button"
                                             data-engine="joint" aria-pressed="false"
-                                            title="Edges route around the boxes, clusters move their contents, links can be bent and artifacts added.">JointJS</button>
+                                            title="{{t 'view.jointHint'}}">JointJS</button>
                                   </div>
                                   <a class="btn-ag btn-ag-sm ms-auto" href="/reports">
-                                    <i class="bi bi-file-earmark-text"></i> Build a report
-                                  </a>
+                                    <i class="bi bi-file-earmark-text"></i>{{t 'view.buildReport'}}</a>
                                 </div>
                                 <div class="figure-grid">
                                   <div id="diagram-canvas"></div>
                                   <aside class="figure-legend">
-                                    <h3>Legend</h3>
+                                    <h3>{{t 'view.legend'}}</h3>
                                     <div id="legend"></div>
                                   </aside>
                                 </div>
@@ -134,7 +124,7 @@
                         <div class="alert alert-warning">
                             <div class="d-flex align-items-center">
                                 <div class="spinner-border spinner-border-sm me-3"></div>
-                                <div>This diagram is still being generated. Please refresh the page in a moment.</div>
+                                <div>{{t 'view.stillGenerating'}}</div>
                             </div>
                         </div>
                         {{else}}
@@ -149,38 +139,38 @@
             <div class="col-lg-3">
                 <div class="card">
                     <div class="card-body">
-                        <h5>Details</h5>
+                        <h5>{{t 'view.details'}}</h5>
                         <hr>
-                        <p><strong>Type:</strong> {{diagram.diagramType}}</p>
+                        <p><strong>{{t 'view.typeLabel'}}</strong> {{diagram.diagramType}}</p>
                         {{#if diagram.diagramFormat}}
-                        <p><strong>Format:</strong> 
+                        <p><strong>{{t 'view.formatLabel'}}</strong> 
                             {{#if (eq diagram.diagramFormat 'graphviz')}}
-                            <span class="badge bg-primary">Cloud Architecture</span>
+                            <span class="badge bg-primary">{{t 'view.cloudArch'}}</span>
                             {{else if (eq diagram.diagramFormat 'graphviz-dot')}}
-                            <span class="badge bg-success">Traditional Diagram</span>
+                            <span class="badge bg-success">{{t 'view.traditional'}}</span>
                             {{else if (eq diagram.diagramFormat 'drawio-native')}}
-                            <span class="badge bg-info">Draw.io Native</span>
+                            <span class="badge bg-info">{{t 'view.drawioNative'}}</span>
                             {{else}}
                             {{diagram.diagramFormat}}
                             {{/if}}
                         </p>
                         {{/if}}
-                        <p><strong>Style:</strong> {{diagram.style}}</p>
-                        <p><strong>Quality:</strong> {{diagram.quality}}</p>
-                        <p><strong>Status:</strong> 
+                        <p><strong>{{t 'view.styleLabel'}}</strong> {{diagram.style}}</p>
+                        <p><strong>{{t 'view.qualityLabel'}}</strong> {{diagram.quality}}</p>
+                        <p><strong>{{t 'view.statusLabel'}}</strong> 
                             {{#if (eq diagram.status 'completed')}}
-                            <span class="badge bg-success">Completed</span>
+                            <span class="badge bg-success">{{t 'view.completed'}}</span>
                             {{else if (eq diagram.status 'generating')}}
-                            <span class="badge bg-warning">Generating</span>
+                            <span class="badge bg-warning">{{t 'view.generating'}}</span>
                             {{else}}
-                            <span class="badge bg-danger">Failed</span>
+                            <span class="badge bg-danger">{{t 'view.failed'}}</span>
                             {{/if}}
                         </p>
-                        <p><strong>Created:</strong> {{formatDate diagram.createdAt}}</p>
+                        <p><strong>{{t 'view.createdLabel'}}</strong> {{formatDate diagram.createdAt}}</p>
                         
                         {{!-- Draw.io Export Status --}}
                         <div class="mt-3 p-2 rounded" style="background-color: var(--ag-surface-2);">
-                            <small class="text-muted d-block mb-1"><strong>Export Options:</strong></small>
+                            <small class="text-muted d-block mb-1"><strong>{{t 'view.exportOptions'}}</strong></small>
                             <small>
                                 {{#if diagram.drawioXml}}
                                 <i class="bi bi-check-circle text-success me-1"></i>Draw.io: Available
@@ -192,12 +182,10 @@
                         
                         {{#if diagram.favorite}}
                         <button class="btn btn-sm btn-outline-warning w-100 mt-3" onclick="toggleFavorite()">
-                            <i class="bi bi-star-fill me-2"></i>Unfavorite
-                        </button>
+                            <i class="bi bi-star-fill me-2"></i>{{t 'view.unfavorite'}}</button>
                         {{else}}
                         <button class="btn btn-sm btn-outline-warning w-100 mt-3" onclick="toggleFavorite()">
-                            <i class="bi bi-star me-2"></i>Favorite
-                        </button>
+                            <i class="bi bi-star me-2"></i>{{t 'view.favorite'}}</button>
                         {{/if}}
                     </div>
                 </div>

@@ -2,12 +2,12 @@
     <div class="container">
         <div class="text-center">
             <i class="bi bi-exclamation-triangle" style="font-size: 5rem; color: var(--accent-color);"></i>
-            <h1 class="mt-4">Oops! Something went wrong</h1>
-            <p class="text-muted">We're sorry, but an error occurred.</p>
+            <h1 class="mt-4">{{t 'errors.oops'}}</h1>
+            <p class="text-muted">{{t 'errors.sorry'}}</p>
             
             {{#if error}}
             <div class="alert alert-danger mt-4" style="max-width: 600px; margin: 0 auto;">
-                <strong>Error:</strong> {{error.message}}
+                <strong>{{t 'errors.errorLabel'}}</strong> {{error.message}}
             </div>
             {{/if}}
             

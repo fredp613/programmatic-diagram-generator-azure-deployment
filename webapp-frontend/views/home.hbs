@@ -7,29 +7,21 @@
 <section class="ag-hero">
   <div class="ag-wrap">
     <span class="ag-badge">
-      <i class="bi bi-stars"></i> Plain words in, architecture out
-    </span>
+      <i class="bi bi-stars"></i>{{t 'home.heroEyebrow'}}</span>
 
-    <h1 class="ag-display-1 ag-display-1--wide">
-      Describe the architecture. Get the diagram and the document.
-    </h1>
+    <h1 class="ag-display-1 ag-display-1--wide">{{t 'home.heroTitle'}}</h1>
 
-    <p class="ag-lede">
-      Write what the system does in a sentence. You get a rendered diagram with
-      real provider icons, an interactive version your readers can move around,
-      and a report that explains every component — editable, and exportable to
-      HTML, Word or PDF.
-    </p>
+    <p class="ag-lede">{{t 'home.heroLede'}}</p>
 
     <div class="ag-btns">
-      <a href="/auth/register" class="ag-btn ag-btn--primary ag-btn--lg">Start free</a>
-      <a href="/examples" class="ag-btn ag-btn--ghost ag-btn--lg">See what it makes</a>
+      <a href="/auth/register" class="ag-btn ag-btn--primary ag-btn--lg">{{t 'home.navStart'}}</a>
+      <a href="/examples" class="ag-btn ag-btn--ghost ag-btn--lg">{{t 'home.heroSee'}}</a>
     </div>
 
     <p class="ag-hero__meta">
-      <span><i class="bi bi-check2"></i> No card for the free tier</span>
-      <span><i class="bi bi-check2"></i> 23 diagram styles</span>
-      <span><i class="bi bi-check2"></i> Export to HTML, Word and PDF</span>
+      <span><i class="bi bi-check2"></i>{{t 'home.noCard'}}</span>
+      <span><i class="bi bi-check2"></i>{{t 'home.styleCount'}}</span>
+      <span><i class="bi bi-check2"></i>{{t 'home.exportTo'}}</span>
     </p>
   </div>
 </section>
@@ -37,38 +29,31 @@
 <section class="ag-band ag-band--white" id="features">
   <div class="ag-wrap">
     <div class="ag-sec-head">
-      <span class="ag-eyebrow">What it does</span>
-      <h2 class="ag-h2">Four steps, and you never open a drawing tool.</h2>
-      <p class="ag-lede">
-        Each step is something you can redo on its own: regenerate the diagram,
-        rewrite a paragraph, swap the data behind a chart.
-      </p>
+      <span class="ag-eyebrow">{{t 'home.eyebrowWhat'}}</span>
+      <h2 class="ag-h2">{{t 'home.stepsTitle'}}</h2>
+      <p class="ag-lede">{{t 'home.stepsLede'}}</p>
     </div>
 
     <div class="ag-grid ag-grid--4">
       <article class="ag-card">
         <div class="ag-card__icon"><i class="bi bi-chat-left-text"></i></div>
-        <h3 class="ag-h3">Say what you want</h3>
-        <p>Describe the system in plain English, or let the assistant pick the
-           style, theme and detail level for you.</p>
+        <h3 class="ag-h3">{{t 'home.s1'}}</h3>
+        <p>{{t 'home.s1b'}}</p>
       </article>
       <article class="ag-card">
         <div class="ag-card__icon"><i class="bi bi-diagram-3"></i></div>
-        <h3 class="ag-h3">Get a real diagram</h3>
-        <p>Rendered with the provider's own icons — AWS, Azure, GCP, Kubernetes,
-           on-prem and more — not generic boxes.</p>
+        <h3 class="ag-h3">{{t 'home.s2'}}</h3>
+        <p>{{t 'home.s2b'}}</p>
       </article>
       <article class="ag-card">
         <div class="ag-card__icon"><i class="bi bi-arrows-move"></i></div>
-        <h3 class="ag-h3">Move it around</h3>
-        <p>An interactive version with a legend, drag, zoom and search. Your
-           readers explore it rather than squint at a picture.</p>
+        <h3 class="ag-h3">{{t 'home.s3'}}</h3>
+        <p>{{t 'home.s3b'}}</p>
       </article>
       <article class="ag-card">
         <div class="ag-card__icon"><i class="bi bi-file-earmark-richtext"></i></div>
-        <h3 class="ag-h3">Hand over a document</h3>
-        <p>A report that explains every component and flow, with a title page and
-           contents. Edit the words, then export.</p>
+        <h3 class="ag-h3">{{t 'home.s4'}}</h3>
+        <p>{{t 'home.s4b'}}</p>
       </article>
     </div>
   </div>
@@ -77,42 +62,35 @@
 <section class="ag-band ag-band--grey">
   <div class="ag-wrap">
     <div class="ag-sec-head">
-      <span class="ag-eyebrow">Reports</span>
-      <h2 class="ag-h2">Ten report types out of the box, or build your own.</h2>
-      <p class="ag-lede">
-        Pick a build book, a system design guide or an org-chart report and the
-        words are drafted for you. Or assemble one block by block.
-      </p>
+      <span class="ag-eyebrow">{{t 'home.eyebrowReports'}}</span>
+      <h2 class="ag-h2">{{t 'home.reportsTitle'}}</h2>
+      <p class="ag-lede">{{t 'home.reportsLede'}}</p>
     </div>
 
     <div class="ag-grid ag-grid--2">
       <article class="ag-card">
-        <span class="ag-pill ag-pill--quiet">Out of the box</span>
-        <h3 class="ag-h3" style="margin-top:14px">Written for you</h3>
-        <p>Choose the type and the report arrives complete: an overview, every
-           artifact explained, the flows between them, the risks, and a
-           conclusion. Every paragraph stays editable.</p>
+        <span class="ag-pill ag-pill--quiet">{{t 'home.outOfBox'}}</span>
+        <h3 class="ag-h3" style="margin-top:14px">{{t 'home.writtenForYou'}}</h3>
+        <p>{{t 'home.writtenBody'}}</p>
         <ul class="ag-rules" style="margin-top:16px">
-          <li class="ag-rule">Build book</li>
-          <li class="ag-rule">System design guide</li>
-          <li class="ag-rule">Architecture decision record</li>
-          <li class="ag-rule">Org chart report</li>
+          <li class="ag-rule">{{t 'home.buildBook'}}</li>
+          <li class="ag-rule">{{t 'home.sysDesign'}}</li>
+          <li class="ag-rule">{{t 'home.adr'}}</li>
+          <li class="ag-rule">{{t 'home.orgReport'}}</li>
         </ul>
       </article>
 
       <article class="ag-card">
-        <span class="ag-pill ag-pill--quiet">Build your own</span>
-        <h3 class="ag-h3" style="margin-top:14px">Block by block</h3>
-        <p>Drag title pages, headings, text, callouts, diagrams, charts, tables
-           and images into the order you want, with a live preview of the file
-           you will download.</p>
+        <span class="ag-pill ag-pill--quiet">{{t 'home.buildOwn'}}</span>
+        <h3 class="ag-h3" style="margin-top:14px">{{t 'home.blockByBlock'}}</h3>
+        <p>{{t 'home.buildOwnBody'}}</p>
         <ul class="ag-rules" style="margin-top:16px">
-          <li class="ag-rule"><strong>Bring your own data</strong>
-            <span>Import a CSV or spreadsheet and chart it</span></li>
-          <li class="ag-rule"><strong>Ask for suggestions</strong>
-            <span>The assistant proposes; you accept or decline</span></li>
-          <li class="ag-rule"><strong>Export anywhere</strong>
-            <span>Self-contained HTML, Word, or print to PDF</span></li>
+          <li class="ag-rule"><strong>{{t 'home.bringData'}}</strong>
+            <span>{{t 'home.bringDataBody'}}</span></li>
+          <li class="ag-rule"><strong>{{t 'home.askSuggestions'}}</strong>
+            <span>{{t 'home.assistantProposes'}}</span></li>
+          <li class="ag-rule"><strong>{{t 'home.exportAnywhere'}}</strong>
+            <span>{{t 'home.exportBody'}}</span></li>
         </ul>
       </article>
     </div>
@@ -122,12 +100,9 @@
 <section class="ag-band ag-band--white">
   <div class="ag-wrap">
     <div class="ag-sec-head">
-      <span class="ag-eyebrow">Coverage</span>
-      <h2 class="ag-h2">The icon sets your architecture actually uses.</h2>
-      <p class="ag-lede">
-        Twenty-three styles, each with the provider's own symbols, so a diagram
-        reads as the thing it describes.
-      </p>
+      <span class="ag-eyebrow">{{t 'home.eyebrowCoverage'}}</span>
+      <h2 class="ag-h2">{{t 'home.iconsTitle'}}</h2>
+      <p class="ag-lede">{{t 'home.iconsLede'}}</p>
     </div>
 
     <div class="ag-grid ag-grid--4">
@@ -135,59 +110,51 @@
       <article class="ag-card ag-card--flat">
         <i class="bi bi-microsoft" style="font-size:1.6rem;color:#0078d4"></i>
         <h3 class="ag-h3" style="margin-top:12px">Azure</h3>
-        <p>AKS, Functions, SQL, Storage, Entra ID</p>
+        <p>{{t 'home.azureList'}}</p>
       </article>
       <article class="ag-card ag-card--flat">
         <i class="bi bi-amazon" style="font-size:1.6rem;color:#ff9900"></i>
         <h3 class="ag-h3" style="margin-top:12px">AWS</h3>
-        <p>Lambda, ECS, RDS, S3, API Gateway</p>
+        <p>{{t 'home.awsList'}}</p>
       </article>
       <article class="ag-card ag-card--flat">
         <i class="bi bi-google" style="font-size:1.6rem;color:#4285f4"></i>
-        <h3 class="ag-h3" style="margin-top:12px">Google Cloud</h3>
-        <p>Cloud Run, GKE, BigQuery, Pub/Sub</p>
+        <h3 class="ag-h3" style="margin-top:12px">{{t 'home.googleCloud'}}</h3>
+        <p>{{t 'home.gcpList'}}</p>
       </article>
       <article class="ag-card ag-card--flat">
         <i class="bi bi-diagram-3" style="font-size:1.6rem;color:#326ce5"></i>
         <h3 class="ag-h3" style="margin-top:12px">Kubernetes</h3>
-        <p>Deployments, Services, Ingress</p>
+        <p>{{t 'home.k8sList'}}</p>
       </article>
     </div>
 
-    <p class="ag-fine" style="margin-top:18px">
-      Also on-premise, Elastic, Firebase, IBM Cloud, Oracle Cloud, DigitalOcean,
-      Alibaba Cloud, SaaS logos, flowcharts, state machines, sequence diagrams,
-      network diagrams, mind maps, ERDs and org charts.
-    </p>
+    <p class="ag-fine" style="margin-top:18px">{{t 'home.iconsAlso'}}</p>
   </div>
 </section>
 
 <section class="ag-band ag-band--grey">
   <div class="ag-wrap">
     <div class="ag-sec-head">
-      <span class="ag-eyebrow">How it is built</span>
-      <h2 class="ag-h2">Nothing is drawn by hand, and nothing is faked.</h2>
+      <span class="ag-eyebrow">{{t 'home.howBuilt'}}</span>
+      <h2 class="ag-h2">{{t 'home.howTitle'}}</h2>
     </div>
 
     <div class="ag-grid ag-grid--3">
       <article class="ag-card">
-        <span class="ag-pill">Step 1</span>
-        <h3 class="ag-h3" style="margin-top:14px">The model writes code</h3>
-        <p>Your description goes to Azure AI Foundry, which returns diagram code
-           — not an image. That is why the result can be re-rendered, exported
-           and edited.</p>
+        <span class="ag-pill">{{t 'home.step'}} 1</span>
+        <h3 class="ag-h3" style="margin-top:14px">{{t 'home.h1'}}</h3>
+        <p>{{t 'home.h1b'}}</p>
       </article>
       <article class="ag-card">
-        <span class="ag-pill">Step 2</span>
-        <h3 class="ag-h3" style="margin-top:14px">Graphviz lays it out</h3>
-        <p>The code is rendered by the <code>diagrams</code> library and Graphviz,
-           which also hands back the computed positions of every node.</p>
+        <span class="ag-pill">{{t 'home.step'}} 2</span>
+        <h3 class="ag-h3" style="margin-top:14px">{{t 'home.graphvizLays'}}</h3>
+        <p>{{t 'home.renderedBy'}} <code>diagrams</code> {{t 'home.renderedBy2'}}</p>
       </article>
       <article class="ag-card">
-        <span class="ag-pill">Step 3</span>
-        <h3 class="ag-h3" style="margin-top:14px">You get both</h3>
-        <p>A PNG for the slide deck, and the same layout as an interactive view
-           and a self-contained report that opens from a disk with no network.</p>
+        <span class="ag-pill">{{t 'home.step'}} 3</span>
+        <h3 class="ag-h3" style="margin-top:14px">{{t 'home.h2'}}</h3>
+        <p>{{t 'home.h2b'}}</p>
       </article>
     </div>
   </div>
@@ -198,15 +165,12 @@
     <div class="ag-card" style="display:flex;flex-wrap:wrap;gap:20px;
                                 align-items:center;justify-content:space-between;padding:30px">
       <div>
-        <h2 class="ag-h2" style="margin-bottom:6px">Try it on something real.</h2>
-        <p class="ag-body" style="margin:0">
-          The free tier needs no card. Describe a system you already run and see
-          what comes back.
-        </p>
+        <h2 class="ag-h2" style="margin-bottom:6px">{{t 'home.tryReal'}}</h2>
+        <p class="ag-body" style="margin:0">{{t 'home.ctaLede'}}</p>
       </div>
       <div class="ag-btns" style="margin:0">
-        <a href="/auth/register" class="ag-btn ag-btn--primary ag-btn--lg">Start free</a>
-        <a href="/pricing" class="ag-btn ag-btn--ghost ag-btn--lg">See pricing</a>
+        <a href="/auth/register" class="ag-btn ag-btn--primary ag-btn--lg">{{t 'home.navStart'}}</a>
+        <a href="/pricing" class="ag-btn ag-btn--ghost ag-btn--lg">{{t 'home.seePricing'}}</a>
       </div>
     </div>
   </div>

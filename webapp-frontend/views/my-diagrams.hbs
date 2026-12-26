@@ -3,16 +3,14 @@
       <div class="ag-wrap">
         <span class="ag-eyebrow">{{t 'diagrams.eyebrowReal'}}</span>
         <h1>{{t 'diagrams.titleReal'}}</h1>
-        <p>Everything you have generated. Open one to see it move, or turn it
-           into a report.</p>
+        <p>{{t 'diagrams.lede'}}</p>
       </div>
     </div>
     <div class="container">
         <div class="row mb-4">
             <div class="col-12 text-md-end">
                 <a href="/diagrams/generator" class="btn btn-primary-hero">
-                    <i class="bi bi-plus-circle me-2"></i>New Diagram
-                </a>
+                    <i class="bi bi-plus-circle me-2"></i>{{t 'diagrams.newDiagram'}}</a>
             </div>
         </div>
 
@@ -22,8 +20,8 @@
             <div class="col-md-4">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title">{{this.title}}</h5>
-                        <p class="card-text text-muted">{{truncate this.prompt 100}}</p>
+                        <h5 class="card-title" data-user-content>{{this.title}}</h5>
+                        <p class="card-text text-muted" data-user-content>{{truncate this.prompt 100}}</p>
                         <div class="mb-3">
                             <span class="badge bg-primary">{{this.diagramType}}</span>
                             <span class="badge bg-secondary">{{this.quality}}</span>
@@ -74,8 +72,7 @@
             <h3 class="mt-4">{{t 'diagrams.emptyTitle'}}</h3>
             <p class="text-muted">{{t 'diagrams.emptyLede'}}</p>
             <a href="/diagrams/generator" class="btn btn-primary-hero mt-3">
-                <i class="bi bi-plus-circle me-2"></i>Generate Diagram
-            </a>
+                <i class="bi bi-plus-circle me-2"></i>{{t 'diagrams.generateDiagram'}}</a>
         </div>
         {{/if}}
     </div>

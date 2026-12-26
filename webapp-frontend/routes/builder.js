@@ -181,8 +181,12 @@ router.get('/', ensureAuthenticated, async (req, res) => {
     .sort({ updatedAt: -1 });
   const datasets = await Dataset.find({ user: req.user._id }).sort({ createdAt: -1 });
   res.render('builder-list', {
-    title: 'Report builder',
+    title: `${req.t('builder.title')} - ${req.t('nav.brand')}`,
     layout: 'main',
+    // The page's own script needs the one string it shows on a validation
+    // failure. An island, not {{t}} in the script: Handlebars escapes the
+    // apostrophe French puts in nearly every phrase.
+    builderStrings: { needName: req.t('builder.needName') },
     user: req.user,
     reports: reports.map(r => ({
       id: r._id, title: r.title,
@@ -225,7 +229,7 @@ router.post('/', ensureAuthenticated, async (req, res) => {
 
 router.get('/:id', ensureAuthenticated, async (req, res) => {
   const report = await loadOwned(req);
-  if (!report) return res.status(404).render('error', { title: 'Not found', layout: 'main',
+  if (!report) return res.status(404).render('error', { title: req.t('errors.notFoundTitle'), layout: 'main',
     message: 'That report does not exist.' });
 
   const blocks = parseJson(report.content, { blocks: [] }).blocks || [];

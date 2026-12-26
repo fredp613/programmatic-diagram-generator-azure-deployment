@@ -1,12 +1,9 @@
 <section class="ag-band ag-band--grey">
     <div class="ag-wrap">
         <div class="ag-sec-head">
-            <span class="ag-eyebrow">Examples</span>
-            <h2 class="ag-h2">What comes back when you describe a system.</h2>
-            <p class="ag-lede">
-                Every one of these started as a sentence. Click a diagram to see
-                it at full size.
-            </p>
+            <span class="ag-eyebrow">{{t 'nav.examples'}}</span>
+            <h2 class="ag-h2">{{t 'examples.title'}}</h2>
+            <p class="ag-lede">{{t 'examples.lede'}}</p>
         </div>
         
         <div class="row g-4">
@@ -23,7 +20,7 @@
                     </div>
                     <div class="example-content">
                         <h4>Azure Landing Zone</h4>
-                        <p class="text-muted">Enterprise-grade Azure landing zone with hub-spoke topology, management groups, and comprehensive policy governance framework.</p>
+                        <p class="text-muted">{{t 'examples.azureBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #0078d4;">Azure</span>
                             <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Enterprise</span>
@@ -45,7 +42,7 @@
                     </div>
                     <div class="example-content">
                         <h4>AWS Serverless API</h4>
-                        <p class="text-muted">Modern serverless architecture with API Gateway, Lambda functions, DynamoDB, and S3 for infinitely scalable applications.</p>
+                        <p class="text-muted">{{t 'examples.awsBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #ff9900;">AWS</span>
                             <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Serverless</span>
@@ -67,7 +64,7 @@
                     </div>
                     <div class="example-content">
                         <h4>Modern SaaS Stack</h4>
-                        <p class="text-muted">Microservices with real brand logos: Slack notifications, Auth0 authentication, Datadog monitoring, and Snowflake data warehouse.</p>
+                        <p class="text-muted">{{t 'examples.saasBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #611f69;">SaaS</span>
                             <span class="badge-cloud" style="--chip-dot: var(--accent-color);">Modern</span>
@@ -89,7 +86,7 @@
                     </div>
                     <div class="example-content">
                         <h4>Kubernetes Production Cluster</h4>
-                        <p class="text-muted">Production-ready K8s setup with ingress controller, microservices, StatefulSets, persistent volumes, and complete config management.</p>
+                        <p class="text-muted">{{t 'examples.k8sBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #326ce5;">Kubernetes</span>
                             <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">DevOps</span>
@@ -111,7 +108,7 @@
                     </div>
                     <div class="example-content">
                         <h4>GCP Data Pipeline</h4>
-                        <p class="text-muted">Real-time data pipeline with Cloud Pub/Sub, Dataflow streaming, BigQuery analytics, and Cloud Storage for petabyte-scale workloads.</p>
+                        <p class="text-muted">{{t 'examples.gcpBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #ea4335;">GCP</span>
                             <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Data</span>
@@ -133,7 +130,7 @@
                     </div>
                     <div class="example-content">
                         <h4>Firebase Mobile App</h4>
-                        <p class="text-muted">Complete mobile backend with Firebase Authentication, Firestore real-time database, Cloud Functions, Storage, and Analytics tracking.</p>
+                        <p class="text-muted">{{t 'examples.firebaseBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #ffca28;">Firebase</span>
                             <span class="badge-cloud" style="--chip-dot: var(--accent-color);">Mobile</span>
@@ -147,7 +144,7 @@
                 <div class="example-card">
                     <div class="example-image-wrapper collapsed" onclick="toggleImage(this)">
                         <div class="example-plate">
-                            <img src="/images/examples/elastic-stack.png" alt="Elastic Stack" class="example-image">
+                            <img src="/images/examples/elastic-stack.png" alt="{{t 'generator.lElastic'}}" class="example-image">
                         </div>
                         <div class="expand-button">
                             <i class="bi bi-chevron-down"></i>
@@ -155,7 +152,7 @@
                     </div>
                     <div class="example-content">
                         <h4>Elastic Observability Stack</h4>
-                        <p class="text-muted">Full Elasticsearch cluster with Kibana dashboards, Logstash data pipelines, APM for application monitoring, and alerting system.</p>
+                        <p class="text-muted">{{t 'examples.elasticBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #005571;">Elastic</span>
                             <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Observability</span>
@@ -177,7 +174,7 @@
                     </div>
                     <div class="example-content">
                         <h4>IBM Cloud Enterprise</h4>
-                        <p class="text-muted">Enterprise IBM Cloud architecture with VPC networking, bare metal servers, DB2 database, Object Storage, and KeyProtect security.</p>
+                        <p class="text-muted">{{t 'examples.ibmBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #0062ff;">IBM Cloud</span>
                             <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Enterprise</span>
@@ -199,7 +196,7 @@
                     </div>
                     <div class="example-content">
                         <h4>Hybrid Cloud Network</h4>
-                        <p class="text-muted">Multi-cloud network architecture with ExpressRoute, VPN connections, and seamless integration between Azure, AWS, and on-premises infrastructure.</p>
+                        <p class="text-muted">{{t 'examples.hybridBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #5e5e5e;">Hybrid</span>
                             <span class="badge-cloud" style="--chip-dot: var(--secondary-color);">Network</span>
@@ -221,7 +218,7 @@
                     </div>
                     <div class="example-content">
                         <h4>Digital Ocean Startup Stack</h4>
-                        <p class="text-muted">Developer-friendly Digital Ocean setup with Kubernetes cluster, managed PostgreSQL database, load balancer, and Spaces object storage.</p>
+                        <p class="text-muted">{{t 'examples.doBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #0080ff;">Digital Ocean</span>
                             <span class="badge-cloud" style="--chip-dot: var(--accent-color);">Startup</span>
@@ -243,7 +240,7 @@
                     </div>
                     <div class="example-content">
                         <h4>Zero Trust Architecture</h4>
-                        <p class="text-muted">Modern zero-trust security model with identity-based access control, micro-segmentation, continuous verification, and encrypted data zones.</p>
+                        <p class="text-muted">{{t 'examples.ztBody'}}</p>
                         <div class="mt-3">
                             <span class="badge-cloud" style="--chip-dot: #000000;">Security</span>
                             <span class="badge-cloud" style="--chip-dot: var(--accent-color);">ZeroTrust</span>
@@ -255,13 +252,9 @@
         
         <div class="ag-card mt-5" style="display:flex;flex-wrap:wrap;gap:18px;
                     align-items:center;justify-content:space-between;padding:26px">
-            <p class="ag-body" style="margin:0">
-                Twenty-three diagram styles, every major cloud provider's own
-                icons, and fifty-odd SaaS logos. Each of these was one sentence.
-            </p>
+            <p class="ag-body" style="margin:0">{{t 'examples.footer'}}</p>
             <a href="/auth/register" class="btn btn-primary-hero" style="padding: 0.75rem 3rem; font-size: 1.1rem;">
-                <i class="bi bi-magic me-2"></i>Start Creating Diagrams
-            </a>
+                <i class="bi bi-magic me-2"></i>{{t 'examples.startCreating'}}</a>
         </div>
     </div>
 </section>

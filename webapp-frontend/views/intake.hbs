@@ -3,10 +3,7 @@
     <div class="ag-wrap">
       <span class="ag-eyebrow">{{t 'intake.eyebrow'}}</span>
       <h1>{{t 'intake.title'}}</h1>
-      <p>Give it an SDD — a link, a file, or pasted text — and it proposes a whole
-         project: the diagrams worth drawing and the reports worth writing. Nothing
-         is generated until you accept, so a proposal you dismiss costs one call,
-         not a render each.</p>
+      <p>{{t 'intake.lede'}}</p>
     </div>
   </div>
 
@@ -23,20 +20,14 @@
         <label class="sdd-label" for="sdd-url">{{t 'intake.urlLabel'}}</label>
         <input type="url" id="sdd-url" class="form-control" spellcheck="false"
                placeholder="https://exemple.com/conception/sdd.html">
-        <p class="ag-fine sdd-hint">
-          Fetched by the server over http or https. Private, loopback and
-          link-local addresses are refused, on every redirect.
-        </p>
+        <p class="ag-fine sdd-hint">{{t 'intake.urlHint'}}</p>
       </div>
 
       <div class="sdd-pane" data-pane="file" hidden>
         <label class="sdd-label" for="sdd-file">{{t 'intake.fileLabel'}}</label>
         <input type="file" id="sdd-file" class="form-control"
                accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm">
-        <p class="ag-fine sdd-hint">
-          PDF, Word, Markdown, plain text or HTML, up to 12&nbsp;MB. A scanned PDF
-          with no text layer cannot be read.
-        </p>
+        <p class="ag-fine sdd-hint">{{t 'intake.fileHint'}}</p>
       </div>
 
       <div class="sdd-pane" data-pane="paste" hidden>
@@ -67,10 +58,7 @@
       <div class="ag-card sdd-reports" id="sdd-reports-card" style="padding: 22px">
         <h3 class="ag-h3" style="margin-top:0">{{t 'intake.reportsHeading'}}</h3>
         <ul class="sdd-report-list" id="sdd-reports"></ul>
-        <p class="ag-fine" style="margin:10px 0 0">
-          Written from the project once its diagrams have finished, so they
-          describe real drawings rather than ones still rendering.
-        </p>
+        <p class="ag-fine" style="margin:10px 0 0">{{t 'intake.reportsNote'}}</p>
       </div>
 
       <div class="ag-card sdd-decide" style="padding: 22px; margin-top: 18px">

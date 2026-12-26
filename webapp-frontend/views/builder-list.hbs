@@ -1,73 +1,107 @@
 <div class="rp-page">
   <header class="rp-head">
     <div>
-      <h1>Report builder</h1>
-      <p>Build a document out of title pages, text, diagrams, charts and tables
-         — or describe what you want and let the assistant lay it out.</p>
+      <span class="ag-eyebrow">{{t 'nav.reports'}}</span>
+      <h1>{{t 'builder.title'}}</h1>
+      <p class="rp-sub">{{t 'builder.lede'}}</p>
     </div>
-    <button class="btn btn-primary" id="bl-new" type="button">
-      <i class="bi bi-plus-lg"></i> New report
-    </button>
+    <div class="rp-head-actions">
+      <button class="btn btn-primary" id="bl-new" type="button">
+        <i class="bi bi-plus-lg"></i> {{t 'builder.newReport'}}
+      </button>
+    </div>
   </header>
 
-  <section class="rp-card" id="bl-form" hidden>
-    <h2>New report</h2>
+  <section class="rp-card bl-form" id="bl-form" hidden>
+    <h2>{{t 'builder.newReport'}}</h2>
     <div class="rp-grid">
-      <label class="rp-f"><span>Name</span>
-        <input class="rp-input" id="bl-title" placeholder="Payments Platform build book"></label>
-      <label class="rp-f"><span>Eyebrow <em>(optional)</em></span>
-        <input class="rp-input" id="bl-eyebrow" placeholder="BUILD BOOK"></label>
+      <label class="rp-field">
+        <span>{{t 'builder.name'}}</span>
+        <input class="rp-text" id="bl-title" type="text"
+               placeholder="{{t 'builder.namePlaceholder'}}" autocomplete="off">
+      </label>
+      <label class="rp-field">
+        <span>{{t 'builder.eyebrow'}} <em class="rp-optional">{{t 'builder.optional'}}</em></span>
+        <input class="rp-text" id="bl-eyebrow" type="text"
+               placeholder="{{t 'builder.eyebrowPlaceholder'}}" autocomplete="off">
+      </label>
     </div>
-    <button class="btn btn-primary" id="bl-create" type="button">Create and open</button>
-    <span class="rp-err" id="bl-err"></span>
+    <div class="bl-actions">
+      <button class="btn btn-primary" id="bl-create" type="button">{{t 'builder.createOpen'}}</button>
+      <button class="btn btn-outline-secondary" id="bl-cancel" type="button">{{t 'common.cancel'}}</button>
+      <span class="rp-error" id="bl-err" role="alert"></span>
+    </div>
   </section>
 
   {{#if reports.length}}
   <section class="rp-list">
     {{#each reports}}
-    <a class="rp-item" href="/builder/{{this.id}}">
-      <div class="rp-item-main">
-        <strong>{{this.title}}</strong>
-        <span class="rp-item-sub">{{this.blocks}} blocks</span>
+    <a class="rp-card rp-row" href="/builder/{{this.id}}">
+      <div>
+        <h3 data-user-content>{{this.title}}</h3>
+        <p class="rp-row-sub">{{this.blocks}} {{t 'builder.blocks'}}</p>
       </div>
-      <span class="rp-item-meta">{{formatDate this.updatedAt}}</span>
+      <span class="rp-row-meta">{{formatDate this.updatedAt}}</span>
     </a>
     {{/each}}
   </section>
   {{else}}
-  <p class="rp-empty">No custom reports yet. Create one above.</p>
+  <section class="rp-card rp-empty">
+    <i class="bi bi-file-earmark-richtext rp-empty-icon"></i>
+    <h3>{{t 'builder.emptyTitle'}}</h3>
+    <p>{{t 'builder.emptyBody'}}</p>
+    <button class="btn btn-primary" id="bl-new-2" type="button">
+      <i class="bi bi-plus-lg"></i> {{t 'builder.newReport'}}
+    </button>
+  </section>
   {{/if}}
 
   {{#if datasets.length}}
   <section class="rp-card">
-    <h2>Imported data</h2>
-    <p class="rp-hint">Available to any report you build. Import more from inside a report.</p>
-    <ul class="rp-ds-list">
+    <h2>{{t 'builder.importedData'}}</h2>
+    <p class="rp-note">{{t 'builder.importedBody'}}</p>
+    <ul class="bl-datasets">
       {{#each datasets}}
-      <li><strong>{{this.name}}</strong>
-        <span>{{this.rowCount}} rows &middot; {{this.columns}} columns &middot; {{this.source}}</span></li>
+      <li>
+        <strong data-user-content>{{this.name}}</strong>
+        <span>{{this.rowCount}} {{t 'builder.rows'}} &middot;
+              {{this.columns}} {{t 'builder.columns'}} &middot; {{this.source}}</span>
+      </li>
       {{/each}}
     </ul>
   </section>
   {{/if}}
 </div>
 
+<script type="application/json" id="builder-strings">{{{json builderStrings}}}</script>
 <script>
 (function () {
+  var S = (function () {
+    var n = document.getElementById('builder-strings');
+    try { return n ? JSON.parse(n.textContent) : {}; } catch (e) { return {}; }
+  })();
   var form = document.getElementById('bl-form');
+  var title = document.getElementById('bl-title');
+  var err = document.getElementById('bl-err');
+
+  function open() { form.hidden = false; title.focus(); }
+  function close() { form.hidden = true; err.textContent = ''; }
+
   document.getElementById('bl-new').onclick = function () {
-    form.hidden = !form.hidden;
-    if (!form.hidden) document.getElementById('bl-title').focus();
+    if (form.hidden) open(); else close();
   };
+  var second = document.getElementById('bl-new-2');
+  if (second) second.onclick = open;
+  document.getElementById('bl-cancel').onclick = close;
+
   document.getElementById('bl-create').onclick = function () {
-    var title = document.getElementById('bl-title').value.trim();
-    var err = document.getElementById('bl-err');
-    if (!title) { err.textContent = 'Give it a name first.'; return; }
+    var name = title.value.trim();
+    if (!name) { err.textContent = S.needName || 'Give it a name first.'; title.focus(); return; }
     err.textContent = '';
     fetch('/builder', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: title, eyebrow: document.getElementById('bl-eyebrow').value })
+      body: JSON.stringify({ title: name, eyebrow: document.getElementById('bl-eyebrow').value })
     })
       .then(function (r) { return r.json(); })
       .then(function (d) {
@@ -76,5 +110,13 @@
       })
       .catch(function (e) { err.textContent = e.message; });
   };
+
+  // Enter in either field creates the report, as the form has no submit.
+  [title, document.getElementById('bl-eyebrow')].forEach(function (el) {
+    el.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); document.getElementById('bl-create').click(); }
+      if (ev.key === 'Escape') close();
+    });
+  });
 })();
 </script>

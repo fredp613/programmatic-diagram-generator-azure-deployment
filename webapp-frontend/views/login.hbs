@@ -9,9 +9,7 @@
                         <div class="mb-4">
                             <span class="ag-eyebrow">{{t 'auth.signInTitle'}}</span>
                             <h1 class="ag-h2" style="margin-bottom:6px">{{t 'auth.signInLedeReal'}}</h1>
-                            <p class="ag-body" style="margin:0">
-                              Pick up where you left off.
-                            </p>
+                            <p class="ag-body" style="margin:0">{{t 'auth.signInLede'}}</p>
                         </div>
 
                         <form action="/auth/login" method="POST">
@@ -46,25 +44,18 @@
                                 </label>
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 btn-lg" style="background: var(--secondary-color); border: none; border-radius: 4px;">
-                                Sign In
-                            </button>
+                            <button type="submit" class="btn btn-primary w-100 btn-lg" style="background: var(--secondary-color); border: none; border-radius: 4px;">{{t 'auth.signInBtn'}}</button>
                         </form>
 
                         <hr class="my-4">
 
-                        <p class="ag-body mb-0" style="font-size:14px">
-                            Don't have an account? 
-                            <a href="/auth/register" style="color: var(--secondary-color); text-decoration: none; font-weight: 600;">
-                                Sign Up
-                            </a>
+                        <p class="ag-body mb-0" style="font-size:14px">{{t 'auth.noAccount'}}<a href="/auth/register" style="color: var(--secondary-color); text-decoration: none; font-weight: 600;">{{t 'auth.signUp'}}</a>
                         </p>
                 </div>
 
                 <p class="mt-4 ag-fine">
                     <a href="/" style="color: var(--text-color); text-decoration: none;">
-                        <i class="bi bi-arrow-left me-2"></i>Back to Home
-                    </a>
+                        <i class="bi bi-arrow-left me-2"></i>{{t 'auth.backHome'}}</a>
                 </p>
             </div>
         </div>

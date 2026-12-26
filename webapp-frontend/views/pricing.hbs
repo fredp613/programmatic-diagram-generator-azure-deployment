@@ -3,12 +3,8 @@
         <!-- Header -->
         <div class="ag-sec-head pricing-header">
             <span class="ag-eyebrow">{{t 'pricing.eyebrow'}}</span>
-            <h1 class="ag-h2">{{t 'pricing.lede'}}</h1>
-            <p class="ag-lede">
-                Your plan decides how many diagrams you can generate a day and
-                which exports you get. The free tier needs no card, and you can
-                change your mind later.
-            </p>
+            <h1 class="ag-h2">{{t 'pricing.title'}}</h1>
+            <p class="ag-lede">{{t 'pricing.lede'}}</p>
         </div>
 
         <!-- Billing Toggle -->
@@ -36,18 +32,18 @@
                     <span class="period">{{t 'pricing.perMonth'}}</span>
                 </div>
                 <ul class="features-list">
-                    <li><i class="bi bi-check-circle-fill"></i> 10 diagrams/day</li>
-                    <li><i class="bi bi-check-circle-fill"></i> All cloud providers</li>
-                    <li><i class="bi bi-check-circle-fill"></i> PNG & Draw.io export</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Standard quality</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Community support</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.d10'}}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.allProviders'}}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.pngDrawio'}}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.stdQuality'}}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.community'}}</li>
                 </ul>
                 <a href="/auth/register" class="btn-pricing btn-outline">{{t 'pricing.getStarted'}}</a>
             </div>
 
             <!-- Standard Tier (Most Popular) -->
             <div class="pricing-card featured">
-                <div class="popular-badge">Most Popular</div>
+                <div class="popular-badge">{{t 'common.mostPopular'}}</div>
                 <div class="pricing-card-header">
                     <h3>{{t 'pricing.standard'}}</h3>
                     <p class="card-subtitle">{{t 'pricing.standardFor'}}</p>
@@ -58,13 +54,13 @@
                     <span class="period">{{t 'pricing.perMonth'}}</span>
                 </div>
                 <ul class="features-list">
-                    <li><i class="bi bi-check-circle-fill"></i> 100 diagrams/day</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.d100'}}</li>
                     <li><i class="bi bi-check-circle-fill"></i> All cloud providers</li>
                     <li><i class="bi bi-check-circle-fill"></i> PNG & Draw.io export</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Enterprise quality</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Priority support</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.entQuality'}}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.priority'}}</li>
                     <li><i class="bi bi-check-circle-fill"></i> API access</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Custom templates</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.customTemplates'}}</li>
                 </ul>
                 <a href="/auth/register" class="btn-pricing btn-primary">{{t 'pricing.getStarted'}}</a>
             </div>
@@ -81,14 +77,14 @@
                     <span class="period">{{t 'pricing.perMonth'}}</span>
                 </div>
                 <ul class="features-list">
-                    <li><i class="bi bi-check-circle-fill"></i> 500 diagrams/day</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.d500'}}</li>
                     <li><i class="bi bi-check-circle-fill"></i> All cloud providers</li>
-                    <li><i class="bi bi-check-circle-fill"></i> All export formats</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.allFormats'}}</li>
                     <li><i class="bi bi-check-circle-fill"></i> Enterprise quality</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Premium support</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Full API access</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.premium'}}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.fullApi'}}</li>
                     <li><i class="bi bi-check-circle-fill"></i> Custom templates</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Team collaboration</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{t 'pricing.teamCollab'}}</li>
                     <li><i class="bi bi-check-circle-fill"></i> SLA guarantee</li>
                 </ul>
                 <a href="/auth/register" class="btn-pricing btn-outline">{{t 'pricing.contactSales'}}</a>

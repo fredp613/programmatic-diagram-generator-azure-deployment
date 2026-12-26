@@ -13,6 +13,20 @@
 # Real model calls — this bills the subscription. Needs the API's .env and `az`
 # on PATH (DefaultAzureCredential shells out to it).
 #
+# Without them every call fails, the planner returns no diagrams, and that reads
+# as "REFUSED" — three green cases turn red for a reason that has nothing to do
+# with the prompt. So check first and say which it is.
+
+if [ -z "$AZURE_OPENAI_ENDPOINT" ]; then
+  echo "AZURE_OPENAI_ENDPOINT is not set — source the API's .env first." >&2
+  echo "Without it the model calls fail and every DRAW case looks like a refusal." >&2
+  exit 2
+fi
+if ! command -v az > /dev/null 2>&1; then
+  echo "az is not on PATH — DefaultAzureCredential shells out to it." >&2
+  exit 2
+fi
+#
 #   ./test/plan-acceptance.sh            # from api/
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"

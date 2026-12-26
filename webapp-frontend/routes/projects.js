@@ -65,7 +65,7 @@ router.get('/', ensureAuthenticated, async (req, res) => {
     });
 
     res.render('projects', {
-      title: 'Projects',
+      title: `${req.t('nav.projects')} - ${req.t('nav.brand')}`,
       user: req.user,
       projects: projects.map(p => ({
         id: p._id,

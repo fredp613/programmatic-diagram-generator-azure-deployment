@@ -322,3 +322,35 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   other way and drew a CV, so `api/test/plan-acceptance.sh` pins both directions:
   a design doc, Pong and a recipe draw; a CV and an invoice refuse. It makes real
   model calls, so it bills the subscription.
+- **A render that fails is shown its own error before anything is thrown away.**
+  The static checks in `generate_diagram.py` catch code that will not parse,
+  imports that do not resolve and nodes built outside the `with Diagram(...)`
+  block — but not a call that is wrong only at run time, and those are what
+  actually reached users: `SystemBoundary() takes 1 positional argument but 2
+  were given`, `name 'diagram' is not defined`, `Global diagrams context not set
+  up`. The old fallback regenerated from the prompt in the generic style without
+  telling the model anything, so a model inclined to make that mistake made it
+  again and the diagram failed outright. `repair_diagram_code()` hands back the
+  code and the traceback; all three of those repair in one round-trip. The
+  regenerate-as-generic path is still there as the last resort.
+- **Translation is tested, not eyeballed**: `webapp-frontend/test/i18n-coverage.js`
+  loads 15 pages with `?lang=fr` and fails on any English left. It checks twice —
+  a rendered string equal to an `en.json` value whose French differs, and a
+  curated stopword list — and skips `[data-user-content]`, which marks text the
+  *user* wrote (a diagram title, a project name) and must never be translated.
+  Mark new user-written text with it or the test will flag the user's own words.
+- **A page's `<title>` is a translated string too.** Eleven of them were English
+  literals in the routes, which the browser tab and the history show even when the
+  page itself is French.
+- **Stored values translate by id, not by text**: the plan name (`{{tier user.tier}}`)
+  and the report types (`reportTypes.<id>` in `locales/*.json`, applied in
+  `routes/reports.js`). An unknown id keeps the stored English rather than
+  vanishing from the menu. The report types' names come from the API, which owns
+  the list; localising them there would mean teaching the renderer about the
+  reader's language for text it only passes through.
+- **Wiring the same key into two places is the i18n bug to watch for.** A sentence
+  split around `<code>diagrams</code>` got one key for both halves and read
+  "…every node. diagrams …every node."; pricing's `<h1>` took the lede's key and
+  the two lines rendered identically. `grep -oE "\{\{t '[a-z]+\.[a-zA-Z0-9_]+'" view | sort | uniq -d`
+  finds them — some duplicates are legitimate (a button on three cards, the nav in
+  both menus), so read each one.

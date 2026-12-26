@@ -11,11 +11,9 @@
     <div class="report-actions">
       {{#if report.isReady}}
       <button class="btn-ag" id="btn-save" type="button">
-        <i class="bi bi-check2"></i> Save changes
-      </button>
+        <i class="bi bi-check2"></i>{{t 'reportView.saveChanges'}}</button>
       <a class="btn-ag" href="/reports/{{report._id}}/preview" target="_blank" rel="noopener">
-        <i class="bi bi-box-arrow-up-right"></i> Open report
-      </a>
+        <i class="bi bi-box-arrow-up-right"></i>{{t 'reportView.openReport'}}</a>
       <a class="btn-ag" href="/reports/{{report._id}}/download.html">
         <i class="bi bi-filetype-html"></i> HTML
       </a>
@@ -38,7 +36,7 @@
   {{#if report.isGenerating}}
   <div class="state-panel" id="generating-panel">
     <div class="spinner-border text-primary mb-3" role="status"></div>
-    <h2 class="h5">Writing your report&hellip;</h2>
+    <h2 class="h5">{{t 'reportView.writing'}}</h2>
     <p class="text-muted mb-0">
       The model is describing all {{artifactCount}} components and writing the narrative.
       This usually takes 15&ndash;60 seconds.
@@ -49,9 +47,9 @@
   {{#if report.isFailed}}
   <div class="state-panel state-panel-error">
     <i class="bi bi-exclamation-triangle fs-1 text-danger mb-2"></i>
-    <h2 class="h5">The report could not be written</h2>
+    <h2 class="h5">{{t 'reportView.couldNot'}}</h2>
     <p class="text-muted">{{report.error}}</p>
-    <a href="/reports" class="btn-ag">Back to reports</a>
+    <a href="/reports" class="btn-ag">{{t 'reportView.backToReports'}}</a>
   </div>
   {{/if}}
 
@@ -59,37 +57,30 @@
   <div class="report-editor" id="editor">
 
     <section class="edit-block">
-      <label class="edit-label" for="f-title">Report title</label>
+      <label class="edit-label" for="f-title">{{t 'reportView.reportTitle'}}</label>
       <input class="edit-input edit-title" id="f-title" data-field="title"
              value="{{content.title}}">
-      <label class="edit-label" for="f-subtitle">Subtitle</label>
+      <label class="edit-label" for="f-subtitle">{{t 'reportView.subtitle'}}</label>
       <input class="edit-input" id="f-subtitle" data-field="subtitle"
              value="{{content.subtitle}}">
     </section>
 
     <section class="edit-block">
-      <h2 class="edit-h2">Executive summary</h2>
+      <h2 class="edit-h2">{{t 'reportView.execSummary'}}</h2>
       <textarea class="edit-input edit-area" data-field="executiveSummary"
                 rows="3">{{content.executiveSummary}}</textarea>
     </section>
 
     <section class="edit-block">
-      <h2 class="edit-h2">Ask for a rewrite</h2>
-      <p class="edit-hint">
-        Say what you want changed and I will show you the exact before and after
-        for every field before anything is touched. Nothing is saved until you
-        apply it, and you can still edit by hand afterwards.
-      </p>
+      <h2 class="edit-h2">{{t 'reportView.askRewrite'}}</h2>
+      <p class="edit-hint">{{t 'reportView.askBody'}}</p>
       <div id="ai-report-chat"></div>
     </section>
 
     {{#if graphJson}}
     <section class="edit-block">
-      <h2 class="edit-h2">The diagram</h2>
-      <p class="edit-hint">
-        Drag any component to rearrange it, scroll to zoom, click a legend entry to
-        filter. The layout you leave here is the layout the report opens with.
-      </p>
+      <h2 class="edit-h2">{{t 'reportView.theDiagram'}}</h2>
+      <p class="edit-hint">{{t 'reportView.diagramHint'}}</p>
       <div class="figure-shell">
         <div class="figure-toolbar">
           <button class="btn-ag btn-ag-sm" type="button" id="z-in">Zoom in</button>
@@ -122,7 +113,7 @@
   </div>
 
   <div class="save-bar" id="save-bar" hidden>
-    <span id="save-bar-text">You have unsaved changes</span>
+    <span id="save-bar-text">{{t 'reportView.unsaved'}}</span>
     <button class="btn-ag btn-ag-primary" type="button" id="btn-save-2">Save changes</button>
   </div>
   {{/if}}

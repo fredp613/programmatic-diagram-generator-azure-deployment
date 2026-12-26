@@ -3,9 +3,9 @@
 
   <header class="rp-head">
     <div>
-      <h1>{{project.name}}</h1>
-      {{#if project.client}}<span class="rp-tag">{{project.client}}</span>{{/if}}
-      {{#if project.description}}<p class="rp-sub">{{project.description}}</p>{{/if}}
+      <h1 data-user-content>{{project.name}}</h1>
+      {{#if project.client}}<span class="rp-tag" data-user-content>{{project.client}}</span>{{/if}}
+      {{#if project.description}}<p class="rp-sub" data-user-content>{{project.description}}</p>{{/if}}
     </div>
     <div class="rp-head-actions">
       <a class="rp-btn" href="/projects/{{project.id}}/export">{{t 'projectView.exportFile'}}</a>
@@ -20,7 +20,7 @@
         <ul class="rp-diagrams">
           {{#each diagrams}}
             <li>
-              <a href="/diagrams/view/{{this.id}}">{{this.title}}</a>
+              <a href="/diagrams/view/{{this.id}}" data-user-content>{{this.title}}</a>
               <span class="rp-tag rp-tag-quiet">{{this.style}}</span>
               {{#if this.pending}}
                 <span class="rp-tag rp-tag-work" title="{{this.statusMessage}}">{{t 'common.rendering'}}</span>
@@ -113,7 +113,7 @@
         <ul class="rp-reports">
           {{#each reports}}
             <li>
-              <a href="/reports/{{this.id}}">{{this.title}}</a>
+              <a href="/reports/{{this.id}}" data-user-content>{{this.title}}</a>
               <span class="rp-tag rp-tag-quiet">{{this.typeName}}</span>
               {{#if (eq this.scope "project")}}<span class="rp-tag">whole project</span>{{/if}}
               {{#if (eq this.status "generating")}}<span class="rp-warn">writing…</span>{{/if}}
