@@ -147,4 +147,51 @@ router.post('/report-edit', authenticateServiceAccount, async (req, res) => {
   }
 });
 
+/* Suggest figures for a table the user just imported.
+ *
+ * The rows are sampled, not sent whole: a 20,000-row import would be mostly
+ * tokens and would tell the model nothing the first dozen rows do not. */
+router.post('/data-suggest', authenticateServiceAccount, async (req, res) => {
+  const { columns = [], rows = [], rowCount = 0, instruction = '' } = req.body || {};
+  if (!Array.isArray(columns) || !columns.length) {
+    return badRequest(res, 'The columns are required.');
+  }
+  if (instruction && instruction.length > MAX_INSTRUCTION) {
+    return badRequest(res, `Keep it under ${MAX_INSTRUCTION} characters.`);
+  }
+  try {
+    const result = await runAssist({
+      columns: columns.slice(0, 60),
+      rows: Array.isArray(rows) ? rows.slice(0, 12) : [],
+      rowCount: Number(rowCount) || 0,
+      instruction: String(instruction || '').trim()
+    }, 'data-suggest');
+    res.json({ success: true, result });
+  } catch (error) {
+    failed(res, error, 'data-suggest');
+  }
+});
+
+/* Draft a whole custom report from a description. Returns blocks to review -
+ * the builder puts them on the canvas only once the user accepts. */
+router.post('/report-compose', authenticateServiceAccount, async (req, res) => {
+  const { instruction = '', existing = [], history = [] } = req.body || {};
+  if (typeof instruction !== 'string' || !instruction.trim()) {
+    return badRequest(res, 'Describe the report you want.');
+  }
+  if (instruction.length > MAX_INSTRUCTION) {
+    return badRequest(res, `Keep it under ${MAX_INSTRUCTION} characters.`);
+  }
+  try {
+    const result = await runAssist({
+      instruction: instruction.trim(),
+      existing: Array.isArray(existing) ? existing.slice(0, 40) : [],
+      history: Array.isArray(history) ? history.slice(-8) : []
+    }, 'report-compose');
+    res.json({ success: true, result });
+  } catch (error) {
+    failed(res, error, 'report-compose');
+  }
+});
+
 module.exports = router;

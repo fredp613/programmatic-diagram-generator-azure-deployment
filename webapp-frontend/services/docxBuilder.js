@@ -9,7 +9,8 @@
 
 const {
   Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType,
-  ImageRun, TableOfContents, PageBreak, BorderStyle, ExternalHyperlink
+  ImageRun, TableOfContents, PageBreak, BorderStyle, ExternalHyperlink,
+  Table, TableRow, TableCell, WidthType, ShadingType
 } = require('docx');
 
 /* Word substitutes a font the reader does not have, so this is the one place
@@ -453,4 +454,352 @@ async function buildProjectDocx(opts) {
   return Packer.toBuffer(doc);
 }
 
-module.exports = { buildDocx, buildProjectDocx };
+/* ------------------------------------------------------------------------
+ * A custom report, built block by block in the builder.
+ *
+ * One difference from the HTML and PDF versions, and it is a real one: a
+ * chart becomes a Word TABLE of its figures, not a picture of a chart. Word
+ * will not take an SVG without a raster fallback, and the container that
+ * builds this has no browser to rasterize one with - so rather than ship an
+ * empty frame or a blurry screenshot, the Word file carries the numbers the
+ * chart was drawn from, under the chart's own title and caption. Download the
+ * HTML or print to PDF for the drawn figure.
+ * --------------------------------------------------------------------- */
+
+const CELL_PAD = { top: 60, bottom: 60, left: 110, right: 110 };
+
+// The same rule the HTML report uses, kept in step with it: Yes/No for a
+// boolean, thousands separators for a quantity.
+const { cellText } = require('./customReportBuilder');
+
+function cell(children, opts) {
+  return new TableCell(Object.assign({
+    children: children,
+    margins: CELL_PAD,
+    borders: {
+      top: { style: BorderStyle.SINGLE, size: 2, color: 'E4E4E7' },
+      bottom: { style: BorderStyle.SINGLE, size: 2, color: 'E4E4E7' },
+      left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }
+    }
+  }, opts || {}));
+}
+
+function dataTable(columns, rows, alignRight, kinds) {
+  const header = new TableRow({
+    tableHeader: true,
+    children: columns.map(c => cell([new Paragraph({
+      children: [new TextRun({ text: text(c), bold: true, size: 18, color: INK })],
+      alignment: AlignmentType.LEFT
+    })], { shading: { type: ShadingType.CLEAR, fill: 'F4F4F5' } }))
+  });
+
+  const body = rows.map(r => new TableRow({
+    children: columns.map((c, i) => cell([new Paragraph({
+      children: [new TextRun({
+        text: cellText(r[i], kinds ? kinds[i] : null), size: 18
+      })],
+      alignment: alignRight && alignRight[i] ? AlignmentType.RIGHT : AlignmentType.LEFT
+    })]))
+  }));
+
+  return new Table({
+    rows: [header].concat(body),
+    width: { size: 100, type: WidthType.PERCENTAGE }
+  });
+}
+
+function caption(label, value) {
+  return new Paragraph({
+    children: [new TextRun({
+      text: value ? `${label} \u2014 ${text(value)}` : label,
+      italics: true, size: 18, color: MUTED
+    })],
+    spacing: { before: 80, after: 240 }
+  });
+}
+
+// The chart's own rows, reduced to the label column and the chosen series -
+// the same reduction the drawn chart makes.
+function chartRows(block, ds) {
+  const names = (ds.columns || []).map(c => c.name);
+  const li = names.indexOf(block.labelColumn);
+  const vi = (block.valueColumns || []).map(n => names.indexOf(n))
+    .filter(i => i >= 0);
+  if (li < 0 || !vi.length) return null;
+
+  const cols = [block.labelColumn].concat(vi.map(i => names[i]));
+  const rows = (ds.rows || []).slice(0, block.maxRows || 60)
+    .map(r => [r[li]].concat(vi.map(i => r[i])));
+  const alignRight = cols.map((c, i) => i > 0);
+  const kinds = [li].concat(vi).map(i => (ds.columns[i] || {}).kind);
+  return { cols: cols, rows: rows, alignRight: alignRight, kinds: kinds };
+}
+
+async function buildCustomDocx(opts) {
+  const report = opts.report || {};
+  const blocks = Array.isArray(opts.blocks) ? opts.blocks : [];
+  const diagrams = opts.diagrams || {};
+  const datasets = opts.datasets || {};
+  const author = opts.author || '';
+
+  const children = [];
+  let sectionNo = 0;
+  let figureNo = 0;
+  let tableNo = 0;
+  let coverDone = false;
+
+  for (const block of blocks) {
+    switch (block.type) {
+      case 'cover': {
+        // Only the first cover becomes the title page; a second one is a
+        // divider, so it reads as a part title rather than a second cover.
+        if (coverDone) {
+          children.push(new Paragraph({ children: [new PageBreak()] }));
+          children.push(new Paragraph({
+            children: [new TextRun({ text: text(block.title), bold: true, size: 40, color: INK })],
+            spacing: { before: 1200, after: 200 }
+          }));
+          break;
+        }
+        coverDone = true;
+        if (block.eyebrow) {
+          children.push(new Paragraph({
+            children: [new TextRun({
+              text: text(block.eyebrow).toUpperCase(), bold: true, size: 18,
+              color: BRAND, characterSpacing: 40
+            })],
+            spacing: { before: 2400, after: 200 }
+          }));
+        }
+        children.push(new Paragraph({
+          children: [new TextRun({
+            text: text(block.title || report.title), bold: true, size: 56, color: INK
+          })],
+          spacing: { before: block.eyebrow ? 0 : 2400, after: 200 }
+        }));
+        if (block.subtitle) {
+          children.push(new Paragraph({
+            children: [new TextRun({ text: text(block.subtitle), size: 26, color: MUTED })],
+            spacing: { after: 600 }
+          }));
+        }
+        [['Prepared for', block.client], ['Prepared by', block.author || author],
+         ['Date', block.date], ['Version', block.version]]
+          .filter(pair => pair[1])
+          .forEach(pair => children.push(new Paragraph({
+            children: [new TextRun({ text: `${pair[0]}: ${text(pair[1])}`, size: 20, color: MUTED })],
+            spacing: { after: 60 }
+          })));
+        children.push(new Paragraph({ children: [new PageBreak()] }));
+        break;
+      }
+
+      case 'toc':
+        children.push(new Paragraph({
+          text: text(block.title) || 'Contents', heading: HeadingLevel.HEADING_1
+        }));
+        children.push(new TableOfContents('Contents', {
+          hyperlink: true, headingStyleRange: '1-2'
+        }));
+        children.push(new Paragraph({
+          children: [new TextRun({
+            text: 'Right-click and choose "Update field" to populate the contents in Word.',
+            size: 17, color: MUTED, italics: true
+          })],
+          spacing: { before: 120, after: 240 }
+        }));
+        children.push(new Paragraph({ children: [new PageBreak()] }));
+        break;
+
+      case 'heading':
+        if (block.level === 2) {
+          children.push(new Paragraph({
+            text: text(block.text), heading: HeadingLevel.HEADING_2,
+            spacing: { before: 280, after: 120 }
+          }));
+        } else {
+          sectionNo++;
+          children.push(new Paragraph({
+            children: [new TextRun({
+              text: `${sectionNo}. ${text(block.text)}`, bold: true, size: 32, color: INK
+            })],
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 400, after: 160 }
+          }));
+        }
+        break;
+
+      case 'text':
+        children.push(...bodyParagraphs(block.body));
+        break;
+
+      case 'callout': {
+        const tone = { info: BRAND, good: '008A17', warn: 'B06A00', bad: 'C0392B' }[block.tone] || BRAND;
+        if (block.title) {
+          children.push(new Paragraph({
+            children: [new TextRun({ text: text(block.title), bold: true, size: 21, color: tone })],
+            spacing: { before: 200, after: 60 },
+            border: { left: { style: BorderStyle.SINGLE, size: 18, color: tone, space: 10 } }
+          }));
+        }
+        children.push(new Paragraph({
+          children: [new TextRun({ text: text(block.body), size: 21 })],
+          spacing: { after: 220 },
+          border: { left: { style: BorderStyle.SINGLE, size: 18, color: tone, space: 10 } }
+        }));
+        break;
+      }
+
+      case 'diagram': {
+        const d = diagrams[block.diagramId];
+        if (!d || !d.imageData) {
+          children.push(caption('A diagram belongs here', block.caption ||
+            'It is no longer available.'));
+          break;
+        }
+        figureNo++;
+        try {
+          const ratio = d.graph && d.graph.width && d.graph.height
+            ? d.graph.height / d.graph.width : 0.62;
+          const width = 620;
+          children.push(new Paragraph({
+            children: [new ImageRun({
+              data: Buffer.from(d.imageData, 'base64'),
+              transformation: { width: width, height: Math.round(width * ratio) }
+            })],
+            spacing: { before: 160, after: 40 }
+          }));
+          children.push(caption(`Figure ${figureNo}`, block.caption || d.title));
+        } catch (err) {
+          children.push(caption(`Figure ${figureNo}`,
+            'This diagram could not be placed in the Word file.'));
+        }
+        break;
+      }
+
+      case 'chart': {
+        const ds = datasets[block.datasetId];
+        const spec = ds ? chartRows(block, ds) : null;
+        if (!spec) {
+          children.push(caption('A chart belongs here',
+            block.caption || 'Its data is no longer available.'));
+          break;
+        }
+        if (block.title) {
+          children.push(new Paragraph({
+            children: [new TextRun({ text: text(block.title), bold: true, size: 22, color: INK })],
+            spacing: { before: 260, after: 100 }
+          }));
+        }
+        tableNo++;
+        children.push(dataTable(spec.cols, spec.rows, spec.alignRight, spec.kinds));
+        children.push(caption(`Table ${tableNo}`, block.caption ||
+          `The figures behind the ${text(block.chartType)} chart.`));
+        // Said every time, even when the user wrote their own caption: a
+        // reader of the Word file should not have to wonder why a chart they
+        // arranged arrived as a table.
+        children.push(new Paragraph({
+          children: [new TextRun({
+            text: `This was a ${text(block.chartType)} chart. Word cannot carry the drawn ` +
+                  'figure, so its numbers are above; the chart itself is in the HTML and PDF versions.',
+            size: 17, color: MUTED, italics: true
+          })],
+          spacing: { after: 240 }
+        }));
+        break;
+      }
+
+      case 'table': {
+        const ds = datasets[block.datasetId];
+        if (!ds) {
+          children.push(caption('A table belongs here',
+            block.caption || 'Its data is no longer available.'));
+          break;
+        }
+        const names = (ds.columns || []).map(c => c.name);
+        const want = (block.columns && block.columns.length) ? block.columns : names;
+        const idx = want.map(n => names.indexOf(n)).filter(i => i >= 0);
+        const cols = idx.map(i => names[i]);
+        const kinds = idx.map(i => (ds.columns[i] || {}).kind);
+        const alignRight = kinds.map(k => k === 'number');
+        const rows = (ds.rows || []).slice(0, block.maxRows || 50)
+          .map(r => idx.map(i => r[i]));
+        tableNo++;
+        children.push(dataTable(cols, rows, alignRight, kinds));
+        children.push(caption(`Table ${tableNo}`, block.caption || ds.name));
+        if ((ds.rows || []).length > rows.length) {
+          children.push(new Paragraph({
+            children: [new TextRun({
+              text: `Showing ${rows.length} of ${ds.rows.length} rows.`,
+              size: 17, color: MUTED, italics: true
+            })],
+            spacing: { after: 200 }
+          }));
+        }
+        break;
+      }
+
+      case 'image': {
+        if (!block.dataUri) break;
+        const m = /^data:image\/(png|jpeg|jpg|gif);base64,(.+)$/.exec(block.dataUri);
+        if (!m) {
+          // An SVG or WebP has no raster Word will take without a fallback.
+          children.push(caption('An image belongs here', block.caption ||
+            'Its format cannot be placed in a Word file; it is in the HTML version.'));
+          break;
+        }
+        figureNo++;
+        try {
+          const width = Math.round(620 * ((block.width || 100) / 100));
+          children.push(new Paragraph({
+            children: [new ImageRun({
+              data: Buffer.from(m[2], 'base64'),
+              transformation: { width: width, height: Math.round(width * 0.62) }
+            })],
+            spacing: { before: 160, after: 40 }
+          }));
+          children.push(caption(`Figure ${figureNo}`, block.caption || block.alt));
+        } catch (err) {
+          children.push(caption(`Figure ${figureNo}`,
+            'This image could not be placed in the Word file.'));
+        }
+        break;
+      }
+
+      case 'pagebreak':
+        children.push(new Paragraph({ children: [new PageBreak()] }));
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  if (!children.length) {
+    children.push(new Paragraph({
+      children: [new TextRun({ text: 'This report has no content yet.', size: 21, color: MUTED })]
+    }));
+  }
+
+  const doc = new Document({
+    creator: author || 'AI Diagram Generator',
+    title: text(report.title),
+    styles: {
+      default: {
+        document: { run: { font: BODY_FONT, size: 21, color: INK } },
+        heading1: { run: { font: BODY_FONT, size: 32, bold: true, color: INK },
+                    paragraph: { spacing: { before: 400, after: 160 } } },
+        heading2: { run: { font: BODY_FONT, size: 25, bold: true, color: INK },
+                    paragraph: { spacing: { before: 280, after: 120 } } }
+      }
+    },
+    sections: [{
+      properties: { page: { margin: { top: 1130, bottom: 1130, left: 1130, right: 1130 } } },
+      children: children
+    }]
+  });
+
+  return Packer.toBuffer(doc);
+}
+
+module.exports = { buildDocx, buildProjectDocx, buildCustomDocx };

@@ -116,4 +116,45 @@ router.post('/report-edit', ensureAuthenticated, async (req, res) => {
   }
 });
 
+/* Figures for a dataset the user owns.
+ *
+ * The dataset is loaded here by owner rather than taken from the request, so
+ * a crafted datasetId cannot read someone else's import. */
+router.post('/data-suggest', ensureAuthenticated, async (req, res) => {
+  try {
+    const Dataset = require('../models/Dataset');
+    const ds = await Dataset.findOne({ _id: req.body.datasetId, user: req.user._id });
+    if (!ds) return res.status(404).json({ error: 'That data is not available.' });
+
+    const columns = parseJson(ds.columns, []);
+    const rows = parseJson(ds.rows, []);
+    const result = await callApi('data-suggest', {
+      columns,
+      rows: rows.slice(0, 12),
+      rowCount: rows.length,
+      instruction: String(req.body.instruction || '')
+    });
+    // Carry the dataset forward so accepting a suggestion needs no second
+    // lookup in the browser.
+    result.datasetId = ds._id;
+    res.json({ success: true, result });
+  } catch (error) {
+    res.status(502).json({ error: error.message });
+  }
+});
+
+/* Draft a custom report's blocks from a description. */
+router.post('/report-compose', ensureAuthenticated, async (req, res) => {
+  try {
+    const result = await callApi('report-compose', {
+      instruction: String(req.body.instruction || ''),
+      existing: Array.isArray(req.body.existing) ? req.body.existing : [],
+      history: Array.isArray(req.body.history) ? req.body.history : []
+    });
+    res.json({ success: true, result });
+  } catch (error) {
+    res.status(502).json({ error: error.message });
+  }
+});
+
 module.exports = router;

@@ -14,7 +14,9 @@ const Report = defineModel({
     user: { type: String, required: true },
     diagram: { type: String, default: null },        // source Diagram _id (scope 'diagram')
     project: { type: String, default: null },        // owning Project _id
-    scope: { type: String, enum: ['diagram', 'project'], default: 'diagram' },
+    // 'custom' is a document the user assembled in the builder: its content is
+    // { blocks: [...] } rather than the narrative shape the model writes.
+    scope: { type: String, enum: ['diagram', 'project', 'custom'], default: 'diagram' },
     title: { type: String, required: true, trim: true },
     reportType: { type: String, default: 'architecture' },
     content: { type: String, default: null },        // JSON

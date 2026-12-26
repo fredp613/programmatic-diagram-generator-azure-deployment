@@ -1,0 +1,80 @@
+<div class="rp-page">
+  <header class="rp-head">
+    <div>
+      <h1>Report builder</h1>
+      <p>Build a document out of title pages, text, diagrams, charts and tables
+         — or describe what you want and let the assistant lay it out.</p>
+    </div>
+    <button class="btn btn-primary" id="bl-new" type="button">
+      <i class="bi bi-plus-lg"></i> New report
+    </button>
+  </header>
+
+  <section class="rp-card" id="bl-form" hidden>
+    <h2>New report</h2>
+    <div class="rp-grid">
+      <label class="rp-f"><span>Name</span>
+        <input class="rp-input" id="bl-title" placeholder="Payments Platform build book"></label>
+      <label class="rp-f"><span>Eyebrow <em>(optional)</em></span>
+        <input class="rp-input" id="bl-eyebrow" placeholder="BUILD BOOK"></label>
+    </div>
+    <button class="btn btn-primary" id="bl-create" type="button">Create and open</button>
+    <span class="rp-err" id="bl-err"></span>
+  </section>
+
+  {{#if reports.length}}
+  <section class="rp-list">
+    {{#each reports}}
+    <a class="rp-item" href="/builder/{{this.id}}">
+      <div class="rp-item-main">
+        <strong>{{this.title}}</strong>
+        <span class="rp-item-sub">{{this.blocks}} blocks</span>
+      </div>
+      <span class="rp-item-meta">{{formatDate this.updatedAt}}</span>
+    </a>
+    {{/each}}
+  </section>
+  {{else}}
+  <p class="rp-empty">No custom reports yet. Create one above.</p>
+  {{/if}}
+
+  {{#if datasets.length}}
+  <section class="rp-card">
+    <h2>Imported data</h2>
+    <p class="rp-hint">Available to any report you build. Import more from inside a report.</p>
+    <ul class="rp-ds-list">
+      {{#each datasets}}
+      <li><strong>{{this.name}}</strong>
+        <span>{{this.rowCount}} rows &middot; {{this.columns}} columns &middot; {{this.source}}</span></li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('bl-form');
+  document.getElementById('bl-new').onclick = function () {
+    form.hidden = !form.hidden;
+    if (!form.hidden) document.getElementById('bl-title').focus();
+  };
+  document.getElementById('bl-create').onclick = function () {
+    var title = document.getElementById('bl-title').value.trim();
+    var err = document.getElementById('bl-err');
+    if (!title) { err.textContent = 'Give it a name first.'; return; }
+    err.textContent = '';
+    fetch('/builder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: title, eyebrow: document.getElementById('bl-eyebrow').value })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error) throw new Error(d.error);
+        window.location = '/builder/' + d.id;
+      })
+      .catch(function (e) { err.textContent = e.message; });
+  };
+})();
+</script>

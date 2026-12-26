@@ -12,7 +12,12 @@
  *   window.AIChat.mount({
  *     container, endpoint, payload(), intro, placeholder,
  *     renderProposal(result) -> HTML,          // what the user is agreeing to
- *     onAccept(result) -> Promise             // apply it
+ *     onAccept(result, card) -> Promise        // apply it; `card` is the
+ *                                              // proposal element, so a
+ *                                              // proposal can carry its own
+ *                                              // controls (which items to
+ *                                              // take, replace vs append)
+ *     autoAsk: '...'                           // ask this as soon as it mounts
  *   });
  */
 (function (global) {
@@ -101,7 +106,7 @@
         actions.hidden = true;
         status.hidden = false;
         status.textContent = 'Applying…';
-        Promise.resolve(options.onAccept(result))
+        Promise.resolve(options.onAccept(result, card))
           .then(function (message) {
             status.className = 'aic-status aic-ok';
             status.textContent = message || 'Applied.';
@@ -186,6 +191,11 @@
         form.requestSubmit ? form.requestSubmit() : form.onsubmit(e);
       }
     };
+
+    // Open with a question the user did not have to type. Used where the
+    // panel appears in response to something they just did - importing a
+    // table, say - and waiting for them to ask "well?" helps nobody.
+    if (options.autoAsk) setTimeout(function () { ask(options.autoAsk); }, 60);
 
     return { ask: ask, reply: reply, history: history };
   }

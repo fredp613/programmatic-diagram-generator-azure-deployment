@@ -351,10 +351,192 @@ def report_edit(payload):
     }
 
 
+DATA_PROMPT = """You are helping someone turn a table they just imported into
+figures for a report.
+
+You are given the column names, what kind of data each holds, and a few sample
+rows. Suggest between two and four figures that would actually be worth putting
+in a document - not every combination that is possible.
+
+Rules you must follow, because the renderer enforces them:
+- labelColumn must be ONE column name from the list, exactly as given.
+- valueColumns must be column names from the list whose kind is "number".
+- chartType must be one of: bar, stacked-bar, line, area, pie, donut.
+- Use line or area ONLY when the label column is a date or an ordered sequence.
+- Use pie or donut ONLY for parts of one whole, with at most 7 labels, and only
+  one value column.
+- Never suggest a chart that needs a column that is not in the list.
+
+For each suggestion give a short title a reader would understand, one sentence
+saying what it shows and why it is worth showing, and the fields above.
+
+Also write one short paragraph, "readout", saying what stands out in this data
+- the largest and smallest, any trend, anything that looks like an error such
+  as a gap or an outlier. Say only what the sample rows support. If the sample
+  is too small to say anything, say that instead of inventing a finding.
+
+Reply with ONLY JSON:
+{"readout": "...", "suggestions": [
+  {"title": "...", "why": "...", "chartType": "bar",
+   "labelColumn": "...", "valueColumns": ["..."]}
+]}"""
+
+
+def data_suggest(payload):
+    """Suggest figures for an imported table.
+
+    Every suggestion is checked against the real columns before it is
+    returned. A chart naming a column that is not there, or a numeric series
+    that is not numeric, would render empty - so it is dropped here rather
+    than shown to the user as something they can accept.
+    """
+    columns = payload.get('columns') or []
+    rows = payload.get('rows') or []
+    names = [c.get('name') for c in columns if c.get('name')]
+    numeric = {c.get('name') for c in columns if c.get('kind') == 'number'}
+    ordered = {c.get('name') for c in columns if c.get('kind') in ('date', 'number')}
+    if not names:
+        return {'readout': '', 'suggestions': []}
+
+    sample = rows[:12]
+    described = ', '.join(
+        f"{c.get('name')} ({c.get('kind')})" for c in columns if c.get('name'))
+
+    user = (
+        f"Columns: {described}\n"
+        f"Total rows: {payload.get('rowCount', len(rows))}\n"
+        f"Sample rows (as lists, in column order):\n"
+        + '\n'.join(json.dumps(r, default=str) for r in sample)
+    )
+    if payload.get('instruction'):
+        user += f"\n\nWhat they asked for: {payload['instruction'][:1000]}"
+
+    data = ask(DATA_PROMPT, user) or {}
+
+    valid_types = {'bar', 'stacked-bar', 'line', 'area', 'pie', 'donut'}
+    out = []
+    for item in (data.get('suggestions') or [])[:4]:
+        if not isinstance(item, dict):
+            continue
+        label = item.get('labelColumn')
+        values = [v for v in (item.get('valueColumns') or []) if v in numeric]
+        kind = item.get('chartType')
+        if label not in names or not values or kind not in valid_types:
+            continue
+        # A line or area over an unordered category is a chart that implies a
+        # trend the data does not have.
+        if kind in ('line', 'area') and label not in ordered and label in numeric:
+            kind = 'bar'
+        if kind in ('pie', 'donut'):
+            if len(values) > 1 or len(rows) > 7:
+                kind = 'bar'
+        out.append({
+            'title': str(item.get('title') or 'Figure')[:120],
+            'why': str(item.get('why') or '')[:400],
+            'chartType': kind,
+            'labelColumn': label,
+            'valueColumns': values[:6],
+        })
+
+    return {
+        'readout': str(data.get('readout') or '')[:1200],
+        'suggestions': out,
+    }
+
+
+COMPOSE_PROMPT = """You are laying out a report for someone who described what
+they want in plain words.
+
+Reply with a list of blocks, in the order they should appear. The only block
+types that exist are:
+
+  {"type":"cover","eyebrow":"...","title":"...","subtitle":"...","client":"..."}
+  {"type":"toc","title":"Contents"}
+  {"type":"heading","level":1,"text":"..."}       level 1 is a numbered section
+  {"type":"heading","level":2,"text":"..."}       level 2 is a subsection
+  {"type":"text","body":"..."}                    blank line between paragraphs
+  {"type":"callout","tone":"info|good|warn|bad","title":"...","body":"..."}
+  {"type":"diagram","caption":"..."}              a placeholder to fill in
+  {"type":"chart","title":"...","caption":"..."}  a placeholder to fill in
+  {"type":"table","caption":"..."}                a placeholder to fill in
+  {"type":"image","caption":"..."}                a placeholder to fill in
+  {"type":"pagebreak"}
+
+Write the real prose for every text block - a heading with "TBD" under it is
+no use to anyone.
+
+Do NOT number your headings. The renderer numbers sections itself, so a
+heading written as "1. Introduction" comes out as "1. 1. Introduction". Diagram, chart, table and image blocks are placeholders: the
+user picks what goes in them, so give each a caption saying what belongs there.
+
+Use no other type and no other field. Reply with ONLY JSON:
+{"summary":"one sentence on the shape you chose","blocks":[...]}"""
+
+
+def report_compose(payload):
+    """Draft a whole document from a description.
+
+    The blocks come back as the same shapes the builder stores, and anything
+    the renderer does not know is dropped here - the browser never has to
+    guess what an unknown block means.
+    """
+    allowed = {'cover', 'toc', 'heading', 'text', 'callout',
+               'diagram', 'chart', 'table', 'image', 'pagebreak'}
+    # The model numbers headings however often it is told not to, and the
+    # renderer numbers sections itself - so strip any leading number here
+    # rather than ship "1. 1. Introduction".
+    # A bare number is NOT stripped: "1990 revenue review" is a heading, not
+    # a numbered section. It has to carry a section marker - a trailing dot or
+    # bracket, or a dotted sequence like 2.1.
+    lead_number = re.compile(r'^\s*(?:\d+(?:\.\d+)+[.)]?|\d+[.)])\s+')
+    # "Diagram: the payments flow" reads as "Figure 1 - Diagram: the payments
+    # flow" once the renderer adds the label.
+    lead_label = re.compile(r'^\s*(?:diagram|chart|figure|table|image)\s*[:\-]\s*',
+                            re.IGNORECASE)
+    user = f"What they want: {str(payload.get('instruction') or '')[:4000]}"
+    if payload.get('existing'):
+        user += ("\n\nThe document already contains, in order: "
+                 + ', '.join(str(b)[:40] for b in payload['existing'][:40]))
+    if payload.get('history'):
+        user = history_text(payload['history']) + "\n\n" + user
+
+    data = ask(COMPOSE_PROMPT, user) or {}
+    blocks = []
+    for raw in (data.get('blocks') or [])[:80]:
+        if not isinstance(raw, dict):
+            continue
+        kind = raw.get('type')
+        if kind not in allowed:
+            continue
+        block = {'type': kind}
+        for field in ('title', 'subtitle', 'eyebrow', 'client', 'text',
+                      'body', 'caption', 'tone'):
+            if raw.get(field):
+                value = str(raw[field])[:8000]
+                if field == 'text' and kind == 'heading':
+                    value = lead_number.sub('', value)
+                if field == 'caption':
+                    value = lead_label.sub('', value)
+                block[field] = value
+        if kind == 'heading':
+            block['level'] = 2 if raw.get('level') == 2 else 1
+        if kind == 'callout' and block.get('tone') not in ('info', 'good', 'warn', 'bad'):
+            block['tone'] = 'info'
+        blocks.append(block)
+
+    return {
+        'summary': str(data.get('summary') or '')[:600],
+        'blocks': blocks,
+        'noChange': not blocks,
+    }
+
+
 MODES = {
     'diagram-options': diagram_options,
     'diagram-revise': diagram_revise,
     'report-edit': report_edit,
+    'data-suggest': data_suggest,
+    'report-compose': report_compose,
 }
 
 

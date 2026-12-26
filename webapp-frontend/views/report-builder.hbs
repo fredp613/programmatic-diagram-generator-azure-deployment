@@ -1,0 +1,111 @@
+<div class="rb-shell">
+
+  <header class="rb-top">
+    <div class="rb-top-main">
+      <a href="/builder" class="rb-back"><i class="bi bi-arrow-left"></i> All reports</a>
+      <h1 id="rb-title">{{report.title}}</h1>
+    </div>
+    <div class="rb-top-actions">
+      <span class="rb-saved" id="rb-saved">Saved</span>
+      <button class="btn btn-sm btn-secondary" id="rb-refresh" type="button">
+        <i class="bi bi-arrow-clockwise"></i> Refresh preview
+      </button>
+      <button class="btn btn-sm btn-primary" id="rb-save" type="button">Save</button>
+      <div class="dropdown d-inline-block">
+        <button class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" type="button">
+          Download
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="/builder/{{report.id}}/download.html">
+            Self-contained HTML</a></li>
+          <li><a class="dropdown-item" href="/builder/{{report.id}}/download.docx">Word (.docx)</a></li>
+          <li><a class="dropdown-item" id="rb-print" href="#">PDF (via print)</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <div class="rb-body">
+
+    <!-- Blocks to add -->
+    <aside class="rb-palette">
+      <h2 class="rb-side-h">Add to the report</h2>
+      <div class="rb-palette-grid">
+        <button class="rb-chip" data-add="heading"><i class="bi bi-type-h1"></i>Heading</button>
+        <button class="rb-chip" data-add="heading2"><i class="bi bi-type-h2"></i>Subheading</button>
+        <button class="rb-chip" data-add="text"><i class="bi bi-text-paragraph"></i>Text</button>
+        <button class="rb-chip" data-add="callout"><i class="bi bi-info-square"></i>Callout</button>
+        <button class="rb-chip" data-add="diagram"><i class="bi bi-diagram-3"></i>Diagram</button>
+        <button class="rb-chip" data-add="chart"><i class="bi bi-bar-chart"></i>Chart</button>
+        <button class="rb-chip" data-add="table"><i class="bi bi-table"></i>Table</button>
+        <button class="rb-chip" data-add="image"><i class="bi bi-image"></i>Image</button>
+        <button class="rb-chip" data-add="cover"><i class="bi bi-file-earmark-text"></i>Title page</button>
+        <button class="rb-chip" data-add="toc"><i class="bi bi-list-ol"></i>Contents</button>
+        <button class="rb-chip" data-add="pagebreak"><i class="bi bi-scissors"></i>Page break</button>
+      </div>
+
+      <h2 class="rb-side-h">Your data</h2>
+      <p class="rb-hint">
+        Bring in a CSV or spreadsheet, see what is in it, and let the assistant
+        suggest what is worth charting.
+      </p>
+      <label class="rb-upload" for="rb-file">
+        <i class="bi bi-upload"></i> <span>Import CSV or XLSX</span>
+        <input type="file" id="rb-file" accept=".csv,.xlsx,.xlsm,.tsv,text/csv" hidden>
+      </label>
+      <ul class="rb-datasets" id="rb-datasets"></ul>
+
+      <h2 class="rb-side-h">Describe it instead</h2>
+      <div id="rb-compose"></div>
+    </aside>
+
+    <!-- The document -->
+    <main class="rb-canvas">
+      <ol class="rb-blocks" id="rb-blocks"></ol>
+      <p class="rb-empty" id="rb-empty" hidden>
+        Nothing here yet. Add a block from the left, or describe the report you
+        want and let the assistant lay it out.
+      </p>
+    </main>
+
+    <!-- Live preview of the real document -->
+    <aside class="rb-preview">
+      <div class="rb-preview-head">
+        <h2 class="rb-side-h">Preview</h2>
+        <span class="rb-hint">This is the file you download.</span>
+      </div>
+      <iframe id="rb-frame" title="Report preview" src="/builder/{{report.id}}/preview"></iframe>
+    </aside>
+  </div>
+</div>
+
+<!-- The data preview, with what the assistant makes of it -->
+<div class="modal fade" id="rb-data-modal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="rb-data-name">Imported data</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="rb-data-summary" class="rb-data-summary"></div>
+        <div class="table-responsive rb-data-table"><table class="table table-sm" id="rb-data-grid"></table></div>
+        <h6 class="rb-side-h mt-4">What would you like made from this?</h6>
+        <div id="rb-data-suggest"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/vendor/d3.min.js"></script>
+<script src="/js/chart-view.js"></script>
+<script src="/js/ai-chat.js"></script>
+<script src="/js/report-builder.js"></script>
+<script>
+  window.ReportBuilder.init({
+    reportId: {{{json report.id}}},
+    blocks:   {{{blocksJson}}},
+    diagrams: {{{diagramsJson}}},
+    datasets: {{{datasetsJson}}}
+  });
+</script>

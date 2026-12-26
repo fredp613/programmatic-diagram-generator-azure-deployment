@@ -151,3 +151,40 @@ Details in [`deployment/DEPLOYMENT-SQLITE.md`](./deployment/DEPLOYMENT-SQLITE.md
   Those are correct as literals; every *other* literal colour in a view is a bug.
 - The standalone report embeds the brand fonts as base64 and strips the token file's
   `@import` — a report must open from a disk with no network.
+- **The custom report builder** is `webapp-frontend/routes/builder.js` +
+  `services/customReportBuilder.js` (HTML) + `buildCustomDocx` in `docxBuilder.js`
+  (Word), edited by `public/js/report-builder.js`. A custom report is a `Report`
+  with `scope: 'custom'` whose `content` is `{ blocks: [...] }`.
+- **The builder's preview is the server's own renderer in an iframe**, not a
+  second implementation of the blocks in the browser. That is why the preview
+  can be trusted; don't "optimise" it into client-side rendering.
+- **A block's ids are re-resolved by owner at render time** (`resolve()` in
+  `routes/builder.js`). A block naming someone else's diagram or dataset must
+  render as unavailable, never as their data.
+- **Spreadsheets are read by `services/sheetReader.js`, by hand, with no
+  dependency.** `xlsx` has an unfixed prototype-pollution advisory and
+  `exceljs` pulls in `unzipper` (Zip Slip). Zip entry names are matched against
+  a fixed list, never used as paths, and nothing is written to disk. Don't
+  swap it for a library without checking those advisories again.
+- **Uploads bypass `express.json()`** — the import route mounts `express.raw`
+  and takes the filename from `X-Filename`, because the global 100 kB JSON
+  limit would 413 a real spreadsheet first.
+- **Word gets a table where the HTML gets a chart.** Word will not take an SVG
+  without a raster fallback and the container has no browser to rasterize one,
+  so `buildCustomDocx` writes the chart's figures as a table and says so in the
+  document. Don't ship an empty frame instead.
+- **Numbers and booleans are formatted once**, by `cellText` in
+  `customReportBuilder.js`, which `docxBuilder.js` imports: Yes/No, thousands
+  separators. The chart's table view uses `exact()` in `chart-view.js` — never
+  the axis's abbreviated `fmt()`, or the accessible relief would be less
+  precise than the picture.
+- **`--ag-nav-h` is measured, not assumed.** The builder is a fixed full-height
+  app under a fixed navbar whose height changes when it wraps; `report-builder.js`
+  measures it and re-measures on resize and after the web fonts land.
+- **`ask()` in `assist.py` already returns parsed JSON.** Wrapping it in
+  `extract_json()` fails with `'dict' object has no attribute 'strip'`.
+- The webapp's entry point is **`server.js`**, not `app.js` — `app.js` only
+  exports the Express app, so `node app.js` starts nothing and exits silently.
+- Running the API locally needs **`az` on its PATH**: `DefaultAzureCredential`
+  shells out to it, and without it every model call fails with "failed to
+  retrieve a token".
