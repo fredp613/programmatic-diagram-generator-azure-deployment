@@ -469,6 +469,10 @@ Requirements:
 The output MUST be syntactically valid Python. In particular:
 - Every connection is a complete expression: `a >> b`, or `a >> Edge(label="x") >> b`.
   Never juxtapose without an operator — `a >> b Edge()` is a syntax error.
+- A node constructor takes a LABEL STRING and nothing else. Never pass another node
+  as a keyword argument — no `parent=`, `target=`, `source=` or similar. Anything
+  unrecognised is handed to graphviz as a node attribute and the render dies.
+  Containment is `with Cluster("Name"):`; relationships are `>>`.
 - Edge() appears only BETWEEN two nodes; never alone, never joined to another Edge().
 - Only connect names you have actually assigned to a node above.
 
@@ -579,6 +583,47 @@ def check_diagram_structure(tree):
     return None
 
 
+def check_node_kwargs(tree):
+    """Reject a node built with a non-literal keyword argument.
+
+    `diagrams` forwards any keyword it does not recognise straight into graphviz
+    as a node attribute, and graphviz quotes attribute values with `re`. So
+    `BlobStorage("Blob", parent=storage)` - the model trying to express a
+    relationship as a keyword - dies deep inside graphviz with
+    "expected string or bytes-like object, got 'StorageAccounts'", long after
+    the code has passed every syntax and import check, and the whole diagram
+    then falls back to generic icons.
+
+    Literal keywords (fontsize="10") are left alone; it is passing an *object*
+    that cannot work.
+    """
+    node_classes = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and (node.module or '').startswith('diagrams'):
+            for alias in node.names:
+                name = alias.asname or alias.name
+                if name not in ('Diagram', 'Cluster', 'Edge', 'Node'):
+                    node_classes.add(name)
+
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
+            continue
+        if node.func.id not in node_classes:
+            continue
+        for kw in node.keywords:
+            if kw.arg is None:          # **kwargs
+                return (f"{node.func.id}(...) is called with ** unpacking; "
+                        f"pass a plain label string instead")
+            if isinstance(kw.value, ast.Constant):
+                continue
+            passed = getattr(kw.value, 'id', None) or type(kw.value).__name__
+            return (f"{node.func.id}(..., {kw.arg}={passed}) passes an object as a "
+                    f"node attribute, which graphviz cannot render. Node constructors "
+                    f"take a label string only - express a relationship with >> and "
+                    f"grouping with `with Cluster(...)`.")
+    return None
+
+
 def generate_valid_diagram_code(prompt, style, quality, attempts=3):
     """Generate diagram code, regenerating while it is not valid Python.
 
@@ -600,7 +645,8 @@ def generate_valid_diagram_code(prompt, style, quality, attempts=3):
             print(f"DEBUG: attempt {attempt} produced invalid Python -> {last_error}",
                   file=sys.stderr)
             continue
-        complaint = check_imports(tree, style) or check_diagram_structure(tree)
+        complaint = (check_imports(tree, style) or check_diagram_structure(tree)
+                     or check_node_kwargs(tree))
         if complaint:
             last_error = complaint
             print(f"DEBUG: attempt {attempt} badly structured -> {complaint}", file=sys.stderr)
